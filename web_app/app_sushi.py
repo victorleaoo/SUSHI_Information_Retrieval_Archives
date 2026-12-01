@@ -546,7 +546,7 @@ def run_single_experiment_ui():
     st.title("🔬 Single Experiment Viewer")
     st.caption("Select an experiment folder to see per-model nDCG@5 results, seed variance, and detailed retrieval rankings.")
 
-    selected_run = rp.run_picker("single", default="U5.TD-.W.TOFS.s---2.c.PLAIN.BASE")
+    selected_run = rp.run_picker("single", default="U5.TD-.W.TOFS.s---2.c.--.-----.-")
     rp.render_run_card(selected_run)
 
     if selected_run:
@@ -606,12 +606,12 @@ def run_two_experiment_ui():
     col_sel_a, col_sel_b = st.columns(2)
     with col_sel_a:
         st.subheader("🟦 Experiment A Selection")
-        sel_run_a = rp.run_picker("cmp_a", default="U5.TD-.W.TOFS.s---2.c.FLAUG.BASE")
+        sel_run_a = rp.run_picker("cmp_a", default="U5.TD-.W.TOFS.s---2.c.g-.-----.-")
         rp.render_run_card(sel_run_a)
 
     with col_sel_b:
         st.subheader("🟧 Experiment B Selection")
-        sel_run_b = rp.run_picker("cmp_b", default="U5.TD-.W.TOFS.s---2.c.PLAIN.BASE")
+        sel_run_b = rp.run_picker("cmp_b", default="U5.TD-.W.TOFS.s---2.c.--.-----.-")
         rp.render_run_card(sel_run_b)
 
     if sel_run_a and sel_run_b:
@@ -1010,8 +1010,8 @@ def _render_query_example(strat, key):
     else:
         qset = data["set"]
         cols = ["CT"] if qset == "web" else ["DOC", "FL", "DOCFL", "CT"]
-        column = st.radio("Query-side column", cols, horizontal=True, key=f"llm_col_{key}",
-                          index=len(cols) - 1, format_func=lambda c: f"{reg.COLUMN[c]} ({c})")
+        column = st.radio("Query text", cols, horizontal=True, key=f"llm_col_{key}",
+                          index=len(cols) - 1, format_func=lambda c: f"{reg.COLUMN[c]} ({reg.name_code('column', c)})")
     hip_file, ct_file = ul.query_files(qset, qt)
     hip = ul.load_luna_json(hip_file).get("topics", {}).get(tid) if column in ("DOC", "FL", "DOCFL") else None
     ct = ul.load_luna_json(ct_file).get("topics", {}).get(tid) if column == "CT" else None
@@ -1132,7 +1132,7 @@ def _render_rerank_example(key):
 
 @st.fragment
 def _render_strategy(strat, expanded):
-    with st.expander(f"**{strat.code}** — {strat.name}", expanded=expanded):
+    with st.expander(f"**`{reg.name_code(strat.slot, strat.code) or strat.code}`** — {strat.name}", expanded=expanded):
         st.markdown("**How it works:**\n" + "\n".join(f"- {h}" for h in strat.how))
         for note in strat.notes:
             st.caption(note)
@@ -1171,7 +1171,7 @@ def run_llm_experiments_ui():
     if missing:
         st.error(f"Slot values with no registry entry (llm_registry.py): {', '.join(missing)}")
 
-    tabs = st.tabs(["📁 Folder side", "🔎 Query side", "🧬 Query sets (who wrote the text)", "🔁 Reranking"])
+    tabs = st.tabs(["📁 Folder side", "🔎 Query side", "🧬 Query prompts (who wrote the text)", "🔁 Reranking"])
     for tab, slot in zip(tabs, ["table", "column", "query_set", "reranker"]):
         with tab:
             for i, strat in enumerate(reg.strategies_for(slot)):
@@ -1827,34 +1827,45 @@ Every run directory is named by its slots, separated by dots. The base is six sl
 | | `b` / `c` / `e` | Fused with an **ALLFL** ranker (every folder's label indexed once, no sampled document): BM25 / ColBERT / Embeddings. In `-.----.-.<x>` runs the ALLFL ranker *is* the run. |
 | | `x` / `y` / `z` | ALLFL with a fused ranker (legacy only) |
 
-The **LLM (luna)** runs add two to four slots after these six:
+The **LLM (luna)** runs add three segments after these six, always present (`-` = not used):
 
 ```
-U5.<QF>.<config>.<TABLE>.<COLUMN>[.<QUERY SET>][.<RERANKER>]
-U5.TD-.W.TOFS.s---2.c.FLEV.CT.QCV
+<Sample>.<QF>.<config>.<Folder text>.<Query text>.<Reranker>
+  U5   . TD- . W.TOFS.s---2.c .  gv  .   --G-P   .   -
 ```
 
-`TABLE` is the folder-side strategy (`PLAIN`, `FLAUG`, `FLEV`, …), `COLUMN` the query-side strategy (`BASE`, `DOC`,
-`FL`, `DOCFL`, `CT`), `QUERY SET` which prompts wrote the query text (none = hand-written, `.QCV`, `.QALL`, `.QWEB`),
-and `RERANKER` is `.RRN` (LLM listwise rerank of the top 20). The **🤖 LLM Experiments** page explains each value
-and shows its prompt and a real example.
+| Segment | Position | Values |
+|---|---|---|
+| **Folder text** (2) | generator | `-` plain label · `g` gist (core themes + concepts) · `i` gist + internet notes · `p` / `a` gist from a GEPA prompt, held-out / all topics · `h` hypothetical queries (Doc2Query headings) · `k` + keywords · `f` + facets · `q` + keywords + facets |
+| | grounding | `-` none · `v` sampled docs (own, else borrowed) · `o` own docs only |
+| **Query text** (5) | 1 | `H` hypothetical documents (HyDE) |
+| | 2 | `F` predicted filing |
+| | 3 | `G` gist (core themes + related concepts) |
+| | 4 | `I` internet notes |
+| | 5 | `-` hand-written prompt · `P` GEPA prompt, held-out (2-fold CV) · `A` GEPA prompt, all topics |
+| **Reranker** (1) | | `-` none · `R` LLM listwise rerank of the top 20 |
+
+Lowercase marks a technique applied to the folder side and the same letter in uppercase that technique on the
+query side (`g`/`G` gist, `h`/`H` hypothetical queries/documents, `i`/`I` internet notes, `p`/`P` and `a`/`A`
+GEPA prompts). The **🤖 LLM Experiments** page explains each value and shows its prompt and a real example.
+`RUN_NAME_MAPPING_LUNA.tsv` maps the former names (`….FLEV.CT.QCV`) to these.
 
 ### 🗂️ Run Families and Folders
 
 | Family | Folder | What it holds |
 |---|---|---|
 | Baselines (no LLM) | `all_runs/` | The NTCIR-18 replication runs: 6-slot names, plus `*.OfficialECF` (the official 3-set protocol) |
-| LLM experiments | `all_runs_luna/` | The DSPy / GPT-6-luna study: 8-9 slot names |
-| LLM experiments | `all_runs_luna_rerank/` | The 21 reranked runs (`….RRN`) |
+| LLM experiments | `all_runs_luna/` | The DSPy / GPT-6-luna study: 9-segment names |
+| LLM experiments | `all_runs_luna_rerank/` | The 21 reranked runs (`….R`) |
 
 **Picking a run:** both viewers use the same row of filters, in slot order: **Family → QF → Retrieval config →
-Folder-side → Query-side → Query set → Reranker** (baselines show **Protocol** instead of the last four). Each filter
+Folder text → Query text → Query prompt → Reranker** (baselines show **Protocol** instead of the last four). Each filter
 only offers values that exist given the filters before it, so the last one always leaves exactly one run; its full
 name is shown under the filters. The **🔄 Reload runs** button in the sidebar rescans the folders.
 
 Legacy and luna runs with ColBERT or Embeddings differ in implementation: legacy ColBERT used the PLAID index and
 luna uses exact MaxSim, so the same configuration does not give the same numbers. When the question is the LLM's
-effect, compare luna runs with luna runs (e.g. `….FLAUG.BASE` vs `….PLAIN.BASE`).
+effect, compare luna runs with luna runs (e.g. `….g-.-----.-` vs `….--.-----.-`).
 
 ### 📐 Significance Test (Two-Experiment Viewer)
 

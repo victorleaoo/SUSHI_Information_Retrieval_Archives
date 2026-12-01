@@ -40,7 +40,7 @@ CODE = [
     "web_app/utils_llm.py", "web_app/llm_registry.py", "web_app/run_picker.py",
     "web_app/build_seed_summaries.py", "web_app/build_upload_manifest.py",
     "web_app/.streamlit/config.toml", "web_app/Ntcir18SushiOfficialExperimentControlFileV1.1.json",
-    "src/augmentation_text.py",
+    "src/augmentation_text.py", "src/run_names.py", "RUN_NAME_MAPPING_LUNA.tsv",
     "src/dspy_experiments/signatures.py", "src/dspy_experiments/collection_context.py",
     "src/dspy_experiments/generation/web_notes.py",
     "src/data_creation/topics_output.txt",

@@ -3,7 +3,8 @@ run_picker.py
 -------------
 The run picker (a row of filters following the run-name slots) and the run card.
 
-Family → QF → Retrieval config → (legacy) Protocol | (luna) Folder-side → Query-side → Query set → Reranker.
+Family → QF → Retrieval config → (legacy) Protocol | (luna) Folder text → Query text → Query prompt → Reranker
+(the luna filters follow the run name's segments 7, 8 (positions 1-3, 4-5) and 9).
 Each filter offers the values present among the runs that match every filter before it, so the last filter
 always leaves exactly one run.
 """
@@ -20,7 +21,7 @@ LEGACY_SLOTS = ["family", "qf", "config", "protocol"]
 LUNA_SLOTS = ["family", "qf", "config", "table", "column", "query_set", "reranker"]
 
 SLOT_TITLES = {"family": "Family", "qf": "QF", "config": "Retrieval config", "protocol": "Protocol",
-               "table": "Folder-side", "column": "Query-side", "query_set": "Query set", "reranker": "Reranker"}
+               "table": "Folder text", "column": "Query text", "query_set": "Query prompt", "reranker": "Reranker"}
 
 _ORDER = {
     "family": list(reg.FAMILY),
@@ -65,7 +66,8 @@ def format_value(slot: str, value) -> str:
     if slot == "protocol":
         return reg.PROTOCOL.get(value, value)
     label = reg.SLOT_LABELS.get(slot, {}).get(value, value)
-    return label if value is None else f"{label} ({value})"
+    code = reg.name_code(slot, value)
+    return label if code is None else f"{label} ({code})"
 
 
 def slots_for(family: str) -> List[str]:
@@ -169,13 +171,10 @@ def render_run_card(name: Optional[str]):
         if info.family == "legacy":
             lines.append(f"**Protocol:** {reg.PROTOCOL.get(s.get('protocol'), s.get('protocol'))}")
         else:
-            for slot, title in (("table", "Folder-side"), ("column", "Query-side"),
-                                ("query_set", "Query set"), ("reranker", "Reranker")):
+            for slot in ("table", "column", "query_set", "reranker"):
                 v = s.get(slot)
-                if v is None:
-                    continue
                 label = reg.SLOT_LABELS[slot].get(v, v)
-                lines.append(f"**{title}:** {label} (`{v}`)")
+                lines.append(f"**{SLOT_TITLES[slot]}:** {label} (`{reg.name_code(slot, v)}`)")
             if s.get("sample") == "K5":
                 lines.append(f"**Sample:** {reg.SAMPLE['K5']} (FL-ev evidence drawn from the uneven sample)")
             if s.get("reranker"):

@@ -4,9 +4,12 @@ utils_runs.py
 The single source of truth for "which runs exist".
 
 Runs live in three roots (nothing is moved or copied):
-  all_runs/              legacy runs (6-7 slot names, no LLM)
-  all_runs_luna/         the DSPy / GPT-6-luna runs (8-9 slot names: ...TABLE.COLUMN[.QUERY SET])
-  all_runs_luna_rerank/  the listwise-reranked luna runs (...RRN)
+  all_runs/              legacy runs (6-7 segment names, no LLM)
+  all_runs_luna/         the DSPy / GPT-6-luna runs (9 segments: six base + folder text . query text . reranker)
+  all_runs_luna_rerank/  the listwise-reranked luna runs (last segment `R`)
+
+The LLM segments are decoded by src/run_names.py (RUN_NOTATION.md §5) into the descriptive codes the rest of
+the app uses: table (PLAIN, FLAUG, ...), column (BASE, DOC, ...), query_set (hw, QCV, ...), reranker (RRN).
 
 Only first-level directories that hold a metrics file are runs. `_tmp/`, `order/` (a fix run) and `runs/`
 are never entered.
@@ -15,6 +18,7 @@ are never entered.
 import glob
 import json
 import os
+import sys
 from dataclasses import dataclass, field
 from typing import Dict, List, Optional
 
@@ -23,6 +27,11 @@ import streamlit as st
 
 CURRENT_DIR = os.path.dirname(os.path.abspath(__file__))
 PROJECT_ROOT = os.path.abspath(os.path.join(CURRENT_DIR, ".."))
+SRC_DIR = os.path.join(PROJECT_ROOT, "src")
+if SRC_DIR not in sys.path:
+    sys.path.insert(0, SRC_DIR)
+
+import run_names as rn  # noqa: E402
 
 ROOTS = {                                   # root key -> directory (relative to PROJECT_ROOT)
     "legacy": "all_runs",
@@ -41,8 +50,6 @@ VALID_METRIC_FILES = (
     "folder_overall_stats.json",
 )
 
-QUERY_SET_CODES = ("QCV", "QALL", "QWEB")
-RERANKER_CODES = ("RRN", "RRM")
 TOPIC_KEYS = [f"T{i}" for i in range(1, 46)]
 
 SEED_INDEPENDENCE_RULE = (
@@ -68,7 +75,7 @@ class RunInfo:
 # Name parser
 # ──────────────────────────────────────────────────────────────────────────────
 def parse_run_name(name: str) -> Dict[str, Optional[str]]:
-    """Slots of a run name. Legacy names have 6-7 dotted parts, luna names 8-10."""
+    """Slots of a run name. Legacy names have 6-7 dotted segments, luna names 9 (see src/run_names.py)."""
     parts = name.split(".")
     slots = {
         "sample": parts[0] if parts else None,
@@ -80,13 +87,8 @@ def parse_run_name(name: str) -> Dict[str, Optional[str]]:
         "reranker": None,
         "protocol": "30 seeds",
     }
-    is_luna = len(parts) >= 8 and not (len(parts) == 7 and parts[6] == "OfficialECF")
-    if is_luna:
-        slots["table"] = parts[6]
-        slots["column"] = parts[7]
-        tail = parts[8:]
-        slots["query_set"] = next((p for p in tail if p in QUERY_SET_CODES), "hw")
-        slots["reranker"] = next((p for p in tail if p in RERANKER_CODES), None)
+    if rn.is_llm_name(name):
+        slots["table"], slots["column"], slots["query_set"], slots["reranker"] = rn.decode_llm(*parts[6:9])
     elif len(parts) == 7:
         slots["protocol"] = "OfficialECF" if parts[6] == "OfficialECF" else parts[6]
     return slots

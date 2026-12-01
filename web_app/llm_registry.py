@@ -11,6 +11,14 @@ Sources: reports/run_catalog.md §1-§5, src/dspy_experiments/running_experiment
 from dataclasses import dataclass, field
 from typing import Dict, List, Optional, Tuple
 
+import os
+import sys
+
+_SRC = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "src")
+if os.path.abspath(_SRC) not in sys.path:
+    sys.path.insert(0, os.path.abspath(_SRC))
+import run_names as rn  # noqa: E402
+
 # ──────────────────────────────────────────────────────────────────────────────
 # Slot labels (picker + run card)
 # ──────────────────────────────────────────────────────────────────────────────
@@ -86,30 +94,47 @@ def describe_config(sample: str, config: str) -> str:
     return text
 
 
-TABLE = {"PLAIN": "Plain label (no folder text)", "FLAUG": "FL-aug: classification-only description",
-         "FLEV": "FL-ev: grounded in sampled docs", "FLEVOWN": "FL-ev own-only", "FLOPTCV": "FL-aug, GEPA (CV)",
-         "FLOPTALL": "FL-aug, GEPA (all topics)", "FDQ": "Doc2Query headings",
-         "FDQK": "Doc2Query + keywords", "FDQF": "Doc2Query + facets", "FDQKF": "Doc2Query + keywords + facets",
-         "FW": "FL-web", "FWEV": "FL-ev + web", None: "— (no LLM)"}
-COLUMN = {"BASE": "Plain query", "DOC": "+ HyDE passages", "FL": "+ predicted filing", "DOCFL": "+ HyDE + filing",
-          "CT": "+ core themes", None: "— (no LLM)"}
-QUERY_SET = {"hw": "Hand-written prompts", "QCV": "GEPA-optimized (2-fold CV)",
-             "QALL": "GEPA-optimized (all topics)", "QWEB": "Hand-written + web notes", None: "—"}
-RERANKER = {None: "None", "RRN": "LLM listwise rerank (reasoning off)", "RRM": "LLM listwise rerank (reasoning medium)"}
+# Keys are the internal codes (info.json, data paths); the run name shows rn's single-character codes.
+TABLE = {"PLAIN": "Plain label", "FLAUG": "Gist (classification only)",
+         "FLEV": "Gist grounded in sampled docs", "FLEVOWN": "Gist grounded in own docs only",
+         "FW": "Gist + internet notes", "FWEV": "Gist + internet notes + sampled docs",
+         "FLOPTCV": "Gist, GEPA prompt (held-out)", "FLOPTALL": "Gist, GEPA prompt (all topics)",
+         "FDQ": "Hypothetical queries (Doc2Query headings)", "FDQK": "Doc2Query headings + keywords",
+         "FDQF": "Doc2Query headings + facets", "FDQKF": "Doc2Query headings + keywords + facets",
+         None: "— (no LLM)"}
+COLUMN = {"BASE": "Plain query", "DOC": "+ hypothetical documents (HyDE)", "FL": "+ predicted filing",
+          "DOCFL": "+ HyDE + filing", "CT": "+ gist (core themes)", None: "— (no LLM)"}
+QUERY_SET = {"hw": "Hand-written prompts", "QWEB": "Hand-written + internet notes",
+             "QCV": "GEPA prompt (held-out)", "QALL": "GEPA prompt (all topics)", None: "—"}
+RERANKER = {None: "None", "RRN": "LLM listwise rerank of the top 20"}
+
+# Internal code -> what the run name shows for it (segment 7, segment 8 positions 1-3 / 4-5, segment 9).
+NAME_CODE = {"table": rn.FOLDER_CODE, "column": rn.QUERY_TEXT_CODE, "query_set": rn.QUERY_PROMPT_CODE,
+             "reranker": rn.RERANK_CODE}
+
+
+def name_code(slot: str, value) -> Optional[str]:
+    """The run-name code of an internal slot value: name_code('table', 'FLEV') -> 'gv'."""
+    return NAME_CODE.get(slot, {}).get(value)
 PROTOCOL = {"30 seeds": "30 random seeds", "OfficialECF": "NTCIR-18 official ECF (3 fixed sets)",
             "ALLFL": "seed-independent (ALLFL)"}
 
 SLOT_LABELS = {"table": TABLE, "column": COLUMN, "query_set": QUERY_SET, "reranker": RERANKER}
 
 RUN_NAME_DIAGRAM = """\
-U5 . TD- . W . TOFS . s---2 . c . FLEV . CT . QCV . RRN
-│     │    └────────┬───────────┘   │     │    │     └ RERANKER   (optional) LLM listwise rerank of the top 20
-│     │             │               │     │    └ QUERY SET        (optional) who wrote the query text: hw / QCV / QALL / QWEB
-│     │             │               │     └ COLUMN                query-side text: BASE / DOC / FL / DOCFL / CT
-│     │             │               └ TABLE                       folder-side text: PLAIN / FLAUG / FLEV / ...
+U5 . TD- . W . TOFS . s---2 . c . gv . --G-P . R
+│     │    └────────┬───────────┘   │    │       └ RERANKER     `-` none · `R` LLM listwise rerank of the top 20
+│     │             │               │    └ QUERY TEXT         [H][F][G][I][P|A]  `-` = not used
+│     │             │               │        H hypothetical documents (HyDE) · F predicted filing · G gist (core themes)
+│     │             │               │        I internet notes · P GEPA prompt, held-out · A GEPA prompt, all topics
+│     │             │               └ FOLDER TEXT            [generator][grounding]  `--` = plain label
+│     │             │                   generator: g gist · i gist + internet notes · p / a gist, GEPA held-out / all topics
+│     │             │                              h hypothetical queries (Doc2Query) · k + keywords · f + facets · q + both
+│     │             │                   grounding: v sampled docs (own, else borrowed) · o own docs only
 │     │             └ retrieval config: scoring . fields . expansion . ALLFL partner
 │     └ QF: topic title / + description / + narrative
-└ sample: U5 = uniform 5 docs per box, K5 = uneven sample"""
+└ sample: U5 = uniform 5 docs per box, K5 = uneven sample
+Lowercase = a technique on the folder side; the same letter uppercase = that technique on the query side."""
 
 
 # ──────────────────────────────────────────────────────────────────────────────
@@ -159,7 +184,7 @@ STRATEGIES: List[Strategy] = [
         "The baseline: how well do the rankers do on the catalogue's own folder text?",
         ["The folder-label field holds the classification text only: the SNC meaning plus the truncated scope note "
          "(or the raw label when there is none).",
-         "`PLAIN.BASE` is the no-LLM baseline of the luna study; `PLAIN.<column>` isolates a query-side strategy."],
+         "`--.-----.-` is the no-LLM baseline of the luna study; `--.<query text>` isolates a query-side strategy."],
         [], "none", {}),
     Strategy(
         "FLAUG", "table", "FL-aug: a classification-only description of each folder",
@@ -253,7 +278,7 @@ STRATEGIES: List[Strategy] = [
         "BASE", "column", "Plain query: no query expansion",
         "The query-side baseline: the topic text alone.",
         ["The query is the title, `title. description` or `title. description. narrative`.",
-         "On any table other than PLAIN, `<TABLE>.BASE` isolates that table's folder text."],
+         "With any folder text other than `--`, `<folder text>.-----` isolates that folder text."],
         [], "query", {"arm": None}),
     Strategy(
         "DOC", "column", "HyDE: the query plus 3 hypothetical document passages",
@@ -286,14 +311,14 @@ STRATEGIES: List[Strategy] = [
 
     # ── query sets ───────────────────────────────────────────────────────────
     Strategy(
-        "hw", "query_set", "Hand-written query prompts (no suffix)",
+        "hw", "query_set", "Hand-written query prompts",
         "The default: the query text comes from the hand-written DSPy prompts.",
-        ["Runs without a query-set suffix use these prompts (see the 🔎 Query side tab)."],
+        ["Runs with `--` in query-text positions 4-5 use these prompts (see the 🔎 Query side tab)."],
         [("Hand-written prompts", [("HypotheticalDocuments", "sig:HypotheticalDocuments"),
                                    ("PredictFiling", "sig:PredictFiling"), ("CoreThemes", "sig:CoreThemes")])],
         "query", {"set": "hw"}),
     Strategy(
-        "QCV", "query_set", "GEPA-optimized query prompts, 2-fold cross-validated (.QCV)",
+        "QCV", "query_set", "GEPA-optimized query prompts, 2-fold cross-validated",
         "Can GEPA-optimized query instructions beat the hand-written ones, out-of-sample?",
         ["One GEPA program per arm (docs, filing, core themes) and fold.",
          "Each topic's text comes from the program trained on the *other* fold; the entry's `program` field says which."],
@@ -305,7 +330,7 @@ STRATEGIES: List[Strategy] = [
                           ("GEPA fold B", "program:core_themes_B")])],
         "query_cv", {"set": "opt_cv"}, [GEPA_NOTE, INVALID_NOTE]),
     Strategy(
-        "QALL", "query_set", "GEPA-optimized query prompts, trained on all 45 topics (.QALL)",
+        "QALL", "query_set", "GEPA-optimized query prompts, trained on all 45 topics",
         "How far can optimized query instructions go when trained on the evaluation topics (upper bound)?",
         ["Same as QCV, but each arm has one program trained on all 45 topics."],
         [("HyDE (docs)", [("Hand-written", "program:docs_hw"), ("GEPA all topics", "program:docs_ALL")]),
@@ -313,18 +338,18 @@ STRATEGIES: List[Strategy] = [
          ("Core themes", [("Hand-written", "program:core_themes_hw"), ("GEPA all topics", "program:core_themes_ALL")])],
         "query", {"set": "opt_all"}, [GEPA_NOTE]),
     Strategy(
-        "QWEB", "query_set", "Hand-written core themes plus web notes on the topic (.QWEB)",
+        "QWEB", "query_set", "Hand-written core themes plus internet notes on the topic",
         "Does outside knowledge from a web search improve the core-themes restatement?",
         ["A web search writes 120-200 words of notes per topic and formulation.",
          "CoreThemes' prompt gets the notes plus one paragraph on how to use them.",
-         "`CT` column only, on PLAIN / FLAUG / FLEV / FW / FWEV."],
+         "Gist query text only (`--GI-`), with folder text `--` / `g-` / `gv` / `i-` / `iv`."],
         [("Web-search prompt", [("TOPIC_PROMPT", "web:TOPIC_PROMPT")]),
          ("Core-themes prompt", [("CoreThemesWeb", "sig:CoreThemesWeb")])],
         "query", {"set": "web", "notes": "web/notes/topics.json"}, [INVALID_NOTE]),
 
     # ── reranker ─────────────────────────────────────────────────────────────
     Strategy(
-        "RRN", "reranker", "LLM listwise reranking of the top 20 (reasoning off)",
+        "RRN", "reranker", "LLM listwise reranking of the top 20",
         "Can the LLM reorder a strong first stage's top 20 better than the rankers did?",
         ["Each first stage's per-seed top 20 is reordered by GPT-6-luna in one listwise call, reasoning off.",
          "The model sees the topic's plain text and, per candidate, the label, SNC meaning and scope note "

@@ -11,7 +11,8 @@ Three tables per query type, over 10 configurations:
 Query columns: DOC = the 3 hypothetical passages, FL = the predicted filing (label_text +
 subject_terms), DOCFL = both (run_generator's 'AUG'), CT = core themes + related concepts.
 
-Output: <out>/U5.<QF>.<config>.<TABLE>.<COL>/ with one metrics JSON per seed (the resume
+Output: <out>/U5.<QF>.<config>.<folder text>.<query text>.-/ (RUN_NOTATION.md §5; e.g. PLAIN/BASE is
+`--.-----.-`, FLEV/CT is `gv.--G--.-`) with one metrics JSON per seed (the resume
 marker), the top-20 folder ranking per seed under runs/, and the evaluator's aggregates.
 
 How it differs from run_new_experiments.py (same numbers, much less work):
@@ -59,6 +60,7 @@ os.chdir(SRC_DIR)
 from hybrid_models import perform_hybrid_fusion  # noqa: E402
 from models import BM25Model, EmbeddingsModel, get_best_device  # noqa: E402
 from pylate import models as pylate_models  # noqa: E402
+from run_names import run_name  # noqa: E402
 from run_generator import (RANDOM_SEED_LIST, RunGenerator, build_augmentation_text,  # noqa: E402
                            build_core_themes_augmentation_text)
 from sentence_transformers import util  # noqa: E402
@@ -128,7 +130,7 @@ class Experiment:
 
     @property
     def name(self):
-        return f"U5.{QT_TAGS[self.qt]}.{self.config}.{self.table}.{self.column}"
+        return run_name("U5", QT_TAGS[self.qt], self.config, self.table, self.column)  # RUN_NOTATION.md §5
 
     @property
     def query(self):
