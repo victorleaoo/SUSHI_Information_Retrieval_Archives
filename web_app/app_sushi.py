@@ -15,6 +15,7 @@ import utils_topics_viz as u2
 import utils_retrieval as u3
 import utils_ecf_inspector as u4
 import utils_runs as ur
+import utils_stats as us
 import utils_llm as ul
 import llm_registry as reg
 import run_picker as rp
@@ -541,6 +542,22 @@ def render_retrieval_analysis(run_name: str, run_dir: str, all_topics: dict, fol
 
 
 
+MARGIN_HELP = ("95% interval of this run's mean over the 45 topics (each topic averaged over its seeds). "
+               "Overlapping intervals do not mean two runs are equal: compare runs with the significance test.")
+SEED_BAR_HELP = ("Each point is the topic's mean nDCG@5 over the seeds; its bar is the 95% interval over the seeds, "
+                 "i.e. how much that topic depends on which documents were digitized (no bar for a seed-independent "
+                 "run). The bars are not a significance test.")
+TEST_HELP = (f"Paired, two-sided randomization test over the 45 topics, {us.N_SHUFFLES:,} random sign flips "
+             f"(fixed random seed). p = share of flips whose mean difference is at least as large in absolute value "
+             f"as the observed one.")
+TEST_CAPTION = (f"Two-sided randomization (permutation) test, paired by topic, on nDCG@5. A topic's score is its mean "
+                f"over the seeds both runs share; a seed-independent run uses its single value, and a topic with "
+                f"nothing retrieved scores 0. The signs of the 45 per-topic differences (A − B) are flipped at random "
+                f"{us.N_SHUFFLES:,} times, and p is the share of flips whose mean difference is at least as large in "
+                f"absolute value as the observed one. The seed counts only show how stable the result is across "
+                f"digitized samples and are not part of the test.")
+
+
 def run_single_experiment_ui():
     """Screen 1: Single Experiment Analysis & Retrieval Analysis"""
     st.title("🔬 Single Experiment Viewer")
@@ -555,10 +572,12 @@ def run_single_experiment_ui():
         for model_key, m_info in model_results.items():
             stats = m_info['stats']
             count = m_info['count']
-            st.metric(label=f"{selected_run}", value=f"{stats['val']:.4f} ± {stats['margin']:.3f}")
+            st.metric(label=f"{selected_run}", value=f"{stats['val']:.4f} ± {stats['margin']:.3f}",
+                      help=MARGIN_HELP)
 
         if all_topics:
             with st.expander("📈 Topic Performance Chart (nDCG@5)", expanded=True):
+                st.caption(SEED_BAR_HELP)
                 render_charts(df_chart, all_topics, sort_mode="topic_order")
 
             with st.expander("📊 Seed Variance per Topic", expanded=True):
@@ -603,16 +622,13 @@ def run_two_experiment_ui():
     st.title("⚔️ Two-Experiment Viewer")
     st.caption("Directly compare two experiments side-by-side with statistical significance tests and topic separation analysis.")
 
-    col_sel_a, col_sel_b = st.columns(2)
-    with col_sel_a:
-        st.subheader("🟦 Experiment A Selection")
-        sel_run_a = rp.run_picker("cmp_a", default="U5.TD-.W.TOFS.s---2.c.g-.-----.-")
-        rp.render_run_card(sel_run_a)
+    st.subheader("🟦 Experiment A Selection")
+    sel_run_a = rp.run_picker("cmp_a", default="U5.TD-.W.TOFS.s---2.c.g-.-----.-")
+    rp.render_run_card(sel_run_a)
 
-    with col_sel_b:
-        st.subheader("🟧 Experiment B Selection")
-        sel_run_b = rp.run_picker("cmp_b", default="U5.TD-.W.TOFS.s---2.c.--.-----.-")
-        rp.render_run_card(sel_run_b)
+    st.subheader("🟧 Experiment B Selection")
+    sel_run_b = rp.run_picker("cmp_b", default="U5.TD-.W.TOFS.s---2.c.--.-----.-")
+    rp.render_run_card(sel_run_b)
 
     if sel_run_a and sel_run_b:
         folder_a = u1.resolve_run_folder_path(sel_run_a) or ""
@@ -628,85 +644,74 @@ def run_two_experiment_ui():
         delta_ndcg = mean_a - mean_b
         m_col_a, m_col_b, m_col_delta = st.columns([2, 2, 1])
         with m_col_a:
-            st.metric(label=f"🟦 Run A: {sel_run_a}", value=f"{mean_a:.4f} ± {margin_a:.4f}", help=f"Global Relevance: {rel_a:.2f}")
+            st.metric(label=f"🟦 Run A: {sel_run_a}", value=f"{mean_a:.4f} ± {margin_a:.4f}", help=f"{MARGIN_HELP} Global Relevance: {rel_a:.2f}")
         with m_col_b:
-            st.metric(label=f"🟧 Run B: {sel_run_b}", value=f"{mean_b:.4f} ± {margin_b:.4f}", help=f"Global Relevance: {rel_b:.2f}")
+            st.metric(label=f"🟧 Run B: {sel_run_b}", value=f"{mean_b:.4f} ± {margin_b:.4f}", help=f"{MARGIN_HELP} Global Relevance: {rel_b:.2f}")
         with m_col_delta:
             st.metric(label="Global Delta (A - B)", value=f"{delta_ndcg:+.4f}")
 
-        # Wilcoxon signed-rank test
-        wilcoxon_result = u1.run_wilcoxon_test(sel_run_a, sel_run_b)
-        if "error" not in wilcoxon_result:
-            p_val = wilcoxon_result["p_value"]
-            sig_icon = "✅" if wilcoxon_result["significant"] else "❌"
-            sig_text = "Significant" if wilcoxon_result["significant"] else "Not Significant"
-            raw_winner = wilcoxon_result["winner"]
-            if raw_winner in ("Run A", sel_run_a):
-                winner_disp = "🟦 Run A"
-            elif raw_winner in ("Run B", sel_run_b):
-                winner_disp = "🟧 Run B"
+        # Significance test: paired randomization test over the 45 topics (utils_stats.py)
+        sig = u1.run_significance_test(sel_run_a, sel_run_b)
+        if "error" in sig:
+            st.caption(f"⚠️ Significance test: {sig['error']}")
+        else:
+            icon = "✅" if sig["significant"] else "➖"
+            st.markdown(f"#### {icon} {sig['verdict']}")
+            if sig.get("warning"):
+                st.warning(sig["warning"])
+            rel = (f"{sig['rel_diff'] * 100:+.1f}% relative to B" if sig["rel_diff"] is not None
+                   else "B's mean is 0")
+            if sig["n_seeds"]:
+                seeds_val = f"A better in {sig['seeds_a_better']} of {sig['n_seeds']}"
+                seeds_sub = f"B better in {sig['seeds_b_better']}"
             else:
-                winner_disp = raw_winner
-
-            n, unit = wilcoxon_result["n"], wilcoxon_result["unit"]
-            wins_line = f"A wins {wilcoxon_result['wins_a']} {unit} | B wins {wilcoxon_result['wins_b']} {unit}"
-            w_col1, w_col2, w_col3 = st.columns(3)
-            with w_col1:
-                st.metric(
-                    label="Wilcoxon p-value",
-                    value=f"{p_val:.5f}",
-                    delta=f"{sig_icon} {sig_text} (α=0.05)",
-                    delta_color="off",
-                    help=ur.SEED_INDEPENDENCE_RULE,
-                )
-            with w_col2:
-                st.metric(
-                    label="Winner",
-                    value=winner_disp,
-                    delta=wins_line,
-                    delta_color="off"
-                )
-            with w_col3:
-                st.metric(
-                    label=f"Paired by {wilcoxon_result['pairing']}, n={n} {unit}",
-                    value=f"{n} {unit}",
-                    delta=wins_line,
-                    delta_color="off",
-                    help=ur.SEED_INDEPENDENCE_RULE,
-                )
-            pairing_text = ("paired by seed" if wilcoxon_result["pairing"] == "seed"
-                            else "paired by topic (seed-independent run)")
-            st.caption(f"Wilcoxon signed-rank test, {pairing_text}, n={n}: {wilcoxon_result['reason']}. "
-                       f"Wins/losses are counted over the same {unit}.")
-        elif wilcoxon_result.get("error"):
-            st.caption(f"⚠️ Wilcoxon test: {wilcoxon_result['error']}")
+                seeds_val, seeds_sub = "—", "both runs are seed-independent"
+            s_col1, s_col2, s_col3, s_col4 = st.columns(4)
+            with s_col1:
+                st.metric("Difference (A − B)", f"{sig['diff']:+.4f}", delta=rel, delta_color="off")
+            with s_col2:
+                st.metric("p-value", sig["p_text"],
+                          delta=f"{'significant' if sig['significant'] else 'not significant'} at α = {us.ALPHA}",
+                          delta_color="off", help=TEST_HELP)
+            with s_col3:
+                st.metric(f"Topics (of {sig['n_topics']})",
+                          f"{sig['topics_a_better']} / {sig['topics_equal']} / {sig['topics_b_better']}",
+                          delta="A better / equal / B better", delta_color="off",
+                          help=f"Equal: the two topic values differ by at most {us.EQUAL_TOL}.")
+            with s_col4:
+                st.metric("Seeds (description only)", seeds_val, delta=seeds_sub, delta_color="off",
+                          help=ur.SEED_INDEPENDENCE_RULE)
+            st.caption(TEST_CAPTION)
 
         df_run_a = u1.get_single_run_topic_chart_dataset(sel_run_a)
         df_run_b = u1.get_single_run_topic_chart_dataset(sel_run_b)
 
         with st.expander("📊 Topic Performance Overlay Chart", expanded=True):
+            st.caption(SEED_BAR_HELP)
             render_two_run_comparison_chart(df_run_a, df_run_b, sel_run_a, sel_run_b, sort_mode="topic_order")
 
         with st.expander("🎯 Topic Separation Analysis (Experiment A vs Experiment B)", expanded=True):
-            st.caption("Categorization of topics by relative mean nDCG difference: **Better** (≥ +10%), **About Equal** (between -10% and +10%), and **Worse** (≤ -10%).")
+            st.caption("Topics grouped by the size of the relative difference: **A better by at least 10%**, "
+                       "**within ±10%**, and **A worse by at least 10%**. These counts differ from the significance "
+                       "test's topic counts above, which count any difference.")
             categories = u1.categorize_topics_comparison(df_run_a, df_run_b)
             df_better = categories['better']; df_equal = categories['equal']; df_worse = categories['worse']
             total_topics = len(df_better) + len(df_equal) + len(df_worse)
             col_b, col_e, col_w = st.columns(3)
             with col_b:
                 pct_b = (len(df_better) / total_topics * 100) if total_topics else 0.0
-                st.metric("🟢 Experiment A Better than B (≥ +10%)", f"{len(df_better)} topics ({pct_b:.1f}%)")
+                st.metric("🟢 A better than B by at least 10%", f"{len(df_better)} topics ({pct_b:.1f}%)")
             with col_e:
                 pct_e = (len(df_equal) / total_topics * 100) if total_topics else 0.0
-                st.metric("🟡 Experiment A About Equal to B (within ±10%)", f"{len(df_equal)} topics ({pct_e:.1f}%)")
+                st.metric("🟡 A and B within ±10%", f"{len(df_equal)} topics ({pct_e:.1f}%)")
             with col_w:
                 pct_w = (len(df_worse) / total_topics * 100) if total_topics else 0.0
-                st.metric("🔴 Experiment A Worse than B (≤ -10%)", f"{len(df_worse)} topics ({pct_w:.1f}%)")
+                st.metric("🔴 A worse than B by at least 10%", f"{len(df_worse)} topics ({pct_w:.1f}%)")
 
             tab_better, tab_equal, tab_worse = st.tabs([
-                f"🟢 Experiment A Better ({len(df_better)})",
-                f"🟡 Experiment A About Equal ({len(df_equal)})",
-                f"🔴 Experiment A Worse ({len(df_worse)})"
+                f"🟢 A better by ≥ 10% ({len(df_better)})",
+                f"🟡 Within ±10% ({len(df_equal)})",
+                f"🔴 A worse by ≥ 10% ({len(df_worse)})"
             ])
 
             def _fmt_sep(df_cat):
@@ -1163,7 +1168,8 @@ def run_llm_experiments_ui():
         "All text was written by GPT-6-luna through DSPy and is stored in `data/llm_calls_luna/`. The prompts "
         "and examples below are read from the code and those files when the page loads. A run name encodes "
         "which texts it used:")
-    st.code(reg.RUN_NAME_DIAGRAM, language=None)
+    st.code(reg.RUN_NAME_EXAMPLE, language=None)
+    st.markdown(reg.RUN_NAME_GUIDE)
     with st.expander("Collection context (an input of every prompt)"):
         st.code(ul.collection_context(), language=None, wrap_lines=True)
 
@@ -1171,11 +1177,21 @@ def run_llm_experiments_ui():
     if missing:
         st.error(f"Slot values with no registry entry (llm_registry.py): {', '.join(missing)}")
 
-    tabs = st.tabs(["📁 Folder side", "🔎 Query side", "🧬 Query prompts (who wrote the text)", "🔁 Reranking"])
-    for tab, slot in zip(tabs, ["table", "column", "query_set", "reranker"]):
+    # The query side covers all of segment 8: what text is added (positions 1-3) and who wrote it (4-5).
+    tab_sections = [
+        ("📁 Folder side", [(None, "table")]),
+        ("🔎 Query side", [("What the LLM adds to the query", "column"),
+                           ("Who wrote the query text (prompts)", "query_set")]),
+        ("🔁 Reranking", [(None, "reranker")]),
+    ]
+    tabs = st.tabs([title for title, _ in tab_sections])
+    for tab, (_, sections) in zip(tabs, tab_sections):
         with tab:
-            for i, strat in enumerate(reg.strategies_for(slot)):
-                _render_strategy(strat, expanded=(i == 0))
+            for j, (heading, slot) in enumerate(sections):
+                if heading:
+                    st.markdown(f"### {heading}")
+                for i, strat in enumerate(reg.strategies_for(slot)):
+                    _render_strategy(strat, expanded=(i == 0 and j == 0))
 
 
 # ============================================================
@@ -1764,7 +1780,7 @@ Pick a run with the slot filters (see *Run Names* below); a card under the filte
 ### ⚔️ Two-Experiment Viewer
 Direct side-by-side comparison of any two experiment runs across any sets of experiments:
 - **Side-by-Side KPIs & Delta**: Global mean nDCG@5 metrics and exact performance delta (A - B).
-- **Wilcoxon Signed-Rank Test**: p-value, winner and win counts, paired by seed or by topic (see *Significance Test* below).
+- **Significance Test**: verdict, difference (A − B), p-value of a paired randomization test over the 45 topics, topic counts and a descriptive seed count (see *Significance Test* below).
 - **Overlay Comparison Chart**: Side-by-side topic overlay dumbbell chart comparing Run A (Blue) vs Run B (Orange).
 - **Topic Separation Analysis**: Categorized breakdown of topics into Better (≥ +10%), About Equal (within ±10%), and Worse (≤ -10%).
 
@@ -1858,8 +1874,8 @@ GEPA prompts). The **🤖 LLM Experiments** page explains each value and shows i
 | LLM experiments | `all_runs_luna/` | The DSPy / GPT-6-luna study: 9-segment names |
 | LLM experiments | `all_runs_luna_rerank/` | The 21 reranked runs (`….R`) |
 
-**Picking a run:** both viewers use the same row of filters, in slot order: **Family → QF → Retrieval config →
-Folder text → Query text → Query prompt → Reranker** (baselines show **Protocol** instead of the last four). Each filter
+**Picking a run:** both viewers use the same two rows of filters, in slot order: **Family → Sample → QF →
+Retrieval config → Folder text → Query text → Reranker** (baselines show **Protocol** instead of the last three). Each filter
 only offers values that exist given the filters before it, so the last one always leaves exactly one run; its full
 name is shown under the filters. The **🔄 Reload runs** button in the sidebar rescans the folders.
 
@@ -1869,18 +1885,22 @@ effect, compare luna runs with luna runs (e.g. `….g-.-----.-` vs `….--.-----
 
 ### 📐 Significance Test (Two-Experiment Viewer)
 
-The Wilcoxon signed-rank test pairs the two runs in one of two ways, and the panel always says which, with n:
+A paired, two-sided **randomization (permutation) test over the 45 topics** (`utils_stats.py`), as recommended
+by Smucker, Allan & Carterette (CIKM 2007); Wilcoxon is no longer used (Urbano, SIGIR 2026).
 
-- **Paired by seed** (n = common seeds, usually 30): when both runs vary by seed. For each seed, the run's mean
-  nDCG@5 over the 45 topics.
-- **Paired by topic** (n = 45): when **either** run is seed-independent. For each topic, the run's nDCG@5 averaged
-  over its seeds.
+1. One value per topic and run: a run that varies by seed gives the topic's nDCG@5 averaged over the seeds both runs
+   share; a seed-independent run gives its single value. A topic with nothing retrieved counts as 0, as in the
+   official means.
+2. The statistic is the mean over topics of A − B.
+3. If A and B were the same system, the A/B labels of each topic would be arbitrary: the signs of the 45 differences
+   are flipped at random 100,000 times (fixed random seed), and p is the share of flips whose mean difference is at
+   least as large in absolute value as the observed one (two-sided). Significant when p < 0.05.
 
-A run is **seed-independent** when it has fewer than 2 `Random*.json` seed files, or when all its seed files give
-identical per-topic nDCG@5 (decided from the files, not the name). Runs whose results do not depend on the training
-sample (no per-seed files, or identical per-seed files: ALLFL with fixed folder text, OfficialECF) cannot be paired
-by seed. The test then pairs the 45 topics, each run's seed-averaged nDCG@5 per topic. Wins and losses are counted
-over the same units; when every difference is zero the result is "Identical" (p = 1).
+The test is always paired by topic, whatever the runs: every seed holds the same 45 topics, so pairing by seed would
+hide the topic-to-topic variation and make almost any difference significant. The seed count ("A better in k of 30
+seeds") only describes how stable the result is across digitized samples. A run is **seed-independent** when it has
+fewer than 2 seed results or all of them give identical per-topic nDCG@5. When two runs share only some seeds, the
+panel says how many were used.
 """)
 
 

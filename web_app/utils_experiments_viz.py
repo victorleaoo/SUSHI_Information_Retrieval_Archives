@@ -9,6 +9,7 @@ from typing import List, Dict, Tuple, Any, Optional
 import streamlit as st
 
 import utils_runs as ur
+import utils_stats as us
 
 # ==========================================
 # CONSTANTES
@@ -571,101 +572,21 @@ def categorize_topics_comparison(df_run_a: pd.DataFrame, df_run_b: pd.DataFrame)
     }
 
 
-def _topic_seed_means(folder_path: str) -> Optional[np.ndarray]:
-    """Seed-mean nDCG@5 per topic, T1..T45, from topics_values.json ({"T1": [v_seed1, ...], ...})."""
-    tv = load_json_safely(os.path.join(folder_path, "topics_values.json"))
-    if not tv:
-        return None
-    vals = []
-    for t in ur.TOPIC_KEYS:
-        v = tv.get(t)
-        if not isinstance(v, list) or not v:
-            return None
-        vals.append(float(np.mean(v)))
-    return np.array(vals)
-
-
-def _seed_means(folder_path: str) -> Dict[str, float]:
-    """{seed name: mean nDCG@5 over topics}, from the seed files or seed_ndcg5.json (utils_runs.seed_topic_values)."""
-    if not os.path.isdir(folder_path):
-        return {}
-    return {seed: float(np.nanmean(v)) for seed, v in ur.seed_topic_values(folder_path).items()
-            if not np.all(np.isnan(v))}
-
-
-def run_wilcoxon_test(run_name_a: str, run_name_b: str,
-                      subfolder_a: Optional[str] = None,
-                      subfolder_b: Optional[str] = None) -> Dict:
+@st.cache_data(show_spinner="Running the randomization test…")
+def run_significance_test(run_name_a: str, run_name_b: str) -> Dict:
     """
-    Wilcoxon signed-rank test between two runs (D3-D5 of reports/web_app_llm_plan.md).
-
-    - Both runs vary by seed: paired by seed. For each common Random*.json file, the mean nDCG@5 over
-      topics; n = common seeds.
-    - Either run is seed-independent (utils_runs.is_seed_independent): paired by topic. Each run's
-      seed-averaged nDCG@5 per topic (topics_values.json), n = 45 topics.
-
-    Returns dict with: statistic, p_value, n, unit ("seeds" | "topics"), pairing ("seed" | "topic"),
-    reason, significant, winner, mean_a, mean_b, wins_a, wins_b (counted over the same units).
+    Paired, two-sided randomization test between two runs, over the 45 topics (utils_stats.compare_runs).
+    Each topic's value is its nDCG@5 averaged over the seeds both runs share (a seed-independent run gives its
+    single value; topics with nothing retrieved count as 0). Differences are A - B. The seed counts it returns
+    are descriptive only.
     """
-    from scipy import stats as sp_stats
-
     folder_a = resolve_run_folder_path(run_name_a) or ""
     folder_b = resolve_run_folder_path(run_name_b) or ""
     if not folder_a or not folder_b:
         return {"error": "Could not resolve run folder paths."}
-
-    indep_a = ur.is_seed_independent(folder_a)
-    indep_b = ur.is_seed_independent(folder_b)
-
-    if indep_a or indep_b:
-        pairing, unit = "topic", "topics"
-        reason = ("both runs are seed-independent" if indep_a and indep_b
-                  else "Run A is seed-independent" if indep_a else "Run B is seed-independent")
-        vals_a, vals_b = _topic_seed_means(folder_a), _topic_seed_means(folder_b)
-        if vals_a is None or vals_b is None:
-            return {"error": "topics_values.json is missing or incomplete, so the runs cannot be paired by topic."}
-        n = len(ur.TOPIC_KEYS)
-    else:
-        pairing, unit = "seed", "seeds"
-        reason = "both runs vary by seed"
-        seeds_a, seeds_b = _seed_means(folder_a), _seed_means(folder_b)
-        common = sorted(set(seeds_a) & set(seeds_b))
-        if len(common) < 2:
-            return {"error": f"Not enough common seeds ({len(common)}) for Wilcoxon test. Need ≥ 2."}
-        vals_a = np.array([seeds_a[s] for s in common])
-        vals_b = np.array([seeds_b[s] for s in common])
-        n = len(common)
-
-    d = vals_a - vals_b
-    mean_a, mean_b = float(np.mean(vals_a)), float(np.mean(vals_b))
-    wins_a, wins_b = int((d > 1e-9).sum()), int((d < -1e-9).sum())
-
-    if not np.any(np.abs(d) > 1e-9):
-        stat, p_val, significant, winner = 0.0, 1.0, False, "Identical"
-    else:
-        try:
-            stat, p_val = sp_stats.wilcoxon(vals_a, vals_b)
-            significant = bool(p_val < 0.05)
-            winner = "Run A" if mean_a > mean_b else "Run B" if mean_b > mean_a else "Tie"
-            if not significant:
-                winner = "No significant difference"
-        except ValueError:
-            stat, p_val, significant, winner = 0.0, 1.0, False, "Identical"
-
-    return {
-        "statistic": float(stat),
-        "p_value": float(p_val),
-        "n": n,
-        "unit": unit,
-        "pairing": pairing,
-        "reason": reason,
-        "significant": significant,
-        "winner": winner,
-        "mean_a": mean_a,
-        "mean_b": mean_b,
-        "wins_a": wins_a,
-        "wins_b": wins_b,
-    }
+    result = us.compare_runs(folder_a, folder_b)
+    result.pop("topic_diffs", None)
+    return result
 
 
 @st.cache_data(show_spinner="Computing seed variance…")

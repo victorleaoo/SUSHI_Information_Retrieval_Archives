@@ -31,66 +31,41 @@ SAMPLE = {
     "U3": "uniform, 3 docs/box", "U4": "uniform, 4 docs/box", "K5": "uneven sample", "A-": "all documents (oracle)",
 }
 
-# sample + config -> label. Anything missing is decoded by describe_config().
-CONFIG = {
-    "U5 · W.TOFS.s---2.c": "RRF(BM25F tuned, Emb, ColBERT) + similar-SNC k=2 + ALLFL ColBERT",
-    "U5 · W.TOFS.-.c": "RRF(3) + ALLFL ColBERT",
-    "U5 · W.TOFS.-.-": "RRF(3)",
-    "U5 · B.TOFS.-.-": "BM25 (TOFS)",
-    "U5 · C.TOFS.-.-": "ColBERT (TOFS)",
-    "U5 · E.TOFS.-.-": "Embeddings (TOFS)",
-    "U5 · B.--F-.-.-": "BM25 on folder-label field",
-    "U5 · -.----.-.b": "ALLFL BM25",
-    "U5 · -.----.-.c": "ALLFL ColBERT",
-    "U5 · -.----.-.e": "ALLFL Embeddings",
-    "U5 · -.----.-.x": "ALLFL BM25 + ColBERT",
-    "U5 · -.----.-.y": "ALLFL BM25 + Embeddings",
-    "U5 · -.----.-.z": "ALLFL BM25 + Embeddings + ColBERT",
-    "K5 · -.----.-.b": "ALLFL BM25, uneven-sample evidence",
-    "K5 · -.----.-.c": "ALLFL ColBERT, uneven-sample evidence",
-    "K5 · -.----.-.e": "ALLFL Embeddings, uneven-sample evidence",
-    "K5 · W.TOFS.-.-": "RRF(3), uneven sample",
-    "A- · W.TOFS.-.-": "RRF(3), all documents indexed (oracle)",
-    "U1 · W.TOFS.-.-": "RRF(3), 1 doc/box",
-    "U2 · W.TOFS.-.-": "RRF(3), 2 docs/box",
-    "U3 · W.TOFS.-.-": "RRF(3), 3 docs/box",
-    "U4 · W.TOFS.-.-": "RRF(3), 4 docs/box",
-}
-
+# Retrieval config (run-name segments 3-6) -> label. The label names the scorer, expansion and ALLFL partner
+# only: the fields and the sample are read from the code / the Sample selector.
 _SCORING = {
-    "B": "BM25", "L": "BM25F tuned", "C": "ColBERT", "E": "Embeddings", "W": "RRF(BM25F tuned, Emb, ColBERT)",
+    "B": "BM25", "L": "BM25F tuned", "C": "ColBERT", "E": "Embeddings", "W": "RRF(3)",
     "Z": "RRF(BM25F, Emb, ColBERT)", "V": "RRF(BM25F tuned, ColBERT)", "X": "RRF(BM25F, ColBERT)",
     "Y": "RRF(BM25F, Emb)",
 }
-_FIELD_NAMES = {"T": "title", "O": "OCR", "F": "folder label", "S": "summary"}
 _EXP_REL = {"m": "same SNC", "s": "similar SNC", "x": "same box", "d": "close date"}
 _PARTNER = {"b": "ALLFL BM25", "c": "ALLFL ColBERT", "e": "ALLFL Embeddings", "x": "ALLFL BM25+ColBERT",
             "y": "ALLFL BM25+Emb", "z": "ALLFL BM25+Emb+ColBERT"}
 
+# Picker order of the retrieval configs; anything missing sorts after these, alphabetically.
+CONFIG_ORDER = [
+    "W.TOFS.s---2.c", "W.TOFS.-.c", "W.TOFS.-.-", "B.TOFS.-.-", "C.TOFS.-.-", "E.TOFS.-.-", "B.--F-.-.-",
+    "-.----.-.b", "-.----.-.c", "-.----.-.e", "-.----.-.x", "-.----.-.y", "-.----.-.z",
+]
 
-def describe_config(sample: str, config: str) -> str:
-    """Plain-language label for `sample · config`, decoded from the slots (run_catalog §1)."""
-    key = f"{sample} · {config}"
-    if key in CONFIG:
-        return CONFIG[key]
+
+def describe_config(config: Optional[str]) -> str:
+    """Plain-language label for a retrieval config (segments 3-6), e.g. 'W.TOFS.s---2.c' ->
+    'RRF(3) + similar SNC k=2 + ALLFL ColBERT'."""
+    if not config:
+        return "—"
     try:
-        scoring, fields, exp, partner = config.split(".")
+        scoring, _fields, exp, partner = config.split(".")
     except ValueError:
         return config
     if scoring == "-":
-        text = _PARTNER.get(partner, f"ALLFL {partner}")
-    else:
-        text = _SCORING.get(scoring, scoring)
-        if fields != "TOFS":
-            used = [_FIELD_NAMES[c] for c in fields if c in _FIELD_NAMES]
-            text += f" on {' + '.join(used) if used else 'no field'}"
-        if exp != "-":
-            rels = [_EXP_REL[c] for c in exp[:-1] if c in _EXP_REL]
-            text += f" + {' & '.join(rels)} k={exp[-1]}"
-        if partner != "-":
-            text += f" + {_PARTNER.get(partner, partner)}"
-    if sample != "U5":
-        text += f" ({SAMPLE.get(sample, sample)})"
+        return _PARTNER.get(partner, f"ALLFL {partner}")
+    text = _SCORING.get(scoring, scoring)
+    if exp != "-":
+        rels = [_EXP_REL[c] for c in exp[:-1] if c in _EXP_REL]
+        text += f" + {' & '.join(rels)} k={exp[-1]}"
+    if partner != "-":
+        text += f" + {_PARTNER.get(partner, partner)}"
     return text
 
 
@@ -98,19 +73,35 @@ def describe_config(sample: str, config: str) -> str:
 TABLE = {"PLAIN": "Plain label", "FLAUG": "Gist (classification only)",
          "FLEV": "Gist grounded in sampled docs", "FLEVOWN": "Gist grounded in own docs only",
          "FW": "Gist + internet notes", "FWEV": "Gist + internet notes + sampled docs",
-         "FLOPTCV": "Gist, GEPA prompt (held-out)", "FLOPTALL": "Gist, GEPA prompt (all topics)",
-         "FDQ": "Hypothetical queries (Doc2Query headings)", "FDQK": "Doc2Query headings + keywords",
-         "FDQF": "Doc2Query headings + facets", "FDQKF": "Doc2Query headings + keywords + facets",
+         "FLOPTCV": "Gist, GEPA (held-out)", "FLOPTALL": "Gist, GEPA (all topics)",
+         "FDQ": "Hypothetical queries (D2Q headings)", "FDQK": "D2Q headings + keywords",
+         "FDQF": "D2Q headings + facets", "FDQKF": "D2Q headings + keywords + facets",
          None: "— (no LLM)"}
-COLUMN = {"BASE": "Plain query", "DOC": "+ hypothetical documents (HyDE)", "FL": "+ predicted filing",
-          "DOCFL": "+ HyDE + filing", "CT": "+ gist (core themes)", None: "— (no LLM)"}
+COLUMN = {"BASE": "Plain query", "DOC": "+ HyDE", "FL": "+ predicted filing",
+          "DOCFL": "+ HyDE + filing", "CT": "+ gist", None: "— (no LLM)"}
 QUERY_SET = {"hw": "Hand-written prompts", "QWEB": "Hand-written + internet notes",
-             "QCV": "GEPA prompt (held-out)", "QALL": "GEPA prompt (all topics)", None: "—"}
+             "QCV": "GEPA (held-out)", "QALL": "GEPA (all topics)", None: "—"}
 RERANKER = {None: "None", "RRN": "LLM listwise rerank of the top 20"}
 
 # Internal code -> what the run name shows for it (segment 7, segment 8 positions 1-3 / 4-5, segment 9).
 NAME_CODE = {"table": rn.FOLDER_CODE, "column": rn.QUERY_TEXT_CODE, "query_set": rn.QUERY_PROMPT_CODE,
              "reranker": rn.RERANK_CODE}
+
+
+_QUERY_PROMPT_SHORT = {"hw": "", "QWEB": "internet notes", "QCV": "GEPA held-out", "QALL": "GEPA all topics",
+                       None: ""}
+
+
+def query_text_code(column, query_set) -> str:
+    """The whole segment 8 of a (column, query_set) pair: ('CT', 'QCV') -> '--G-P'."""
+    return rn.QUERY_TEXT_CODE.get(column, "---") + rn.QUERY_PROMPT_CODE.get(query_set or "hw", "--")
+
+
+def describe_query_text(column, query_set) -> str:
+    """Label of segment 8 as one choice: ('CT', 'QCV') -> '+ gist, GEPA held-out'."""
+    label = COLUMN.get(column, column)
+    prompt = _QUERY_PROMPT_SHORT.get(query_set, query_set)
+    return f"{label}, {prompt}" if prompt else label
 
 
 def name_code(slot: str, value) -> Optional[str]:
@@ -121,20 +112,52 @@ PROTOCOL = {"30 seeds": "30 random seeds", "OfficialECF": "NTCIR-18 official ECF
 
 SLOT_LABELS = {"table": TABLE, "column": COLUMN, "query_set": QUERY_SET, "reranker": RERANKER}
 
-RUN_NAME_DIAGRAM = """\
-U5 . TD- . W . TOFS . s---2 . c . gv . --G-P . R
-│     │    └────────┬───────────┘   │    │       └ RERANKER     `-` none · `R` LLM listwise rerank of the top 20
-│     │             │               │    └ QUERY TEXT         [H][F][G][I][P|A]  `-` = not used
-│     │             │               │        H hypothetical documents (HyDE) · F predicted filing · G gist (core themes)
-│     │             │               │        I internet notes · P GEPA prompt, held-out · A GEPA prompt, all topics
-│     │             │               └ FOLDER TEXT            [generator][grounding]  `--` = plain label
-│     │             │                   generator: g gist · i gist + internet notes · p / a gist, GEPA held-out / all topics
-│     │             │                              h hypothetical queries (Doc2Query) · k + keywords · f + facets · q + both
-│     │             │                   grounding: v sampled docs (own, else borrowed) · o own docs only
-│     │             └ retrieval config: scoring . fields . expansion . ALLFL partner
-│     └ QF: topic title / + description / + narrative
-└ sample: U5 = uniform 5 docs per box, K5 = uneven sample
-Lowercase = a technique on the folder side; the same letter uppercase = that technique on the query side."""
+RUN_NAME_EXAMPLE = "U5.TD-.W.TOFS.s---2.c.gv.--G-P.R"
+
+RUN_NAME_GUIDE = """\
+A run name has **9 dot-separated parts**. Each strategy takes one character, and `-` marks a strategy that is
+not used, so every part has a fixed width. The first six parts describe the retrieval setup; the last three are
+the LLM's contribution.
+
+**Retrieval setup**
+- **Sample** (`U5`): which documents were sampled per box.
+    - `U5`: uniform, 5 docs per box
+    - `K5`: uneven sample
+- **QF** (`TD-`): which topic fields form the query.
+    - `T`: title
+    - `D`: description
+    - `N`: narrative
+- **Retrieval config** (`W.TOFS.s---2.c`): four parts, *scoring . fields . expansion . ALLFL partner*.
+    - `W`: RRF of tuned BM25F + Emb + ColBERT
+    - `TOFS`: title + OCR + folder label + summary
+    - `s---2`: similar-SNC expansion, ceiling k=2
+    - `c`: fused with ALLFL ColBERT
+
+**LLM**
+- **Folder text** (`gv`): what the LLM adds to the folder-label field; two characters, *generator + grounding*
+  (`--` = plain label).
+    - Generator `g`: gist
+    - Generator `i`: gist + internet notes
+    - Generator `p` / `a`: gist from a GEPA prompt (held-out / all topics)
+    - Generator `h`: hypothetical queries (D2Q)
+    - Generator `k` / `f` / `q`: D2Q + keywords / + facets / + keywords + facets
+    - Grounding `-`: classification only
+    - Grounding `v`: sampled docs (the folder's own, else borrowed)
+    - Grounding `o`: own docs only
+- **Query text** (`--G-P`): what the LLM adds to the query; five positions, `[H][F][G][I][P|A]`
+  (`-----` = plain query).
+    - `H`: HyDE (hypothetical documents)
+    - `F`: predicted filing
+    - `G`: gist (core themes)
+    - `I`: internet notes in the prompt
+    - `P`: GEPA prompt, held-out
+    - `A`: GEPA prompt, all topics
+- **Reranker** (`R`):
+    - `-`: none
+    - `R`: LLM listwise rerank of the first stage's top 20
+
+Lowercase marks a technique on the folder side; the same letter in uppercase marks it on the query side
+(`g`/`G` gist, `i`/`I` internet notes, `p`/`P` and `a`/`A` GEPA prompts)."""
 
 
 # ──────────────────────────────────────────────────────────────────────────────

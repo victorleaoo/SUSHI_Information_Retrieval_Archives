@@ -439,6 +439,8 @@ It prints the top-5 configurations and writes the full grid to `bm25f_tuning_res
 
 ### 9. Wilcoxon Significance Testing
 
+> Superseded: the significance test used in the thesis and the web app is the paired randomization test over topics in `web_app/utils_stats.py` (see the web app's Help page). This notebook is kept for the record.
+
 `src/stats_test/wilcoxon_test.ipynb` (backed by `ExperimentAnalyzer` in `src/stats_test/utils_wilcoxon_test.py`) performs pairwise statistical significance testing between two experiment runs, using the **Wilcoxon Signed-Rank Test** across the 30 random-seed trials. Usage inside the notebook:
 
 ```python
@@ -502,7 +504,7 @@ It is designed to bridge the gap between raw metric/metadata files and actionabl
 
 **🔬 Single Experiment Viewer** (`run_single_experiment_ui`) — pick one run folder from `all_runs/` to see its global mean nDCG@5 ± 95% margin, a dumbbell chart of per-topic nDCG@5 with confidence intervals, a box plot of per-topic score variance across the 30 seeds, and — if a `run.txt` TREC run file has been placed manually inside that run's folder — a per-topic Retrieval Analysis table of the actual top-N retrieved folders against their QRELs grade.
 
-**⚔️ Two-Experiment Viewer** (`run_two_experiment_ui`) — direct side-by-side comparison of any two run folders: global nDCG@5 delta, a **Wilcoxon signed-rank test** (paired on shared seeds, computed by `run_wilcoxon_test()` in `utils_experiments_viz.py` — no notebook needed) reporting the p-value and winner, an overlay dumbbell chart, and a Topic Separation breakdown categorizing every topic as Better (≥ +10%), About Equal (within ±10%), or Worse (≤ -10%) for Run A vs Run B.
+**⚔️ Two-Experiment Viewer** (`run_two_experiment_ui`) — direct side-by-side comparison of any two run folders: global nDCG@5 delta, a **paired randomization test over the 45 topics** (computed by `compare_runs()` in `web_app/utils_stats.py`, called through `run_significance_test()` in `utils_experiments_viz.py`) reporting the verdict, the difference (A − B), the p-value, topic counts and a descriptive seed count, an overlay dumbbell chart, and a Topic Separation breakdown categorizing every topic as Better (≥ +10%), About Equal (within ±10%), or Worse (≤ -10%) for Run A vs Run B.
 
 **📖 How-To Guide** (`run_howto_ui`) — in-app reference covering the SUSHI task, the Box/Folder/Document hierarchy, SNC codes, Training Sets, nDCG@5, relevance grades, and a page-by-page tour. Note: its "Experiment Naming Conventions" section describes an older 5-part folder-naming scheme and predates the 6-part convention actually used by `run_new_experiments.py` (see [section 6](#6-running-the-full-experiment-matrix---run_new_experimentspy) of the Experiment Running guide above for the current one).
 

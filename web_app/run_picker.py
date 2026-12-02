@@ -3,8 +3,8 @@ run_picker.py
 -------------
 The run picker (a row of filters following the run-name slots) and the run card.
 
-Family → QF → Retrieval config → (legacy) Protocol | (luna) Folder text → Query text → Query prompt → Reranker
-(the luna filters follow the run name's segments 7, 8 (positions 1-3, 4-5) and 9).
+Family → Sample → QF → Retrieval config → (legacy) Protocol | (luna) Folder text → Query text → Reranker
+(the filters follow the run name's segments 1, 2, 3-6 and, for luna, 7, 8 and 9).
 Each filter offers the values present among the runs that match every filter before it, so the last filter
 always leaves exactly one run.
 """
@@ -17,40 +17,38 @@ import streamlit as st
 import llm_registry as reg
 import utils_runs as ur
 
-LEGACY_SLOTS = ["family", "qf", "config", "protocol"]
-LUNA_SLOTS = ["family", "qf", "config", "table", "column", "query_set", "reranker"]
+LEGACY_SLOTS = ["family", "sample", "qf", "config", "protocol"]
+LUNA_SLOTS = ["family", "sample", "qf", "config", "table", "query", "reranker"]
 
-SLOT_TITLES = {"family": "Family", "qf": "QF", "config": "Retrieval config", "protocol": "Protocol",
-               "table": "Folder text", "column": "Query text", "query_set": "Query prompt", "reranker": "Reranker"}
+SLOT_TITLES = {"family": "Family", "sample": "Sample", "qf": "QF", "config": "Retrieval config",
+               "protocol": "Protocol", "table": "Folder text", "query": "Query text", "reranker": "Reranker"}
 
 _ORDER = {
     "family": list(reg.FAMILY),
     "qf": list(reg.QF),
+    "sample": ["U5", "K5", "U1", "U2", "U3", "U4", "A-"],
+    "config": reg.CONFIG_ORDER,
     "table": list(reg.TABLE),
-    "column": list(reg.COLUMN),
-    "query_set": list(reg.QUERY_SET),
     "reranker": list(reg.RERANKER),
     "protocol": list(reg.PROTOCOL),
 }
-_CONFIG_ORDER = list(reg.CONFIG)
-_SAMPLE_ORDER = ["U5", "K5", "U1", "U2", "U3", "U4", "A-"]
+_COLUMN_ORDER = list(reg.COLUMN)
+_QUERY_SET_ORDER = list(reg.QUERY_SET)
 
 
 def slot_value(info: ur.RunInfo, slot: str):
     if slot == "family":
         return info.family
-    if slot == "config":
-        return f"{info.slots['sample']} · {info.slots['config']}"
+    if slot == "query":                           # segment 8 as one choice: (column, query_set)
+        return (info.slots.get("column"), info.slots.get("query_set"))
     return info.slots.get(slot)
 
 
 def _sort_key(slot: str, value):
-    if slot == "config":
-        if value in _CONFIG_ORDER:
-            return (0, _CONFIG_ORDER.index(value), "")
-        sample, _, cfg = value.partition(" · ")
-        s = _SAMPLE_ORDER.index(sample) if sample in _SAMPLE_ORDER else 99
-        return (1, s, cfg)
+    if slot == "query":
+        col, qs = value
+        return (_COLUMN_ORDER.index(col) if col in _COLUMN_ORDER else 99,
+                _QUERY_SET_ORDER.index(qs) if qs in _QUERY_SET_ORDER else 99, "")
     order = _ORDER.get(slot, [])
     return (0, order.index(value), "") if value in order else (1, 0, str(value))
 
@@ -58,11 +56,12 @@ def _sort_key(slot: str, value):
 def format_value(slot: str, value) -> str:
     if slot == "family":
         return f"{reg.FAMILY.get(value, value)}"
-    if slot == "qf":
-        return f"{reg.QF.get(value, value)} ({value})"
+    if slot in ("sample", "qf"):
+        return str(value)
     if slot == "config":
-        sample, _, cfg = value.partition(" · ")
-        return f"{reg.describe_config(sample, cfg)} ({value})"
+        return f"{reg.describe_config(value)} ({value})"
+    if slot == "query":
+        return f"{reg.describe_query_text(*value)} ({reg.query_text_code(*value)})"
     if slot == "protocol":
         return reg.PROTOCOL.get(value, value)
     label = reg.SLOT_LABELS.get(slot, {}).get(value, value)
@@ -128,8 +127,8 @@ def run_picker(key: str, default: Optional[str] = None) -> Optional[str]:
     if sel.get("family") not in family_options:
         sel["family"] = family_options[0]
     slot_list = slots_for(sel["family"])
-    row1 = st.columns([1.3, 1.3, 3])
-    row2 = st.columns(4) if len(slot_list) > 3 else []
+    row1 = st.columns([1.6, 0.6, 0.6, 3])
+    row2 = st.columns(3) if len(slot_list) > 4 else []
     cells = list(row1) + list(row2)
     for i, slot in enumerate(slot_list):
         options = sorted({slot_value(r, slot) for r in candidates}, key=lambda v: _sort_key(slot, v))
@@ -165,18 +164,16 @@ def render_run_card(name: Optional[str]):
         return
     s = info.slots
     with st.container(border=True):
-        sample, cfg = s.get("sample"), s.get("config")
-        lines = [f"**QF:** {reg.QF.get(s.get('qf'), s.get('qf'))}",
-                 f"**Retrieval config:** {reg.describe_config(sample, cfg)} (`{sample} · {cfg}`)"]
+        cfg = s.get("config")
+        lines = [f"**Sample:** `{s.get('sample')}` · **QF:** `{s.get('qf')}`",
+                 f"**Retrieval config:** {reg.describe_config(cfg)} (`{cfg}`)"]
         if info.family == "legacy":
             lines.append(f"**Protocol:** {reg.PROTOCOL.get(s.get('protocol'), s.get('protocol'))}")
         else:
-            for slot in ("table", "column", "query_set", "reranker"):
-                v = s.get(slot)
-                label = reg.SLOT_LABELS[slot].get(v, v)
-                lines.append(f"**{SLOT_TITLES[slot]}:** {label} (`{reg.name_code(slot, v)}`)")
+            for slot in ("table", "query", "reranker"):
+                lines.append(f"**{SLOT_TITLES[slot]}:** {format_value(slot, slot_value(info, slot))}")
             if s.get("sample") == "K5":
-                lines.append(f"**Sample:** {reg.SAMPLE['K5']} (FL-ev evidence drawn from the uneven sample)")
+                lines.append(f"**Note:** {reg.SAMPLE['K5']}: FL-ev evidence drawn from the uneven sample")
             if s.get("reranker"):
                 first = ur.load_info_json(name).get("first_stage")
                 if first:

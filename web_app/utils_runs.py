@@ -53,9 +53,9 @@ VALID_METRIC_FILES = (
 TOPIC_KEYS = [f"T{i}" for i in range(1, 46)]
 
 SEED_INDEPENDENCE_RULE = (
-    "Runs whose results do not depend on the training sample (no per-seed files, or identical per-seed files: "
-    "ALLFL with fixed folder text, OfficialECF) cannot be paired by seed. The test then pairs the 45 topics, "
-    "each run's seed-averaged nDCG@5 per topic."
+    "Descriptive only, not part of the test: for each shared seed, the run's mean nDCG@5 over the 45 topics, and "
+    "which run is higher. A seed-independent run (no per-seed files, or identical ones: ALLFL with fixed folder "
+    "text, OfficialECF) gives the same mean for every seed. The significance test itself always pairs the 45 topics."
 )
 
 
