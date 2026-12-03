@@ -1,6 +1,7 @@
 # SUSHI (Searching Unseen Sources for Historical Information) Test Collection and Experiments
 
 ## Index
+- [Papers](#papers)
 - [About the Collection](#about-the-collection)
     - [Data Hierarchy: Boxes, Folders, and Documents](#data-hierarchy-boxes-folders-and-documents)
     - [Folder Metadata](#folder-metadata)
@@ -32,6 +33,24 @@
 This repository presents the SUSHI Test Collection and provides a walk-through on how to access and use it. 
 
 It also houses the code required to reproduce initial experiments, as well as a Python Streamlit web application for data and experiment visualization.
+
+## Papers
+
+This repository supports the following papers (PDFs available in [`papers/`](papers/)):
+
+- **SUSHI BAR: Visualizing Results for Experiments with Searching Physical Archives** — ICADL (demo paper).
+
+- [PDF](papers/ICADL_SUSHI_SUSHIBAR.pdf)
+- [Springer](https://link.springer.com/chapter/10.1007/978-981-92-8487-0_48)
+- DOI: [10.1007/978-981-92-8487-0_48](https://doi.org/10.1007/978-981-92-8487-0_48)  
+  
+Presents SUSHI BAR, the Streamlit visualizer in this repository (see [SUSHI Visualizer Web Application](#sushi-visualizer-web-application-sushi-bar)).
+
+- **Characterizing Training Data Effects with the NTCIR-18 SUSHI Test Collection** — EVIA. 
+
+- [PDF](papers/EVIA_SUSHI_TrainingDataEffects.pdf)  
+
+Recasts the SUSHI Subtask A (folder ranking) evaluation to run each system over many randomly selected training sets instead of the single fixed NTCIR-18 training set, enabling analysis of the interactions between topic, system, and training-set effects.
 
 ## About the Collection
 
