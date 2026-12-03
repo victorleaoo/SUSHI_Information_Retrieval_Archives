@@ -27,19 +27,15 @@ It also houses the code required to reproduce initial experiments, as well as a 
 
 This repository supports the following papers (PDFs available in [`papers/`](papers/)):
 
-- **SUSHI BAR: Visualizing Results for Experiments with Searching Physical Archives** — ICADL (demo paper).
+- **SUSHI BAR: Visualizing Results for Experiments with Searching Physical Archives** — [ICADL 2026](https://icadl.net/icadl2026/).
+  * Presents SUSHI BAR, the Streamlit visualizer in this repository (see [SUSHI Visualizer Web Application](#sushi-visualizer-web-application)).
+  * [PDF](papers/ICADL_SUSHI_SUSHIBAR.pdf)
+  * [Springer](https://link.springer.com/chapter/10.1007/978-981-92-8487-0_48)
+  * DOI: [10.1007/978-981-92-8487-0_48](https://doi.org/10.1007/978-981-92-8487-0_48)  
 
-- [PDF](papers/ICADL_SUSHI_SUSHIBAR.pdf)
-- [Springer](https://link.springer.com/chapter/10.1007/978-981-92-8487-0_48)
-- DOI: [10.1007/978-981-92-8487-0_48](https://doi.org/10.1007/978-981-92-8487-0_48)  
-  
-Presents SUSHI BAR, the Streamlit visualizer in this repository (see [SUSHI Visualizer Web Application](#sushi-visualizer-web-application)).
-
-- **Characterizing Training Data Effects with the NTCIR-18 SUSHI Test Collection** — EVIA. 
-
-- [PDF](papers/EVIA_SUSHI_TrainingDataEffects.pdf)  
-
-Recasts the SUSHI Subtask A (folder ranking) evaluation to run each system over many randomly selected training sets instead of the single fixed NTCIR-18 training set, enabling analysis of the interactions between topic, system, and training-set effects.
+- **Characterizing Training Data Effects with the NTCIR-18 SUSHI Test Collection** — [EVIA 2026](https://research.nii.ac.jp/ntcir/ntcir-19/evia2026.html). 
+  * Recasts the SUSHI Subtask A (folder ranking) evaluation to run each system over many randomly selected training sets instead of the single fixed NTCIR-18 training set, enabling analysis of the interactions between topic, system, and training-set effects.
+  * [PDF](papers/EVIA_SUSHI_TrainingDataEffects.pdf)  
 
 ## About the Collection
 
