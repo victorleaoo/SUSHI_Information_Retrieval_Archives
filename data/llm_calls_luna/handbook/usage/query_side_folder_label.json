@@ -1,0 +1,16 @@
+{
+  "model": "gpt-6-luna",
+  "per_query_type": {
+    "T": {
+      "input_tokens": 1279519,
+      "output_tokens": 3667
+    },
+    "TD": {
+      "input_tokens": 1280213,
+      "output_tokens": 3793
+    }
+  },
+  "input_tokens": 2559732,
+  "output_tokens": 7460,
+  "usd_standard": 0.2597
+}

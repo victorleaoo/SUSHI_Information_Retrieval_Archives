@@ -48,6 +48,7 @@ CODE = [
 ]
 METADATA = [
     "data/folders_metadata/FoldersV1.3.json",
+    "data/folders_metadata/snc_handbook_entries.json",       # QHB's code_list (and the 378 meanings)
     "qrels/formal-folder-qrel.txt",
     "ecf/random_generated/ECF_ALL_TRAINING_SET.json",
 ]

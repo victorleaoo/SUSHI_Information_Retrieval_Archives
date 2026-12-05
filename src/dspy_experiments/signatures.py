@@ -107,6 +107,30 @@ class PredictFiling(dspy.Signature):
              "themes; not sentences")
 
 
+class PredictFilingHandbook(dspy.Signature):
+    """You are an expert archivist of the filing system described in the collection
+    context. A researcher is looking for documents matching the information need. Predict
+    where in the filing system such documents would have been filed. Records were filed at
+    the time of creation according to the administrative subject of the document, not
+    according to its later historical interest. Choose codes on that basis: under what
+    routine subject heading would it have been filed. Each code comes with its entry in the
+    Department of State's Records Classification Handbook of the period in which it was
+    used, the 1965 edition, or the 1963 edition for codes used only then: what the code
+    covers, what it includes, and where related matters are filed instead (SEE). Use these
+    entries to decide where the records were filed."""
+    # FL with the handbook (query set QHB, handbook.py): PredictFiling's task and outputs; only the code_list
+    # lines carry the entries, 'CODE | MEANING [1965]: entry' (plain 'CODE | MEANING' where there is none)
+    collection_context: str = dspy.InputField()
+    information_need: str = dspy.InputField()
+    code_list: list[str] = dspy.InputField(
+        desc="every code used in this collection, as 'CODE | MEANING [handbook edition]: handbook entry', "
+             "plus a few category headings that are not codes themselves")
+    snc_codes: list[SNCCode] = dspy.OutputField(desc="3 to 5 codes from code_list, most likely first")
+    subject_terms: list[str] = dspy.OutputField(
+        desc="10-15 terms in the register of folder labels and filing headings: subject "
+             "themes; not sentences")
+
+
 class CoreThemes(dspy.Signature):
     """You are an expert archivist and historian helping a researcher search the collection
     described in the collection context. Restate the information need as it would be

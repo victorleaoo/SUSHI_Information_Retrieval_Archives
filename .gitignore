@@ -56,3 +56,7 @@ data/llm_calls_luna/programs/folder_desc/
 # backups of the 2026-12-04 reviewer fixes (reports/leak_fix_commands.md)
 all_runs_luna_pre_leak_fix/
 data/llm_calls_luna/_pre_leak_fix/
+
+# NARA's Records Classification Handbook PDFs (1963, 1965; on NARA's site): only their text is committed
+# (snc_files/handbook_<year>_pages.json, src/dspy_experiments/handbook.py)
+data/folders_metadata/snc_files/*.pdf

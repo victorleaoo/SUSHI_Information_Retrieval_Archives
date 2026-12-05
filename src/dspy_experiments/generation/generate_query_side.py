@@ -10,21 +10,26 @@ Usage (project root):
   # one arm again, even where it is valid (2026-12-04: Filing with the 378-code list; usage/query_side_folder_label.json)
   nohup python3 -m src.dspy_experiments.generation.generate_query_side --out hw --arms folder_label --redo \
       --query-types T TD > data/llm_calls_luna/logs/fl378.out 2>&1 &
+  # Filing with the Records Classification Handbook entries (query set QHB, handbook.py; 2026-12-05): writes
+  # handbook/query_expansion/1_doc_folder_hip/, with hw's HyDE passages copied for the DOCFL column
+  nohup python3 -m src.dspy_experiments.generation.generate_query_side --handbook --query-types T TD \
+      > data/llm_calls_luna/logs/handbook_fl.out 2>&1 &
 """
 import argparse
 import json
 import os
 from datetime import datetime
 
-import dspy
 
 from src.dspy_experiments import lm as _lm  # noqa: F401  (configures DSPy)
 from src.dspy_experiments.common import (CTX, LUNA_ROOT, MODEL_NAME, QUERY_TYPE_FIELDS,
                                          build_query_text, load_json, load_topics, log,
                                          save_json, usage_of)
 from src.dspy_experiments.signatures import (CODE_LIST, MEANING, CoreThemes, HypotheticalDocuments,
-                                             PredictFiling, ok_core_themes, ok_docs, ok_filing,
-                                             refined, run_batch)
+                                             PredictFiling, PredictFilingHandbook, ok_core_themes, ok_docs,
+                                             ok_filing, refined, run_batch)
+
+PRICE_IN, PRICE_OUT = 0.10, 0.50          # $ per 1M tokens, standard tier (no-flex-tier)
 
 ARMS = {
     # name: (signature, reward, extra inputs)
@@ -61,8 +66,12 @@ def record(arm, pred, valid, program):
     }
 
 
-def generate(query_type, out_root, program, modules, threads, repair_rounds, arms=None, redo=False):
-    """arms: the arms to generate (default every arm); redo: generate them again even where valid."""
+def generate(query_type, out_root, program, modules, threads, repair_rounds, arms=None, redo=False,
+             copy_docs_from=None):
+    """arms: the arms to generate (default every arm); redo: generate them again even where valid;
+    copy_docs_from: a set directory whose HyDE passages are copied in (so the set's DOCFL column has them).
+    Returns the tokens billed for every prediction made, repair rounds included: (input, output)."""
+    billed = [0, 0]
     fields = QUERY_TYPE_FIELDS[query_type]
     topics = load_topics()
     hip_path = os.path.join(out_root, "query_expansion", "1_doc_folder_hip", f"{query_type}.json")
@@ -95,12 +104,25 @@ def generate(query_type, out_root, program, modules, threads, repair_rounds, arm
                       for t in todo]
             results = run_batch(module, reward, inputs, rollout_start=10 * round_, num_threads=threads)
             for t, (pred, valid) in zip(todo, results):
-                store["topics"][t["ID"]][arm] = record(arm, pred, valid, program)
+                store["topics"][t["ID"]][arm] = rec = record(arm, pred, valid, program)
+                billed[0] += rec["input_tokens"] or 0
+                billed[1] += rec["output_tokens"] or 0
         n_valid = sum(store["topics"][t["ID"]].get(arm, {}).get("valid", False) for t in topics)
         log(f"[{query_type}] {arm}: {n_valid}/{len(topics)} valid")
 
+    if copy_docs_from:
+        src = os.path.join(copy_docs_from, "query_expansion", "1_doc_folder_hip", f"{query_type}.json")
+        docs = load_json(src, None)["topics"]
+        for t in topics:
+            rec = docs.get(t["ID"], {}).get("documents")
+            if rec:
+                hip["topics"][t["ID"]]["documents"] = {**rec, "copied_from": src}
+        log(f"[{query_type}] documents: copied from {src}")
+
     save_json(hip_path, hip)
-    save_json(ct_path, ct)
+    if not arms or "core_themes" in arms or os.path.exists(ct_path):
+        save_json(ct_path, ct)
+    return tuple(billed)
 
 
 def main():
@@ -111,15 +133,45 @@ def main():
     ap.add_argument("--repair-rounds", type=int, default=1)
     ap.add_argument("--arms", nargs="+", choices=list(ARMS), default=None, help="default: every arm")
     ap.add_argument("--redo", action="store_true", help="generate the chosen arms again even where valid")
+    ap.add_argument("--handbook", action="store_true",
+                    help="Filing with the Records Classification Handbook entries (query set QHB): the "
+                         "folder_label arm only, into --out handbook, with hw's HyDE passages copied")
     args = ap.parse_args()
+    copy_docs_from = None
+    if args.handbook:
+        from src.dspy_experiments.handbook import code_list
+        if args.arms not in (None, ["folder_label"]):
+            ap.error("--handbook generates the folder_label arm only")
+        if args.out == "hw":
+            args.out = "handbook"
+        args.arms = ["folder_label"]
+        lines = code_list()
+        ARMS["folder_label"] = (PredictFilingHandbook, ok_filing, {"code_list": lines})
+        copy_docs_from = os.path.join(LUNA_ROOT, "hw")
+        log(f"handbook code_list: {len(lines)} lines, {sum(len(l.split()) for l in lines)} words")
     out_root = os.path.join(LUNA_ROOT, args.out)
-    with dspy.track_usage() as usage:
-        for qt in args.query_types:
-            generate(qt, out_root, program=args.out, modules=None,
-                     threads=args.threads, repair_rounds=args.repair_rounds, arms=args.arms, redo=args.redo)
+    # No outer dspy.track_usage(): module.batch gives each thread its own tracker and never merges it back, and
+    # with one set DSPy stops recording per-prediction usage (the 2026-12-04 FL run logged {} and 0 tokens).
+    # The billed tokens are summed from each prediction instead (cache hits are free).
+    usage = {"model": MODEL_NAME, "per_query_type": {}}
+    for qt in args.query_types:
+        tin, tout = generate(qt, out_root, program=args.out, modules=None, threads=args.threads,
+                             repair_rounds=args.repair_rounds, arms=args.arms, redo=args.redo,
+                             copy_docs_from=copy_docs_from)
+        usage["per_query_type"][qt] = {"input_tokens": tin, "output_tokens": tout}
+    usage["input_tokens"] = sum(u["input_tokens"] for u in usage["per_query_type"].values())
+    usage["output_tokens"] = sum(u["output_tokens"] for u in usage["per_query_type"].values())
+    usage["usd_standard"] = round(usage["input_tokens"] * PRICE_IN / 1e6 + usage["output_tokens"] * PRICE_OUT / 1e6, 4)
     name = "query_side.json" if not args.arms else f"query_side_{'_'.join(args.arms)}.json"
-    save_json(os.path.join(out_root, "usage", name), usage.get_total_tokens())
-    log(f"tokens: {usage.get_total_tokens()} -> usage/{name}")
+    path = os.path.join(out_root, "usage", name)
+    if os.path.exists(path):          # a resumed run adds to what the earlier one billed
+        old = load_json(path, {})
+        for k in ("input_tokens", "output_tokens"):
+            usage[k] += old.get(k, 0) if isinstance(old.get(k), int) else 0
+        usage["usd_standard"] = round(usage["input_tokens"] * PRICE_IN / 1e6 + usage["output_tokens"] * PRICE_OUT / 1e6, 4)
+    save_json(path, usage)
+    log(f"billed: {usage['input_tokens']:,} input, {usage['output_tokens']:,} output tokens = "
+        f"${usage['usd_standard']:.2f} at standard prices -> {path}")
 
 
 if __name__ == "__main__":

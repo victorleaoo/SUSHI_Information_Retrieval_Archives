@@ -80,6 +80,7 @@ TABLE = {"PLAIN": "Plain label", "FLAUG": "Gist (classification only)",
 COLUMN = {"BASE": "Plain query", "DOC": "+ HyDE", "FL": "+ predicted filing",
           "DOCFL": "+ HyDE + filing", "CT": "+ gist", None: "— (no LLM)"}
 QUERY_SET = {"hw": "Hand-written prompts", "QWEB": "Hand-written + internet notes",
+             "QHB": "Hand-written + records handbook entries",
              "QCV": "GEPA (held-out)", "QALL": "GEPA (all topics)", None: "—"}
 RERANKER = {None: "None", "RRN": "LLM listwise rerank of the top 20"}
 
@@ -88,7 +89,8 @@ NAME_CODE = {"table": rn.FOLDER_CODE, "column": rn.QUERY_TEXT_CODE, "query_set":
              "reranker": rn.RERANK_CODE}
 
 
-_QUERY_PROMPT_SHORT = {"hw": "", "QWEB": "internet notes", "QCV": "GEPA held-out", "QALL": "GEPA all topics",
+_QUERY_PROMPT_SHORT = {"hw": "", "QWEB": "internet notes", "QHB": "handbook", "QCV": "GEPA held-out",
+                       "QALL": "GEPA all topics",
                        None: ""}
 
 
@@ -144,12 +146,13 @@ the LLM's contribution.
     - Grounding `-`: classification only
     - Grounding `v`: sampled docs (the folder's own, else borrowed)
     - Grounding `o`: own docs only
-- **Query text** (`--G-P`): what the LLM adds to the query; five positions, `[H][F][G][I][P|A]`
+- **Query text** (`--G-P`): what the LLM adds to the query; five positions, `[H][F][G][I|M][P|A]`
   (`-----` = plain query).
     - `H`: HyDE (hypothetical documents)
     - `F`: predicted filing
     - `G`: gist (core themes)
     - `I`: internet notes in the prompt
+    - `M`: records-handbook (manual) entries in the Filing prompt
     - `P`: GEPA prompt, held-out
     - `A`: GEPA prompt, all topics
 - **Reranker** (`R`):
@@ -360,6 +363,24 @@ STRATEGIES: List[Strategy] = [
          ("Filing", [("Hand-written", "program:filing_hw"), ("GEPA all topics", "program:filing_ALL")]),
          ("Core themes", [("Hand-written", "program:core_themes_hw"), ("GEPA all topics", "program:core_themes_ALL")])],
         "query", {"set": "opt_all"}, [GEPA_NOTE]),
+    Strategy(
+        "QHB", "query_set", "Filing with the Records Classification Handbook entries",
+        "Does the LLM file better when it reads the documents that define the codes, instead of the code table?",
+        ["A reviewer's suggestion: the State Department's Records Classification Handbooks (1963 and 1965 "
+         "editions, on NARA's site) define the SNC codes in far more detail than the code table FL reads.",
+         "Each of the 378 code lines also carries the code's handbook entry (what it covers, what it includes, "
+         "SEE cross-references), from its period's edition: 1965 when the code's folders have a `label1965`, else "
+         "1963. The entry is found by that printed title in the OCR of the PDFs (`handbook.py`); 246 codes have "
+         "one, the rest keep FL's `CODE | MEANING` line (no entry, title only, or rejected on review).",
+         "Same task, outputs and query text as FL (the chosen codes' catalogue meanings + subject terms); "
+         "zero-shot. DOCFL reuses hw's HyDE passages, so only the filing differs.",
+         "`-F-M-` / `HF-M-`, with folder text `--` / `g-` / `gv`; T and TD, uniform sample. Cost $0.26.",
+         "Result (`reports/handbook_fl.md`): about half the chosen codes changed (mean Jaccard 0.54), but nDCG@5 "
+         "did not: T +0.005, TD −0.002 on average over 43 runs each, 2 of 86 runs at p < 0.05 (chance level). "
+         "The code table was already taken from these handbooks."],
+        [("Filing prompt", [("FL: PredictFiling", "sig:PredictFiling"),
+                            ("QHB: PredictFilingHandbook", "sig:PredictFilingHandbook")])],
+        "query", {"set": "handbook"}, [INVALID_NOTE]),
     Strategy(
         "QWEB", "query_set", "Hand-written core themes plus internet notes on the topic",
         "Does outside knowledge from a web search improve the core-themes restatement?",

@@ -167,9 +167,48 @@ def load_topics() -> Dict:
         return json.load(f)
 
 
+HANDBOOK_ENTRIES = os.path.join(PROJECT_ROOT, "data", "folders_metadata", "snc_handbook_entries.json")
+
+
+@st.cache_data
+def handbook_entries() -> Dict:
+    """handbook.py's entries file ({"codes": ..., "categories": ...}; {} when missing)."""
+    if not os.path.isfile(HANDBOOK_ENTRIES):
+        return {}
+    with open(HANDBOOK_ENTRIES, encoding="utf-8") as f:
+        return json.load(f)
+
+
+def _handbook_used(rec: Dict) -> bool:
+    """Mirror of handbook.used: whether a record's entry goes into PredictFilingHandbook's code_list."""
+    return bool(rec.get("entry")) and bool(rec.get("match")) and not rec.get("rejected") and \
+        (rec["match"] != "code" or bool(rec.get("approved")))
+
+
+@st.cache_data
+def handbook_code_list() -> List[str]:
+    """PredictFilingHandbook's code_list (query set QHB): 'CODE | MEANING [1965]: entry' (mirror of
+    handbook.code_list)."""
+    data = handbook_entries()
+    lines = []
+    for code, rec in sorted(data.get("codes", {}).items()):
+        lines.append(f"{code} | {rec['meaning']} [{rec['edition']}]: {rec['entry']}" if _handbook_used(rec)
+                     else f"{code} | {rec['meaning']}")
+    for cat, rec in sorted(data.get("categories", {}).items()):
+        if _handbook_used(rec):
+            lines.append(f"{cat} (category heading, file under its codes) | {rec['label']} [{rec['edition']}]: "
+                         f"{rec['entry']}")
+    return sorted(lines)
+
+
 @st.cache_data
 def code_list() -> List[str]:
-    """PredictFiling's code_list input: 'CODE | MEANING' for every SNC used (signatures.py, top)."""
+    """PredictFiling's code_list input: 'CODE | MEANING' for the 378 SNC codes used (signatures.MEANING, read from
+    the handbook entries file, which stores it). Without that file: the codes with a label_parent_expanded only
+    (the 320 of the code list before 2026-12-04)."""
+    codes = handbook_entries().get("codes")
+    if codes:
+        return [f"{code} | {rec['meaning']}" for code, rec in sorted(codes.items())]
     meanings = collections.defaultdict(collections.Counter)
     for f in load_folders_meta().values():
         if f["snc"] != "Unknown" and f.get("label_parent_expanded"):
@@ -228,7 +267,8 @@ def ranker_query(topic: Dict, qt: str, column: str, hip_entry: Optional[Dict], c
 
 
 def query_files(query_set: str, qt: str) -> Tuple[str, str]:
-    """(1_doc_folder_hip file, 2_core_themes file) of a query set directory (hw / opt_cv / opt_all / web)."""
+    """(1_doc_folder_hip file, 2_core_themes file) of a query set directory (hw / opt_cv / opt_all / web /
+    handbook)."""
     return (f"{query_set}/query_expansion/1_doc_folder_hip/{qt}.json",
             f"{query_set}/query_expansion/2_core_themes_and_related_concepts/{qt}.json")
 

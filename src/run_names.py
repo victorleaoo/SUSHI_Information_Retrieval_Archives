@@ -8,7 +8,7 @@ A luna run name is the six base segments plus three LLM segments, always present
 
     U5 . TD- . W . TOFS . s---2 . c . gv . --G-P . R
                                       │    │       └ 9 reranker    (1 char)  `-` none · `R` LLM listwise rerank
-                                      │    └ 8 query text          (5 chars) [H][F][G][I][P|A]
+                                      │    └ 8 query text          (5 chars) [H][F][G][I|M][P|A]
                                       └ 7 folder text              (2 chars) [generator][grounding]
 
 Lowercase = the technique applied to the folder side, uppercase = the same technique on the query side.
@@ -49,6 +49,7 @@ QUERY_TEXT_CODE: Dict[str, str] = {
 QUERY_PROMPT_CODE: Dict[str, str] = {
     "hw": "--",         # hand-written prompts
     "QWEB": "I-",       # hand-written + internet (web) notes
+    "QHB": "M-",        # hand-written Filing + the Records Classification Handbook (manual) entries
     "QCV": "-P",        # GEPA-optimized prompt, held-out (2-fold CV)
     "QALL": "-A",       # GEPA-optimized prompt trained on all topics (in-sample)
 }

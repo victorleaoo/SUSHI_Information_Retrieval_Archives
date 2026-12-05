@@ -765,6 +765,11 @@ def _render_signature(sig, name):
         codes = ul.code_list()
         with st.expander(f"code_list input: {len(codes)} codes"):
             st.code("\n".join(codes), language=None)
+    elif name == "PredictFilingHandbook":
+        lines = ul.handbook_code_list()
+        n_entry = sum("]: " in l for l in lines)
+        with st.expander(f"code_list input: {len(lines)} lines, {n_entry} with a handbook entry"):
+            st.code("\n".join(lines), language=None, wrap_lines=True)
 
 
 def _render_prompt_spec(spec):
@@ -1014,7 +1019,7 @@ def _render_query_example(strat, key):
         column, qset = strat.code, "hw"
     else:
         qset = data["set"]
-        cols = ["CT"] if qset == "web" else ["DOC", "FL", "DOCFL", "CT"]
+        cols = {"web": ["CT"], "handbook": ["FL", "DOCFL"]}.get(qset, ["DOC", "FL", "DOCFL", "CT"])
         column = st.radio("Query text", cols, horizontal=True, key=f"llm_col_{key}",
                           index=len(cols) - 1, format_func=lambda c: f"{reg.COLUMN[c]} ({reg.name_code('column', c)})")
     hip_file, ct_file = ul.query_files(qset, qt)
@@ -1035,8 +1040,26 @@ def _render_query_example(strat, key):
                 if note:
                     st.caption(note + f"; folds.json applies program {ul.fold_of_topic(tid)} to this topic.")
             _render_query_arm_output(entry, column)
+            if qset == "handbook" and column in ("FL", "DOCFL"):
+                _render_handbook_lines(entry, tid, qt)
         if data.get("notes"):
             _render_web_notes(data["notes"], f"{tid}|{qt}")
+
+
+def _render_handbook_lines(entry, tid, qt):
+    """QHB: the code lines the model read for the codes it chose, and what hw's FL chose for the same topic."""
+    chosen = ((entry.get("folder_label") or {}).get("parsed") or {}).get("snc_codes", [])
+    lines = {l.split(" | ")[0]: l for l in ul.handbook_code_list()}
+    with st.expander("Handbook lines of the chosen codes", expanded=True):
+        for code in chosen:
+            st.markdown(f"- {lines.get(code, code)}")
+    hw_file, _ = ul.query_files("hw", qt)
+    hw = (((ul.load_luna_json(hw_file).get("topics", {}).get(tid) or {}).get("folder_label") or {})
+          .get("parsed") or {}).get("snc_codes", [])
+    if hw:
+        same = set(hw) & set(chosen)
+        st.caption(f"FL (hw, catalogue meanings only) chose {', '.join(f'`{c}`' for c in hw)}: "
+                   f"{len(same)} of them in common.")
 
 
 def _render_rerank_example(key):

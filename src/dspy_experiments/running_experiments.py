@@ -45,6 +45,9 @@ Every generation is read from a set directory under --luna-root (data/llm_calls_
   opt_all  GEPA on all 45 topics (in-sample)                              .QALL
   web      hand-written Core Themes with web notes (Step 9): CT only,     .QWEB
            on PLAIN, FLAUG, FLEV, FW and FWEV, uniform sample only (SET_SCOPE)
+  handbook Filing with each code's Records Classification Handbook        .QHB
+           entry (handbook.py): FL and DOCFL only (DOCFL with hw's HyDE passages), on PLAIN, FLAUG and FLEV,
+           uniform sample only (SET_SCOPE)
 The other sets skip BASE: it searches the plain query, so it is the hw run.
 Run one process at a time: BM25 index directories are named after the current second.
 
@@ -183,12 +186,13 @@ FOLDER_SIDES = {"flaug": ("hw", False), "flev": ("hw", True),
 # descriptions of the program that applies to it (folds.json: splits[<program>]["apply_to"]).
 CV_SPLITS = {"opt_cv": ["A", "B"]}
 # query set -> run-name suffix; the set's files are under data/llm_calls_luna/<set>/
-QUERY_SETS = {"hw": "", "opt_cv": ".QCV", "opt_all": ".QALL", "web": ".QWEB"}
+QUERY_SETS = {"hw": "", "opt_cv": ".QCV", "opt_all": ".QALL", "web": ".QWEB", "handbook": ".QHB"}
 QUERY_FREE = {"BASE"}  # the plain-query column: the same for every query set, run with hw only
 # A query set with text for some columns only, run on some tables only: set -> (tables, columns). Step 9's
 # web notes reached Core Themes alone, and run where web_search.md 9.5 compares them, on the uniform sample.
 # Every other set has every column of every table. Mirrored in build_luna_tables.
-SET_SCOPE = {"web": ({"PLAIN", "FLAUG", "FLEV", "FW", "FWEV"}, {"CT"})}
+SET_SCOPE = {"web": ({"PLAIN", "FLAUG", "FLEV", "FW", "FWEV"}, {"CT"}),
+             "handbook": ({"PLAIN", "FLAUG", "FLEV"}, {"FL", "DOCFL"})}     # 2026-12-05, reports/handbook_fl.md
 
 
 def in_scope(query_set, table, column):
@@ -478,17 +482,27 @@ class Engine:
 
     def use_query_set(self, query_set):
         """Loads one set's query expansions; the loaded models and folder sides are kept. A set with Core
-        Themes only (SET_SCOPE: web) has no 1_doc_folder_hip files."""
+        Themes only (SET_SCOPE: web) has no 1_doc_folder_hip files, one with FL/DOCFL only (handbook) no core
+        themes files; a limited set may also lack a query type (handbook: T and TD only)."""
         self.query_set = query_set
         self.query_root = os.path.join(self.luna_root, query_set)
         expansions = os.path.join(self.query_root, "query_expansion")
         has_hip = any(in_scope(query_set, table, col) for table in TABLES for col in ("DOC", "FL", "DOCFL"))
-        self.hip = {qt: self._valid_arms(self._load(os.path.join(expansions, "1_doc_folder_hip", f"{qt}.json"))
-                                         ["topics"]) if has_hip else {} for qt in QUERY_TYPES}
-        self.ct = {qt: self._valid_arms(self._load(os.path.join(expansions, "2_core_themes_and_related_concepts",
-                                                                f"{qt}.json"))["topics"]) for qt in QUERY_TYPES}
+        has_ct = any(in_scope(query_set, table, "CT") for table in TABLES)
+        optional = query_set in SET_SCOPE
+
+        def topics(sub, qt, wanted):
+            path = os.path.join(expansions, sub, f"{qt}.json")
+            if not wanted or (optional and not os.path.isfile(path)):
+                return {}
+            return self._valid_arms(self._load(path)["topics"])
+        self.hip = {qt: topics("1_doc_folder_hip", qt, has_hip) for qt in QUERY_TYPES}
+        self.ct = {qt: topics("2_core_themes_and_related_concepts", qt, has_ct) for qt in QUERY_TYPES}
         for qt in QUERY_TYPES:
-            missing = sorted(t for t in self.topic_ids if (has_hip and t not in self.hip[qt]) or t not in self.ct[qt])
+            if optional and not (self.hip[qt] or self.ct[qt]):
+                continue                     # a query type this limited set has no text for (not run)
+            missing = sorted(t for t in self.topic_ids
+                             if (has_hip and t not in self.hip[qt]) or (has_ct and t not in self.ct[qt]))
             if missing:
                 log(f"  {qt}: no generated text for {missing}, using the plain query for them")
         self._queries = {}
