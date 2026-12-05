@@ -4,8 +4,10 @@
   "config": "-.----.-.e",
   "column": "FL",
   "query_variant": "FL",
+  "query_set": "hw",
   "folder_label": "plain",
   "seeds": null,
-  "llm_root": "data/llm_calls_luna/hw",
+  "llm_root": null,
+  "query_root": "data/llm_calls_luna/hw",
   "colbert": "exact MaxSim, top 100"
 }

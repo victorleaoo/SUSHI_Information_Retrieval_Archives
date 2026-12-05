@@ -36,70 +36,7 @@ FOLDER_LABEL_AUGMENTATION_PATH = os.path.join(
 QUERY_AUGMENTATION_VARIANTS = ('DOC', 'FL', 'AUG', 'CT')
 
 
-def build_augmentation_text(topic_entry, variant):
-    """
-    Builds the extra query text for a single topic from a doc_folder_hip entry.
-
-    - 'DOC': the three hypothetical documents (doc_1/doc_2/doc_3), joined by ". ".
-    - 'FL': the hypothetical folder label(s) — label_text lines plus subject_terms —
-      joined by " " and ", " respectively. Raw SNC codes (e.g. "POL 15-1") are
-      skipped: they are filing-system tokens, not query vocabulary, and BM25's
-      alphanumeric-only cleaning would mangle them anyway.
-    - 'AUG': 'DOC' text and 'FL' text concatenated with ". ".
-
-    Returns "" if the requested pieces are missing (caller falls back to the
-    plain original query in that case).
-    """
-    documents_parsed = topic_entry.get('documents', {}).get('parsed', {})
-    folder_label_parsed = topic_entry.get('folder_label', {}).get('parsed', {})
-
-    doc_text = ". ".join(
-        documents_parsed[f'doc_{i}'] for i in (1, 2, 3) if documents_parsed.get(f'doc_{i}')
-    )
-
-    label_text = " ".join(folder_label_parsed.get('label_text', []))
-    subject_terms = ", ".join(folder_label_parsed.get('subject_terms', []))
-    fl_text = " ".join(t for t in (label_text, subject_terms) if t)
-
-    if variant == 'DOC':
-        return doc_text
-    elif variant == 'FL':
-        return fl_text
-    elif variant == 'AUG':
-        return ". ".join(t for t in (doc_text, fl_text) if t)
-    return ""
-
-
-def build_core_themes_augmentation_text(topic_entry):
-    """
-    Builds the extra query text for a single topic from a
-    core_themes_and_related_concepts entry ('CT' variant): the core_themes
-    paragraph plus related_concepts, joined the same way build_augmentation_text's
-    'FL' variant joins label_text + subject_terms (space-joined prose, then a
-    comma-joined term list appended).
-
-    Returns "" if the parsed fields are missing (caller falls back to the
-    plain original query in that case).
-    """
-    parsed = topic_entry.get('core_themes', {}).get('parsed', {})
-    core_themes = parsed.get('core_themes') or ''
-    related_concepts = ", ".join(parsed.get('related_concepts', []))
-    return " ".join(t for t in (core_themes, related_concepts) if t)
-
-
-def build_folder_label_augmentation_text(folder_entry):
-    """
-    Builds the extra folder-label text from a folder_label_augmentation entry:
-    the folder's core_themes paragraph plus related_concepts, same composition
-    as build_core_themes_augmentation_text.
-
-    Returns "" if the parsed fields are missing (caller falls back to the
-    plain original label in that case).
-    """
-    parsed = folder_entry.get('parsed', {})
-    core_themes = parsed.get('core_themes') or ''
-    related_concepts = ", ".join(parsed.get('related_concepts', []))
-    return " ".join(t for t in (core_themes, related_concepts) if t)
+from augmentation_text import *  # noqa: F401,F403  (build_*_augmentation_text)
 
 
 RANDOM_SEED_LIST = [1, 42, 100, 300, 333, 777, 999, 2025, 6159, 12345, 19865, 53819,
@@ -525,85 +462,85 @@ class RunGenerator:
 
         return f"{base_query}. {augmentation_text}".strip()
 
+    @staticmethod
+    def base_query(topic, query_field):
+        """The unexpanded query for one topic: title (T); title. description (TD);
+        title. description. narrative (TDN)."""
+        title = topic.get('TITLE', '')
+        description = topic.get('DESCRIPTION', '')
+        narrative = topic.get('NARRATIVE', '')
+        if query_field == "TDN":
+            return f"{title}. {description}. {narrative}".strip()
+        if query_field == "TD":
+            return f"{title}. {description}".strip()
+        return title.strip()
+
     def produce_topics_results(self):
         """
-        Runs search for all topics defined in the ECF.
-        
+        Runs search for all topics defined in the ECF: builds each topic's query
+        (plus its query_augmentation text, if configured) and ranks it with rank_query().
+        """
+        results = []
+        for topic_id, topic in self.ecf['ExperimentSets'][0]['Topics'].items():
+            query = self.base_query(topic, self.current_query_field)
+            if self.query_augmentation:
+                query = self.get_augmented_query(query, self.current_query_field, topic_id)
+            results.append({'Id': topic_id, 'RankedList': self.rank_query(query)})
+        return results
+
+    def rank_query(self, query):
+        """
+        Ranks folders for one query string with the trained models.
+
         Handles:
-        - Query construction based on topic fields (Title, Description).
         - Executing search on all active models.
         - Routing between Early Fusion ('docs') and Late Fusion ('folders').
         - Triggering Expansion logic based on configuration.
+
+        Returns:
+            list: folder IDs, best first.
         """
-        results = []
-        topics = list(self.ecf['ExperimentSets'][0]['Topics'].keys())
-        
-        i = 0
-        for j in range(len(topics)):
-            results.append({})
-            results[i]['Id'] = topics[j]
+        # 1. Get Raw Results from all models
+        raw_results_map = {}
+        for model_name, model_instance in self.active_models.items():
+            raw_results_map[model_name] = model_instance.search(query)
 
-            title = self.ecf['ExperimentSets'][0]['Topics'][topics[j]].get('TITLE', '')
-            description = self.ecf['ExperimentSets'][0]['Topics'][topics[j]].get('DESCRIPTION', '')
-            narrative = self.ecf['ExperimentSets'][0]['Topics'][topics[j]].get('NARRATIVE', '')
-
-            if self.current_query_field == "TDN":
-                query = f"{title}. {description}. {narrative}".strip()
-            elif self.current_query_field == "TD":
-                query = f"{title}. {description}".strip()
-            else:
-                query = title.strip()
-
-            if self.query_augmentation:
-                query = self.get_augmented_query(query, self.current_query_field, topics[j])
-
-            #print(query)
-
-            # 1. Get Raw Results from all models
-            raw_results_map = {}
-            for model_name, model_instance in self.active_models.items():
-                raw_results_map[model_name] = model_instance.search(query)
-
-            # 2. Pipeline Logic Branching
-            if self.rrf_input == 'folders':
-                expanded_map = {}
-                for model_name, raw_df in raw_results_map.items():
-                    # Check if it should expand or just take raw scores
-                    if len(self.expansion) > 0 and self.run_type != 'all_documents':
-                        expanded_map[model_name] = self.produce_expansion_results(raw_df)
-                    else:
-                        expanded_map[model_name] = raw_df[['folder', 'score']]
-                
-                if len(self.models) > 1:
-                    final_ranked_df = self.apply_folder_level_rrf(expanded_map)
-                else:
-                    final_ranked_df = expanded_map[self.models[0]]
-            
-            elif self.rrf_input == 'docs':
-                if len(self.models) > 1:
-                    fused_docs_df = self.apply_document_level_rrf(raw_results_map)
-                else:
-                    fused_docs_df = raw_results_map[self.models[0]]
-                
-                # Expand the fused list
+        # 2. Pipeline Logic Branching
+        if self.rrf_input == 'folders':
+            expanded_map = {}
+            for model_name, raw_df in raw_results_map.items():
+                # Check if it should expand or just take raw scores
                 if len(self.expansion) > 0 and self.run_type != 'all_documents':
-                    final_ranked_df = self.produce_expansion_results(fused_docs_df)
+                    expanded_map[model_name] = self.produce_expansion_results(raw_df)
                 else:
-                    # If no expansion, just aggregate doc scores to folders
-                    final_ranked_df = fused_docs_df.groupby('folder', as_index=False)['score'].max()
+                    expanded_map[model_name] = raw_df[['folder', 'score']]
 
-            # 3. Sort and Format
-            if 'score' in final_ranked_df.columns:
-                final_ranked_df = final_ranked_df.sort_values('score', ascending=False)
-            elif 'rrf_score' in final_ranked_df.columns:
-                 final_ranked_df = final_ranked_df.sort_values('rrf_score', ascending=False)
-                 
-            ranked_list = final_ranked_df['folder'].drop_duplicates().tolist()
-            results[i]['RankedList'] = ranked_list
+            if len(self.models) > 1:
+                final_ranked_df = self.apply_folder_level_rrf(expanded_map)
+            else:
+                final_ranked_df = expanded_map[self.models[0]]
 
-            i += 1
-        return results
-    
+        elif self.rrf_input == 'docs':
+            if len(self.models) > 1:
+                fused_docs_df = self.apply_document_level_rrf(raw_results_map)
+            else:
+                fused_docs_df = raw_results_map[self.models[0]]
+
+            # Expand the fused list
+            if len(self.expansion) > 0 and self.run_type != 'all_documents':
+                final_ranked_df = self.produce_expansion_results(fused_docs_df)
+            else:
+                # If no expansion, just aggregate doc scores to folders
+                final_ranked_df = fused_docs_df.groupby('folder', as_index=False)['score'].max()
+
+        # 3. Sort and Format
+        if 'score' in final_ranked_df.columns:
+            final_ranked_df = final_ranked_df.sort_values('score', ascending=False)
+        elif 'rrf_score' in final_ranked_df.columns:
+            final_ranked_df = final_ranked_df.sort_values('rrf_score', ascending=False)
+
+        return final_ranked_df['folder'].drop_duplicates().tolist()
+
     def apply_document_level_rrf(self, dfs_dict):
         """
         Performs Reciprocal Rank Fusion on DOCUMENT lists.

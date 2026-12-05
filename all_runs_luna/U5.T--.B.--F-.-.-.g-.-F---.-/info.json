@@ -4,6 +4,7 @@
   "config": "B.--F-.-.-",
   "column": "FL",
   "query_variant": "FL",
+  "query_set": "hw",
   "folder_label": "flaug",
   "seeds": [
     1,
@@ -38,5 +39,6 @@
     99000011
   ],
   "llm_root": "data/llm_calls_luna/hw",
+  "query_root": "data/llm_calls_luna/hw",
   "colbert": "exact MaxSim, top 100"
 }

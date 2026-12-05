@@ -23,43 +23,40 @@
         "created_at": "2026-10-05T22:48:53.216967"
       },
       "folder_label": {
-        "raw_response": "{\"snc_codes\": [\"SP 10\", \"SP 1\", \"SP 12\", \"SCI 1\", \"SCI 11\"], \"subject_terms\": [\"space missions\", \"space exploration\", \"future missions\", \"spaceflight programs\", \"mission planning\", \"astronautics policy\", \"satellite missions\", \"space research\", \"space technology\", \"NASA programs\", \"launch schedules\", \"lunar exploration\", \"interplanetary missions\"]}",
+        "raw_response": "{\"snc_codes\": [\"SP 1\", \"SP 10\", \"SP 12\", \"SP 13\"], \"subject_terms\": [\"space exploration\", \"future space missions\", \"space flight\", \"space program planning\", \"space research\", \"satellite missions\", \"space technology\", \"astronautics\", \"rocket boosters\", \"space policy\", \"mission plans\", \"space science\"]}",
         "parsed": {
           "snc_codes": [
-            "SP 10",
             "SP 1",
+            "SP 10",
             "SP 12",
-            "SCI 1",
-            "SCI 11"
+            "SP 13"
           ],
           "label_text": [
-            "SPACE & ASTRONAUTICS: SPACE FLIGHT & EXPLORATION",
             "SPACE & ASTRONAUTICS: GENERAL POLICY. PLANS. COORDINATION.",
+            "SPACE & ASTRONAUTICS: SPACE FLIGHT & EXPLORATION",
             "SPACE & ASTRONAUTICS: SATELLITES",
-            "SCIENCE & TECHNOLOGY: GENERAL POLICY. PROGRAMS.",
-            "SCIENCE & TECHNOLOGY: RESEARCH"
+            "ROCKETS BOOSTERS"
           ],
           "subject_terms": [
-            "space missions",
             "space exploration",
-            "future missions",
-            "spaceflight programs",
-            "mission planning",
-            "astronautics policy",
-            "satellite missions",
+            "future space missions",
+            "space flight",
+            "space program planning",
             "space research",
+            "satellite missions",
             "space technology",
-            "NASA programs",
-            "launch schedules",
-            "lunar exploration",
-            "interplanetary missions"
+            "astronautics",
+            "rocket boosters",
+            "space policy",
+            "mission plans",
+            "space science"
           ]
         },
         "valid": true,
         "program": "hw",
         "input_tokens": 0,
         "output_tokens": 0,
-        "created_at": "2026-10-05T22:49:02.639302"
+        "created_at": "2026-12-04T23:28:06.710656"
       }
     },
     "T18Eval-00002": {
@@ -82,40 +79,38 @@
         "created_at": "2026-10-05T22:48:53.216990"
       },
       "folder_label": {
-        "raw_response": "{\"snc_codes\": [\"DEF 12\", \"DEF 12-5\", \"DEF 13\", \"DEF 19\"], \"subject_terms\": [\"Brazilian Navy\", \"Submarines\", \"Naval vessels\", \"Naval armaments\", \"Military procurement\", \"Defense equipment\", \"Naval modernization\", \"Fleet composition\", \"Military capabilities\", \"Naval construction\", \"Foreign military sales\", \"Defense policy\"]}",
+        "raw_response": "{\"snc_codes\": [\"DEF 12\", \"DEF 12-5\", \"DEF 13\", \"DEF 19-8\"], \"subject_terms\": [\"Brazilian Navy\", \"submarines\", \"naval vessels\", \"military armaments\", \"naval procurement\", \"defense equipment\", \"weapons systems\", \"military supplies\", \"naval modernization\", \"military logistics\"]}",
         "parsed": {
           "snc_codes": [
             "DEF 12",
             "DEF 12-5",
             "DEF 13",
-            "DEF 19"
+            "DEF 19-8"
           ],
           "label_text": [
             "DEFENSE AFFAIRS: ARMAMENTS",
             "DEFENSE AFFAIRS: ARMAMENTS: Procurement. Sole.",
             "DEFENSE AFFAIRS: LOGISTICAL MATTERS",
-            "DEFENSE AFFAIRS: MILITARY ASSISTANCE"
+            "DEFENSE AFFAIRS: MILITARY ASSISTANCE: Equipment & Supplies (Mil. Assistance)"
           ],
           "subject_terms": [
             "Brazilian Navy",
-            "Submarines",
-            "Naval vessels",
-            "Naval armaments",
-            "Military procurement",
-            "Defense equipment",
-            "Naval modernization",
-            "Fleet composition",
-            "Military capabilities",
-            "Naval construction",
-            "Foreign military sales",
-            "Defense policy"
+            "submarines",
+            "naval vessels",
+            "military armaments",
+            "naval procurement",
+            "defense equipment",
+            "weapons systems",
+            "military supplies",
+            "naval modernization",
+            "military logistics"
           ]
         },
         "valid": true,
         "program": "hw",
         "input_tokens": 0,
         "output_tokens": 0,
-        "created_at": "2026-10-05T22:49:02.639321"
+        "created_at": "2026-12-04T23:28:06.710675"
       }
     },
     "T18Eval-00003": {
@@ -138,42 +133,40 @@
         "created_at": "2026-10-05T22:48:53.217007"
       },
       "folder_label": {
-        "raw_response": "{\"snc_codes\": [\"SOC 10\", \"SOC 2\", \"SOC 9\", \"AID 8\", \"POL 18\"], \"subject_terms\": [\"Alagoas\", \"floods\", \"natural disasters\", \"disaster relief\", \"flood damage\", \"emergency assistance\", \"humanitarian aid\", \"relief supplies\", \"displaced persons\", \"casualties\", \"state government\", \"civil defense\"]}",
+        "raw_response": "{\"snc_codes\": [\"SOC 10\", \"AGR 9-2\", \"SOC 9\", \"PRM 1-1\"], \"subject_terms\": [\"Alagoas flooding\", \"Flood damage\", \"Disaster relief\", \"Emergency assistance\", \"Flood control\", \"Humanitarian aid\", \"Relief supplies\", \"Displaced residents\", \"Public welfare\", \"Northeast Brazil\", \"State government response\", \"Infrastructure damage\"]}",
         "parsed": {
           "snc_codes": [
             "SOC 10",
-            "SOC 2",
+            "AGR 9-2",
             "SOC 9",
-            "AID 8",
-            "POL 18"
+            "PRM 1-1"
           ],
           "label_text": [
             "SOCIAL CONDITIONS: DISASTERS & DISASTER RELIEF",
-            "SOCIAL CONDITIONS: GENERAL REPORTS & STATISTICS",
+            "Flood Control",
             "SOCIAL CONDITIONS: SOCIAL WELFARE SERVICES",
-            "AID: GRANTS. TECHNICAL ASSISTANCE.",
-            "POLITICAL AFFAIRS & RELATIONS: PROVINCIAL, MUNICIPAL & STATE GOVERNMENT"
+            "Northeast"
           ],
           "subject_terms": [
-            "Alagoas",
-            "floods",
-            "natural disasters",
-            "disaster relief",
-            "flood damage",
-            "emergency assistance",
-            "humanitarian aid",
-            "relief supplies",
-            "displaced persons",
-            "casualties",
-            "state government",
-            "civil defense"
+            "Alagoas flooding",
+            "Flood damage",
+            "Disaster relief",
+            "Emergency assistance",
+            "Flood control",
+            "Humanitarian aid",
+            "Relief supplies",
+            "Displaced residents",
+            "Public welfare",
+            "Northeast Brazil",
+            "State government response",
+            "Infrastructure damage"
           ]
         },
         "valid": true,
         "program": "hw",
         "input_tokens": 0,
         "output_tokens": 0,
-        "created_at": "2026-10-05T22:49:02.639335"
+        "created_at": "2026-12-04T23:28:06.710689"
       }
     },
     "T18Eval-00004": {
@@ -196,40 +189,38 @@
         "created_at": "2026-10-05T22:48:53.217023"
       },
       "folder_label": {
-        "raw_response": "{\"snc_codes\": [\"AGR 12\", \"AGR 10\", \"AGR 2\", \"INCO 12\"], \"subject_terms\": [\"grain sorghum\", \"sorghum production\", \"sorghum cultivation\", \"sorghum crop yields\", \"sorghum acreage\", \"sorghum consumption\", \"sorghum varieties\", \"grain crops\", \"cereal production\", \"crop statistics\", \"agricultural development\", \"seed varieties\"]}",
+        "raw_response": "{\"snc_codes\": [\"AGR 12\", \"AGR 4-2\", \"AGR 10\"], \"subject_terms\": [\"grain sorghum\", \"sorghum cultivation\", \"sorghum production\", \"crop production\", \"sorghum seed\", \"grain crops\", \"agricultural research\", \"crop yields\", \"seed varieties\", \"plant breeding\", \"farm production\", \"food crops\"]}",
         "parsed": {
           "snc_codes": [
             "AGR 12",
-            "AGR 10",
-            "AGR 2",
-            "INCO 12"
+            "AGR 4-2",
+            "AGR 10"
           ],
           "label_text": [
             "AGRICULTURE: CROP PRODUCTION & CONSUMPTION",
-            "AGRICULTURE: RESOURCES & DEVELOPMENT",
-            "AGRICULTURE: GENERAL REPORTS & STATISTICS",
-            "INDUSTRIES & COMMODITIES: PRODUCTION & CONSUMPTION"
+            "Coffee Rust; Amiben Herbicide; Introduction to the Study of Insects; Principles of Plant Pathology; Sorghum Seeds; Use of DDT",
+            "AGRICULTURE: RESOURCES & DEVELOPMENT"
           ],
           "subject_terms": [
             "grain sorghum",
-            "sorghum production",
             "sorghum cultivation",
-            "sorghum crop yields",
-            "sorghum acreage",
-            "sorghum consumption",
-            "sorghum varieties",
+            "sorghum production",
+            "crop production",
+            "sorghum seed",
             "grain crops",
-            "cereal production",
-            "crop statistics",
-            "agricultural development",
-            "seed varieties"
+            "agricultural research",
+            "crop yields",
+            "seed varieties",
+            "plant breeding",
+            "farm production",
+            "food crops"
           ]
         },
         "valid": true,
         "program": "hw",
         "input_tokens": 0,
         "output_tokens": 0,
-        "created_at": "2026-10-05T22:49:02.639348"
+        "created_at": "2026-12-04T23:28:06.710701"
       }
     },
     "T18Eval-00005": {
@@ -252,40 +243,45 @@
         "created_at": "2026-10-05T22:48:53.217041"
       },
       "folder_label": {
-        "raw_response": "{\"snc_codes\": [\"AGR 10\", \"AGR 2\", \"INCO 12\", \"INCO 2\"], \"subject_terms\": [\"beef cattle industry\", \"cattle raising\", \"livestock production\", \"cattle population\", \"beef production\", \"ranching\", \"pastoral agriculture\", \"livestock resources\", \"meat production\", \"agricultural development\", \"cattle breeding\", \"livestock statistics\"]}",
+        "raw_response": "{\"snc_codes\": [\"AGR 10\", \"AGR 10-2\", \"AGR 2\", \"INCO 12\", \"MEAT\"], \"subject_terms\": [\"Beef cattle\", \"Cattle production\", \"Livestock industry\", \"Beef production\", \"Cattle breeding\", \"Animal husbandry\", \"Pastoral agriculture\", \"Livestock statistics\", \"Cattle markets\", \"Meat processing\", \"Slaughterhouses\", \"Beef exports\", \"Veterinary diseases\", \"Animal feed\", \"Ranching\"]}",
         "parsed": {
           "snc_codes": [
             "AGR 10",
+            "AGR 10-2",
             "AGR 2",
             "INCO 12",
-            "INCO 2"
+            "MEAT"
           ],
           "label_text": [
             "AGRICULTURE: RESOURCES & DEVELOPMENT",
+            "Disease and Pests",
             "AGRICULTURE: GENERAL REPORTS & STATISTICS",
             "INDUSTRIES & COMMODITIES: PRODUCTION & CONSUMPTION",
-            "INDUSTRIES & COMMODITIES: GENERAL REPORTS & STATISTICS"
+            "MEAT"
           ],
           "subject_terms": [
-            "beef cattle industry",
-            "cattle raising",
-            "livestock production",
-            "cattle population",
-            "beef production",
-            "ranching",
-            "pastoral agriculture",
-            "livestock resources",
-            "meat production",
-            "agricultural development",
-            "cattle breeding",
-            "livestock statistics"
+            "Beef cattle",
+            "Cattle production",
+            "Livestock industry",
+            "Beef production",
+            "Cattle breeding",
+            "Animal husbandry",
+            "Pastoral agriculture",
+            "Livestock statistics",
+            "Cattle markets",
+            "Meat processing",
+            "Slaughterhouses",
+            "Beef exports",
+            "Veterinary diseases",
+            "Animal feed",
+            "Ranching"
           ]
         },
         "valid": true,
         "program": "hw",
         "input_tokens": 0,
         "output_tokens": 0,
-        "created_at": "2026-10-05T22:49:02.639359"
+        "created_at": "2026-12-04T23:28:06.710714"
       }
     },
     "T18Eval-00006": {
@@ -308,40 +304,42 @@
         "created_at": "2026-10-05T22:48:53.217057"
       },
       "folder_label": {
-        "raw_response": "{\"snc_codes\": [\"FT\", \"AGR 12\", \"INCO 12\", \"INCO 2\"], \"subject_terms\": [\"cocoa exports\", \"cocoa trade\", \"cocoa production\", \"cocoa consumption\", \"agricultural exports\", \"commodity exports\", \"export statistics\", \"foreign trade\", \"cocoa prices\", \"agricultural commodities\", \"crop production\", \"trade policy\"]}",
+        "raw_response": "{\"snc_codes\": [\"FT\", \"INCO 12\", \"INCO 2\", \"AGR 12\", \"TP 2\"], \"subject_terms\": [\"cocoa exports\", \"cocoa production\", \"cocoa trade\", \"export statistics\", \"commodity exports\", \"agricultural exports\", \"cocoa prices\", \"marketing and distribution\", \"foreign trade policy\", \"trade reports\", \"commodity production\", \"export markets\"]}",
         "parsed": {
           "snc_codes": [
             "FT",
-            "AGR 12",
             "INCO 12",
-            "INCO 2"
+            "INCO 2",
+            "AGR 12",
+            "TP 2"
           ],
           "label_text": [
             "FOREIGN TRADE",
-            "AGRICULTURE: CROP PRODUCTION & CONSUMPTION",
             "INDUSTRIES & COMMODITIES: PRODUCTION & CONSUMPTION",
-            "INDUSTRIES & COMMODITIES: GENERAL REPORTS & STATISTICS"
+            "INDUSTRIES & COMMODITIES: GENERAL REPORTS & STATISTICS",
+            "AGRICULTURE: CROP PRODUCTION & CONSUMPTION",
+            "TRADE PROMOTION & ASSISTANCE: GENERAL REPORTS & STATISTICS"
           ],
           "subject_terms": [
             "cocoa exports",
-            "cocoa trade",
             "cocoa production",
-            "cocoa consumption",
-            "agricultural exports",
-            "commodity exports",
+            "cocoa trade",
             "export statistics",
-            "foreign trade",
+            "commodity exports",
+            "agricultural exports",
             "cocoa prices",
-            "agricultural commodities",
-            "crop production",
-            "trade policy"
+            "marketing and distribution",
+            "foreign trade policy",
+            "trade reports",
+            "commodity production",
+            "export markets"
           ]
         },
         "valid": true,
         "program": "hw",
         "input_tokens": 0,
         "output_tokens": 0,
-        "created_at": "2026-10-05T22:49:02.639370"
+        "created_at": "2026-12-04T23:28:06.710725"
       }
     },
     "T18Eval-00007": {
@@ -364,37 +362,36 @@
         "created_at": "2026-10-05T22:48:53.217072"
       },
       "folder_label": {
-        "raw_response": "{\"snc_codes\": [\"AGR 12\", \"AGR 10\", \"AGR 2\"], \"subject_terms\": [\"Manioc\", \"Cassava\", \"Agriculture\", \"Crop cultivation\", \"Crop production\", \"Root crops\", \"Food crops\", \"Agricultural output\", \"Cultivation methods\", \"Harvesting\", \"Rural production\"]}",
+        "raw_response": "{\"snc_codes\": [\"AGR 12\", \"AGR 2\", \"AGR 10\"], \"subject_terms\": [\"manioc cultivation\", \"cassava production\", \"crop production\", \"crop yields\", \"agricultural statistics\", \"cultivation practices\", \"food crops\", \"farm production\", \"crop consumption\", \"agricultural resources\"]}",
         "parsed": {
           "snc_codes": [
             "AGR 12",
-            "AGR 10",
-            "AGR 2"
+            "AGR 2",
+            "AGR 10"
           ],
           "label_text": [
             "AGRICULTURE: CROP PRODUCTION & CONSUMPTION",
-            "AGRICULTURE: RESOURCES & DEVELOPMENT",
-            "AGRICULTURE: GENERAL REPORTS & STATISTICS"
+            "AGRICULTURE: GENERAL REPORTS & STATISTICS",
+            "AGRICULTURE: RESOURCES & DEVELOPMENT"
           ],
           "subject_terms": [
-            "Manioc",
-            "Cassava",
-            "Agriculture",
-            "Crop cultivation",
-            "Crop production",
-            "Root crops",
-            "Food crops",
-            "Agricultural output",
-            "Cultivation methods",
-            "Harvesting",
-            "Rural production"
+            "manioc cultivation",
+            "cassava production",
+            "crop production",
+            "crop yields",
+            "agricultural statistics",
+            "cultivation practices",
+            "food crops",
+            "farm production",
+            "crop consumption",
+            "agricultural resources"
           ]
         },
         "valid": true,
         "program": "hw",
         "input_tokens": 0,
         "output_tokens": 0,
-        "created_at": "2026-10-05T22:49:02.639381"
+        "created_at": "2026-12-04T23:28:06.710736"
       }
     },
     "T18Eval-00008": {
@@ -417,33 +414,33 @@
         "created_at": "2026-10-05T22:48:53.217087"
       },
       "folder_label": {
-        "raw_response": "{\"snc_codes\": [\"AID 14\", \"AID 14-6\", \"HLTH 14\", \"SOC 13\", \"SOC 6\"], \"subject_terms\": [\"Peace Corps\", \"birth control\", \"family planning\", \"contraception\", \"population policy\", \"volunteer health services\", \"health education\", \"reproductive health\", \"maternal health\", \"public health programs\", \"population growth\"]}",
+        "raw_response": "{\"snc_codes\": [\"AID 14\", \"AID 14-6\", \"HLTH 14\", \"SOC 13\", \"SOC 13-3\"], \"subject_terms\": [\"Peace Corps\", \"birth control\", \"family planning\", \"contraception\", \"population control\", \"reproductive health\", \"health education\", \"volunteer programs\", \"community health\", \"maternal health\", \"population growth\"]}",
         "parsed": {
           "snc_codes": [
             "AID 14",
             "AID 14-6",
             "HLTH 14",
             "SOC 13",
-            "SOC 6"
+            "SOC 13-3"
           ],
           "label_text": [
             "AID: PEACE CORPS",
             "AID: PEACE CORPS: PC - Volunteers",
             "HEALTH & MEDICAL CARE: HEALTH & MEDICAL SERVICES",
             "SOCIAL CONDITIONS: POPULATION",
-            "SOCIAL CONDITIONS: SOCIAL DEVELOPMENT"
+            "SOCIAL CONDITIONS: POPULATION: Growth. Decline."
           ],
           "subject_terms": [
             "Peace Corps",
             "birth control",
             "family planning",
             "contraception",
-            "population policy",
-            "volunteer health services",
-            "health education",
+            "population control",
             "reproductive health",
+            "health education",
+            "volunteer programs",
+            "community health",
             "maternal health",
-            "public health programs",
             "population growth"
           ]
         },
@@ -451,7 +448,7 @@
         "program": "hw",
         "input_tokens": 0,
         "output_tokens": 0,
-        "created_at": "2026-10-05T22:49:02.639391"
+        "created_at": "2026-12-04T23:28:06.710747"
       }
     },
     "T18Eval-00009": {
@@ -474,40 +471,41 @@
         "created_at": "2026-10-05T22:48:53.217101"
       },
       "folder_label": {
-        "raw_response": "{\"snc_codes\": [\"SOC 11\", \"HLTH 8\", \"HLTH 17\", \"POL 23-5\"], \"subject_terms\": [\"Marijuana use\", \"Cannabis consumption\", \"Drug use\", \"Narcotics\", \"Substance abuse\", \"Public health\", \"Drug addiction\", \"Drug laws\", \"Drug regulation\", \"Law enforcement\", \"Illegal drugs\", \"Youth drug use\"]}",
+        "raw_response": "{\"snc_codes\": [\"HLTH 8\", \"SOC 11\", \"POL 5\", \"HLTH 17\"], \"subject_terms\": [\"Marijuana consumption\", \"Drug use\", \"Substance abuse\", \"Public health\", \"Health effects\", \"Drug addiction\", \"Narcotics legislation\", \"Drug laws and regulations\", \"Drug control\", \"Law enforcement\", \"Public safety\", \"Cannabis\", \"Drug policy\"]}",
         "parsed": {
           "snc_codes": [
-            "SOC 11",
             "HLTH 8",
-            "HLTH 17",
-            "POL 23-5"
+            "SOC 11",
+            "POL 5",
+            "HLTH 17"
           ],
           "label_text": [
-            "SOCIAL CONDITIONS: PUBLIC SAFETY & LAW ENFORCEMENT",
             "HEALTH & MEDICAL CARE: DISEASES & CONDITIONS",
-            "HEALTH & MEDICAL CARE: FOOD & DRUG LAWS & REGULATIONS",
-            "POLITICAL AFFAIRS & RELATIONS: INTERNAL SECURITY. COUNTER-INSURGENCY.: Laws & Regulations"
+            "SOCIAL CONDITIONS: PUBLIC SAFETY & LAW ENFORCEMENT",
+            "POLITICAL AFFAIRS & RELATIONS: LAW",
+            "HEALTH & MEDICAL CARE: FOOD & DRUG LAWS & REGULATIONS"
           ],
           "subject_terms": [
-            "Marijuana use",
-            "Cannabis consumption",
+            "Marijuana consumption",
             "Drug use",
-            "Narcotics",
             "Substance abuse",
             "Public health",
+            "Health effects",
             "Drug addiction",
-            "Drug laws",
-            "Drug regulation",
+            "Narcotics legislation",
+            "Drug laws and regulations",
+            "Drug control",
             "Law enforcement",
-            "Illegal drugs",
-            "Youth drug use"
+            "Public safety",
+            "Cannabis",
+            "Drug policy"
           ]
         },
         "valid": true,
         "program": "hw",
         "input_tokens": 0,
         "output_tokens": 0,
-        "created_at": "2026-10-05T22:49:02.639403"
+        "created_at": "2026-12-04T23:28:06.710759"
       }
     },
     "T18Eval-00010": {
@@ -530,40 +528,43 @@
         "created_at": "2026-10-05T22:48:53.217116"
       },
       "folder_label": {
-        "raw_response": "{\"snc_codes\": [\"INCO 12\", \"AGR 12\", \"INCO 2\", \"INCO 6\"], \"subject_terms\": [\"wine industry\", \"wine production\", \"wine consumption\", \"wine-growing regions\", \"grape cultivation\", \"vineyards\", \"wine producers\", \"wine companies\", \"wine industry statistics\", \"wine prices\", \"wine imports\", \"wine exports\"]}",
+        "raw_response": "{\"snc_codes\": [\"INCO 12\", \"INCO 2\", \"INCO 14\", \"AGR 12\", \"FT\"], \"subject_terms\": [\"wine industry\", \"wine production\", \"wine growing\", \"viticulture\", \"grape cultivation\", \"wine consumption\", \"wine imports\", \"wine exports\", \"wine trade\", \"winemaking\", \"wineries\", \"wine market\", \"grape harvest\"]}",
         "parsed": {
           "snc_codes": [
             "INCO 12",
-            "AGR 12",
             "INCO 2",
-            "INCO 6"
+            "INCO 14",
+            "AGR 12",
+            "FT"
           ],
           "label_text": [
             "INDUSTRIES & COMMODITIES: PRODUCTION & CONSUMPTION",
-            "AGRICULTURE: CROP PRODUCTION & CONSUMPTION",
             "INDUSTRIES & COMMODITIES: GENERAL REPORTS & STATISTICS",
-            "INDUSTRIES & COMMODITIES: COMPANIES. COOPERATIVES."
+            "INDUSTRIES & COMMODITIES: PRICES",
+            "AGRICULTURE: CROP PRODUCTION & CONSUMPTION",
+            "FOREIGN TRADE"
           ],
           "subject_terms": [
             "wine industry",
             "wine production",
-            "wine consumption",
-            "wine-growing regions",
+            "wine growing",
+            "viticulture",
             "grape cultivation",
-            "vineyards",
-            "wine producers",
-            "wine companies",
-            "wine industry statistics",
-            "wine prices",
+            "wine consumption",
             "wine imports",
-            "wine exports"
+            "wine exports",
+            "wine trade",
+            "winemaking",
+            "wineries",
+            "wine market",
+            "grape harvest"
           ]
         },
         "valid": true,
         "program": "hw",
         "input_tokens": 0,
         "output_tokens": 0,
-        "created_at": "2026-10-05T22:49:02.639414"
+        "created_at": "2026-12-04T23:28:06.710776"
       }
     },
     "T18Eval-00011": {
@@ -586,42 +587,40 @@
         "created_at": "2026-10-05T22:48:53.217133"
       },
       "folder_label": {
-        "raw_response": "{\"snc_codes\": [\"POL 26\", \"POL 23-9\", \"POL 17\", \"POL 2-2\", \"POL 1\"], \"subject_terms\": [\"coup d'état\", \"international reactions\", \"foreign government responses\", \"diplomatic recognition\", \"diplomatic relations\", \"Brazilian military coup\", \"foreign statements\", \"international condemnation\", \"support for new regime\", \"recognition of government\", \"political reporting\", \"diplomatic communications\"]}",
+        "raw_response": "{\"snc_codes\": [\"POL 26\", \"POL 23-9\", \"POL 17\", \"POL 2\"], \"subject_terms\": [\"coup d’état\", \"international reactions\", \"foreign government responses\", \"diplomatic recognition\", \"diplomatic relations\", \"statements and condemnations\", \"foreign press coverage\", \"political reporting\", \"Brazilian military government\", \"revolution and rebellion\", \"diplomatic consultations\", \"recognition of government\"]}",
         "parsed": {
           "snc_codes": [
             "POL 26",
             "POL 23-9",
             "POL 17",
-            "POL 2-2",
-            "POL 1"
+            "POL 2"
           ],
           "label_text": [
             "POLITICAL AFFAIRS & RELATIONS: REBELLION.  COUPS. INSURGENCY.",
             "POLITICAL AFFAIRS & RELATIONS: INTERNAL SECURITY. COUNTER-INSURGENCY.: Rebellion. Coups.",
             "POLITICAL AFFAIRS & RELATIONS: DIPLOMATIC & CONSULAR REPRESENTATION",
-            "POLITICAL AFFAIRS & RELATIONS: GENERAL REPORTS & STATISTICS: Political Summaries",
-            "POLITICAL AFFAIRS & RELATIONS: GENERAL POLICY. BACKGROUND."
+            "POLITICAL AFFAIRS & RELATIONS: GENERAL REPORTS & STATISTICS"
           ],
           "subject_terms": [
-            "coup d'état",
+            "coup d’état",
             "international reactions",
             "foreign government responses",
             "diplomatic recognition",
             "diplomatic relations",
-            "Brazilian military coup",
-            "foreign statements",
-            "international condemnation",
-            "support for new regime",
-            "recognition of government",
+            "statements and condemnations",
+            "foreign press coverage",
             "political reporting",
-            "diplomatic communications"
+            "Brazilian military government",
+            "revolution and rebellion",
+            "diplomatic consultations",
+            "recognition of government"
           ]
         },
         "valid": true,
         "program": "hw",
         "input_tokens": 0,
         "output_tokens": 0,
-        "created_at": "2026-10-05T22:49:02.639426"
+        "created_at": "2026-12-04T23:28:06.710788"
       }
     },
     "T18Eval-00012": {
@@ -644,39 +643,40 @@
         "created_at": "2026-10-05T22:48:53.217148"
       },
       "folder_label": {
-        "raw_response": "{\"snc_codes\": [\"POL 33-4\", \"POL 33-6\", \"POL 33-1\", \"POL 5\"], \"subject_terms\": [\"Japanese fishing vessel\", \"seizure of fishing boat\", \"fishing vessel detention\", \"territorial waters\", \"high seas\", \"maritime boundary incident\", \"coastal enforcement\", \"foreign fishing rights\", \"Japanese nationals\", \"Brazilian authorities\", \"diplomatic protest\"]}",
+        "raw_response": "{\"snc_codes\": [\"POL 33-4\", \"POL 33-6\", \"POL 5\", \"POL 4\"], \"subject_terms\": [\"Japanese fishing vessel\", \"boat seizure\", \"territorial waters\", \"high seas incident\", \"maritime jurisdiction\", \"fishing rights\", \"foreign vessel detention\", \"coastal patrol\", \"international law\", \"diplomatic protest\", \"consular assistance\", \"fisheries dispute\"]}",
         "parsed": {
           "snc_codes": [
             "POL 33-4",
             "POL 33-6",
-            "POL 33-1",
-            "POL 5"
+            "POL 5",
+            "POL 4"
           ],
           "label_text": [
             "POLITICAL AFFAIRS & RELATIONS: WATERS.  BOUNDARIES.: Territorial Waters",
             "POLITICAL AFFAIRS & RELATIONS: WATERS.  BOUNDARIES.: High Seas",
-            "POLITICAL AFFAIRS & RELATIONS: WATERS.  BOUNDARIES.: Boundary & International Rivers & Seaways",
-            "POLITICAL AFFAIRS & RELATIONS: LAW"
+            "POLITICAL AFFAIRS & RELATIONS: LAW",
+            "POLITICAL AFFAIRS & RELATIONS: AGREEMENTS. TREATIES."
           ],
           "subject_terms": [
             "Japanese fishing vessel",
-            "seizure of fishing boat",
-            "fishing vessel detention",
+            "boat seizure",
             "territorial waters",
-            "high seas",
-            "maritime boundary incident",
-            "coastal enforcement",
-            "foreign fishing rights",
-            "Japanese nationals",
-            "Brazilian authorities",
-            "diplomatic protest"
+            "high seas incident",
+            "maritime jurisdiction",
+            "fishing rights",
+            "foreign vessel detention",
+            "coastal patrol",
+            "international law",
+            "diplomatic protest",
+            "consular assistance",
+            "fisheries dispute"
           ]
         },
         "valid": true,
         "program": "hw",
         "input_tokens": 0,
         "output_tokens": 0,
-        "created_at": "2026-10-05T22:49:02.639437"
+        "created_at": "2026-12-04T23:28:06.710800"
       }
     },
     "T18Eval-00013": {
@@ -699,41 +699,43 @@
         "created_at": "2026-10-05T22:48:53.217163"
       },
       "folder_label": {
-        "raw_response": "{\"snc_codes\": [\"REF\", \"REF 11-1\", \"SOC 13\", \"V 5\", \"V 11\"], \"subject_terms\": [\"Brazilian emigration\", \"immigration to the United States\", \"migration flows\", \"Brazilian migrants\", \"emigration statistics\", \"population movement\", \"immigration policy\", \"visa eligibility\", \"immigration law\", \"resettlement\", \"migration reports\"]}",
+        "raw_response": "{\"snc_codes\": [\"REF\", \"REF 11-1\", \"V 5\", \"V 11\", \"V 10\"], \"subject_terms\": [\"Brazilian emigration\", \"Migration to the United States\", \"Immigration flows\", \"Emigration statistics\", \"Migrants and emigrants\", \"Immigration policy\", \"U.S. immigration laws\", \"Visas and entry requirements\", \"Visa eligibility\", \"Passport and travel documentation\", \"Consular services\", \"Family reunification\", \"Labor migration\"]}",
         "parsed": {
           "snc_codes": [
             "REF",
             "REF 11-1",
-            "SOC 13",
             "V 5",
-            "V 11"
+            "V 11",
+            "V 10"
           ],
           "label_text": [
             "REFUGEES & MIGRATION",
             "REFUGEES & MIGRATION: REESTABLISHMENT: Movement",
-            "SOCIAL CONDITIONS: POPULATION",
             "VISAS: LAWS & REGULATIONS",
-            "VISAS: ELIGIBILITY. INELIGIBILITY."
+            "VISAS: ELIGIBILITY. INELIGIBILITY.",
+            "VISAS: DOCUMENTATION"
           ],
           "subject_terms": [
             "Brazilian emigration",
-            "immigration to the United States",
-            "migration flows",
-            "Brazilian migrants",
-            "emigration statistics",
-            "population movement",
-            "immigration policy",
-            "visa eligibility",
-            "immigration law",
-            "resettlement",
-            "migration reports"
+            "Migration to the United States",
+            "Immigration flows",
+            "Emigration statistics",
+            "Migrants and emigrants",
+            "Immigration policy",
+            "U.S. immigration laws",
+            "Visas and entry requirements",
+            "Visa eligibility",
+            "Passport and travel documentation",
+            "Consular services",
+            "Family reunification",
+            "Labor migration"
           ]
         },
         "valid": true,
         "program": "hw",
         "input_tokens": 0,
         "output_tokens": 0,
-        "created_at": "2026-10-05T22:49:02.639449"
+        "created_at": "2026-12-04T23:28:06.710811"
       }
     },
     "T18Eval-00014": {
@@ -756,41 +758,40 @@
         "created_at": "2026-10-05T22:48:53.217179"
       },
       "folder_label": {
-        "raw_response": "{\"snc_codes\": [\"E 5\", \"E 8\", \"SCI 28\", \"INCO 12\"], \"subject_terms\": [\"El Chocon Dam\", \"hydroelectric power\", \"dam construction\", \"water resources\", \"hydroelectric development\", \"energy infrastructure\", \"electricity generation\", \"river basin development\", \"engineering projects\", \"public works\", \"economic development\", \"Argentina\", \"power generation\"]}",
+        "raw_response": "{\"snc_codes\": [\"E 5\", \"FSE\", \"AID 8\", \"POL 15-4\"], \"subject_terms\": [\"El Chocón Dam\", \"hydroelectric development\", \"energy resources\", \"power generation\", \"dam construction\", \"infrastructure projects\", \"economic development\", \"technical assistance\", \"project financing\", \"government planning\", \"electric power\", \"water resources\"]}",
         "parsed": {
           "snc_codes": [
             "E 5",
-            "E 8",
-            "SCI 28",
-            "INCO 12"
+            "FSE",
+            "AID 8",
+            "POL 15-4"
           ],
           "label_text": [
             "ECONOMIC AFFAIRS (GENERAL): ECONOMIC DEVELOPMENT",
-            "ECONOMIC AFFAIRS (GENERAL): ECONOMIC CONDITIONS",
-            "SCIENCE & TECHNOLOGY: HYDROLOGY",
-            "INDUSTRIES & COMMODITIES: PRODUCTION & CONSUMPTION"
+            "Fuels & Energy",
+            "AID: GRANTS. TECHNICAL ASSISTANCE.",
+            "POLITICAL AFFAIRS & RELATIONS: GOVERNMENT: Administration of Government"
           ],
           "subject_terms": [
-            "El Chocon Dam",
-            "hydroelectric power",
-            "dam construction",
-            "water resources",
+            "El Chocón Dam",
             "hydroelectric development",
-            "energy infrastructure",
-            "electricity generation",
-            "river basin development",
-            "engineering projects",
-            "public works",
+            "energy resources",
+            "power generation",
+            "dam construction",
+            "infrastructure projects",
             "economic development",
-            "Argentina",
-            "power generation"
+            "technical assistance",
+            "project financing",
+            "government planning",
+            "electric power",
+            "water resources"
           ]
         },
         "valid": true,
         "program": "hw",
         "input_tokens": 0,
         "output_tokens": 0,
-        "created_at": "2026-10-05T22:49:02.639460"
+        "created_at": "2026-12-04T23:28:06.710823"
       }
     },
     "T18Eval-00015": {
@@ -813,42 +814,43 @@
         "created_at": "2026-10-05T22:48:53.217196"
       },
       "folder_label": {
-        "raw_response": "{\"snc_codes\": [\"AGR 1\", \"AGR 12\", \"INCO 12\", \"INCO 14\", \"FT 1\"], \"subject_terms\": [\"coffee policy\", \"coffee production\", \"coffee cultivation\", \"coffee exports\", \"coffee consumption\", \"coffee crop forecasts\", \"coffee prices\", \"coffee marketing\", \"coffee trade\", \"coffee regulations\", \"coffee support programs\", \"coffee stocks\"]}",
+        "raw_response": "{\"snc_codes\": [\"AGR 1\", \"AGR 2-2\", \"AGR 12\", \"INCO 12\", \"FT 1\"], \"subject_terms\": [\"coffee policy\", \"coffee production\", \"coffee crop\", \"coffee cultivation\", \"coffee marketing\", \"coffee distribution\", \"coffee exports\", \"coffee prices\", \"coffee consumption\", \"coffee industry\", \"coffee harvest\", \"coffee stocks\", \"coffee regulation\"]}",
         "parsed": {
           "snc_codes": [
             "AGR 1",
+            "AGR 2-2",
             "AGR 12",
             "INCO 12",
-            "INCO 14",
             "FT 1"
           ],
           "label_text": [
             "AGRICULTURE: GENERAL POLICY. PLANS. COORDINATION.",
+            "Marketing and Distribution",
             "AGRICULTURE: CROP PRODUCTION & CONSUMPTION",
             "INDUSTRIES & COMMODITIES: PRODUCTION & CONSUMPTION",
-            "INDUSTRIES & COMMODITIES: PRICES",
             "FOREIGN TRADE: GENERAL POLICY. PLANS. PRACTICES."
           ],
           "subject_terms": [
             "coffee policy",
             "coffee production",
+            "coffee crop",
             "coffee cultivation",
-            "coffee exports",
-            "coffee consumption",
-            "coffee crop forecasts",
-            "coffee prices",
             "coffee marketing",
-            "coffee trade",
-            "coffee regulations",
-            "coffee support programs",
-            "coffee stocks"
+            "coffee distribution",
+            "coffee exports",
+            "coffee prices",
+            "coffee consumption",
+            "coffee industry",
+            "coffee harvest",
+            "coffee stocks",
+            "coffee regulation"
           ]
         },
         "valid": true,
         "program": "hw",
         "input_tokens": 0,
         "output_tokens": 0,
-        "created_at": "2026-10-05T22:49:02.639477"
+        "created_at": "2026-12-04T23:28:06.710834"
       }
     },
     "T18Eval-00016": {
@@ -871,38 +873,40 @@
         "created_at": "2026-10-05T22:48:53.217210"
       },
       "folder_label": {
-        "raw_response": "{\"snc_codes\": [\"TEL\", \"CR 7\", \"SCI 1\"], \"subject_terms\": [\"amateur radio\", \"ham radio\", \"radio operators\", \"radio amateurs\", \"radio clubs\", \"amateur radio licensing\", \"radio frequency allocation\", \"transmitters and receivers\", \"radio communications\", \"telecommunications regulations\", \"radio spectrum\", \"wireless communications\"]}",
+        "raw_response": "{\"snc_codes\": [\"TEL\", \"CR 7\", \"POL 5\", \"INCO 12\"], \"subject_terms\": [\"amateur radio\", \"ham radio operators\", \"radio communication\", \"radio licensing\", \"radio spectrum regulation\", \"transmitter permits\", \"radio equipment\", \"telecommunications policy\", \"radio clubs\", \"amateur radio associations\", \"call signs\", \"shortwave communications\"]}",
         "parsed": {
           "snc_codes": [
             "TEL",
             "CR 7",
-            "SCI 1"
+            "POL 5",
+            "INCO 12"
           ],
           "label_text": [
             "TELECOMMUNICATIONS",
             "COMMUNICATIONS & RECORDS: TELECOMMUNICATIONS SERVICES",
-            "SCIENCE & TECHNOLOGY: GENERAL POLICY. PROGRAMS."
+            "POLITICAL AFFAIRS & RELATIONS: LAW",
+            "INDUSTRIES & COMMODITIES: PRODUCTION & CONSUMPTION"
           ],
           "subject_terms": [
             "amateur radio",
-            "ham radio",
-            "radio operators",
-            "radio amateurs",
+            "ham radio operators",
+            "radio communication",
+            "radio licensing",
+            "radio spectrum regulation",
+            "transmitter permits",
+            "radio equipment",
+            "telecommunications policy",
             "radio clubs",
-            "amateur radio licensing",
-            "radio frequency allocation",
-            "transmitters and receivers",
-            "radio communications",
-            "telecommunications regulations",
-            "radio spectrum",
-            "wireless communications"
+            "amateur radio associations",
+            "call signs",
+            "shortwave communications"
           ]
         },
         "valid": true,
         "program": "hw",
         "input_tokens": 0,
         "output_tokens": 0,
-        "created_at": "2026-10-05T22:49:02.639488"
+        "created_at": "2026-12-04T23:28:06.710845"
       }
     },
     "T18Eval-00017": {
@@ -925,43 +929,39 @@
         "created_at": "2026-10-05T22:48:53.217225"
       },
       "folder_label": {
-        "raw_response": "{\"snc_codes\": [\"V 11\", \"V 15\", \"POL 5\", \"POL 6-1\", \"REF\"], \"subject_terms\": [\"German war criminals\", \"Nazi fugitives\", \"war-crimes investigations\", \"visa eligibility\", \"visa investigations\", \"extradition\", \"criminal prosecution\", \"legal proceedings\", \"biographical data\", \"refugees and migration\", \"suspected former Nazis\", \"deportation\", \"entry restrictions\"]}",
+        "raw_response": "{\"snc_codes\": [\"POL 5\", \"POL 6\", \"POL 23\"], \"subject_terms\": [\"German war criminals\", \"war crimes suspects\", \"Nazi fugitives\", \"extradition\", \"legal proceedings\", \"criminal investigations\", \"Brazilian justice system\", \"international law\", \"postwar accountability\", \"identity and whereabouts\", \"arrest warrants\", \"human rights\", \"government cooperation\"]}",
         "parsed": {
           "snc_codes": [
-            "V 11",
-            "V 15",
             "POL 5",
-            "POL 6-1",
-            "REF"
+            "POL 6",
+            "POL 23"
           ],
           "label_text": [
-            "VISAS: ELIGIBILITY. INELIGIBILITY.",
-            "VISAS: INVESTIGATIONS",
             "POLITICAL AFFAIRS & RELATIONS: LAW",
-            "POLITICAL AFFAIRS & RELATIONS: PEOPLE. BIOGRAPHIC DATA.: Biographic Data",
-            "REFUGEES & MIGRATION"
+            "POLITICAL AFFAIRS & RELATIONS: PEOPLE. BIOGRAPHIC DATA.",
+            "POLITICAL AFFAIRS & RELATIONS: INTERNAL SECURITY. COUNTER-INSURGENCY."
           ],
           "subject_terms": [
             "German war criminals",
+            "war crimes suspects",
             "Nazi fugitives",
-            "war-crimes investigations",
-            "visa eligibility",
-            "visa investigations",
             "extradition",
-            "criminal prosecution",
             "legal proceedings",
-            "biographical data",
-            "refugees and migration",
-            "suspected former Nazis",
-            "deportation",
-            "entry restrictions"
+            "criminal investigations",
+            "Brazilian justice system",
+            "international law",
+            "postwar accountability",
+            "identity and whereabouts",
+            "arrest warrants",
+            "human rights",
+            "government cooperation"
           ]
         },
         "valid": true,
         "program": "hw",
         "input_tokens": 0,
         "output_tokens": 0,
-        "created_at": "2026-10-05T22:49:02.639499"
+        "created_at": "2026-12-04T23:28:06.710856"
       }
     },
     "T18Eval-00018": {
@@ -984,40 +984,45 @@
         "created_at": "2026-10-05T22:48:53.217241"
       },
       "folder_label": {
-        "raw_response": "{\"snc_codes\": [\"INCO 12\", \"INCO 2\", \"INCO 6\", \"INCO 14\"], \"subject_terms\": [\"Lumber industry\", \"Forest products\", \"Timber production\", \"Wood processing\", \"Sawmills\", \"Pulp and paper\", \"Timber exports\", \"Lumber companies\", \"Industrial production\", \"Commodity statistics\", \"Lumber prices\", \"Forestry resources\"]}",
+        "raw_response": "{\"snc_codes\": [\"INCO\", \"INCO 2\", \"INCO 12\", \"INCO 6\", \"FT\"], \"subject_terms\": [\"Lumber industry\", \"Forestry industry\", \"Timber production\", \"Wood products manufacturing\", \"Pulp and paper industry\", \"Forest resources\", \"Timber exports\", \"Lumber imports\", \"Wood processing\", \"Sawmills\", \"Industry statistics\", \"Production and consumption\", \"Industrial companies\", \"Foreign trade\", \"Commodity markets\"]}",
         "parsed": {
           "snc_codes": [
-            "INCO 12",
+            "INCO",
             "INCO 2",
+            "INCO 12",
             "INCO 6",
-            "INCO 14"
+            "FT"
           ],
           "label_text": [
-            "INDUSTRIES & COMMODITIES: PRODUCTION & CONSUMPTION",
+            "INDUSTRIES & COMMODITIES",
             "INDUSTRIES & COMMODITIES: GENERAL REPORTS & STATISTICS",
+            "INDUSTRIES & COMMODITIES: PRODUCTION & CONSUMPTION",
             "INDUSTRIES & COMMODITIES: COMPANIES. COOPERATIVES.",
-            "INDUSTRIES & COMMODITIES: PRICES"
+            "FOREIGN TRADE"
           ],
           "subject_terms": [
             "Lumber industry",
-            "Forest products",
+            "Forestry industry",
             "Timber production",
+            "Wood products manufacturing",
+            "Pulp and paper industry",
+            "Forest resources",
+            "Timber exports",
+            "Lumber imports",
             "Wood processing",
             "Sawmills",
-            "Pulp and paper",
-            "Timber exports",
-            "Lumber companies",
-            "Industrial production",
-            "Commodity statistics",
-            "Lumber prices",
-            "Forestry resources"
+            "Industry statistics",
+            "Production and consumption",
+            "Industrial companies",
+            "Foreign trade",
+            "Commodity markets"
           ]
         },
         "valid": true,
         "program": "hw",
         "input_tokens": 0,
         "output_tokens": 0,
-        "created_at": "2026-10-05T22:49:02.639510"
+        "created_at": "2026-12-04T23:28:06.710867"
       }
     },
     "T18Eval-00019": {
@@ -1040,40 +1045,40 @@
         "created_at": "2026-10-05T22:48:53.217257"
       },
       "folder_label": {
-        "raw_response": "{\"snc_codes\": [\"POL 32-1\", \"POL 33-1\", \"POL 4\"], \"subject_terms\": [\"Guaíra Falls\", \"Brazil-Paraguay boundary\", \"territorial dispute\", \"boundary negotiations\", \"international rivers\", \"border incidents\", \"frontier demarcation\", \"diplomatic relations\", \"bilateral agreements\", \"Treaty of Limits\", \"Paraná River\", \"Itaipu\", \"Paraguay\", \"Brazil\"]}",
+        "raw_response": "{\"snc_codes\": [\"POL 32-1\", \"POL 33-1\", \"POL 4\", \"POL 15-4\"], \"subject_terms\": [\"Guaíra Falls\", \"Brazil–Paraguay boundary\", \"Territorial disputes\", \"International rivers\", \"Border negotiations\", \"Boundary treaties\", \"Paraguay relations\", \"Brazilian foreign policy\", \"River navigation\", \"Iguaçu River basin\", \"Frontier incidents\", \"Bilateral agreements\"]}",
         "parsed": {
           "snc_codes": [
             "POL 32-1",
             "POL 33-1",
-            "POL 4"
+            "POL 4",
+            "POL 15-4"
           ],
           "label_text": [
             "POLITICAL AFFAIRS & RELATIONS: TERRITORY. BOUNDARIES.: Territory & Boundary Disputes.  Violations.  Incidents",
             "POLITICAL AFFAIRS & RELATIONS: WATERS.  BOUNDARIES.: Boundary & International Rivers & Seaways",
-            "POLITICAL AFFAIRS & RELATIONS: AGREEMENTS. TREATIES."
+            "POLITICAL AFFAIRS & RELATIONS: AGREEMENTS. TREATIES.",
+            "POLITICAL AFFAIRS & RELATIONS: GOVERNMENT: Administration of Government"
           ],
           "subject_terms": [
             "Guaíra Falls",
-            "Brazil-Paraguay boundary",
-            "territorial dispute",
-            "boundary negotiations",
-            "international rivers",
-            "border incidents",
-            "frontier demarcation",
-            "diplomatic relations",
-            "bilateral agreements",
-            "Treaty of Limits",
-            "Paraná River",
-            "Itaipu",
-            "Paraguay",
-            "Brazil"
+            "Brazil–Paraguay boundary",
+            "Territorial disputes",
+            "International rivers",
+            "Border negotiations",
+            "Boundary treaties",
+            "Paraguay relations",
+            "Brazilian foreign policy",
+            "River navigation",
+            "Iguaçu River basin",
+            "Frontier incidents",
+            "Bilateral agreements"
           ]
         },
         "valid": true,
         "program": "hw",
         "input_tokens": 0,
         "output_tokens": 0,
-        "created_at": "2026-10-05T22:49:02.639522"
+        "created_at": "2026-12-04T23:28:06.710879"
       }
     },
     "T18Eval-00020": {
@@ -1096,38 +1101,37 @@
         "created_at": "2026-10-05T22:48:53.217272"
       },
       "folder_label": {
-        "raw_response": "{\"snc_codes\": [\"AGR 12\", \"AGR 10\", \"AGR 2\"], \"subject_terms\": [\"rice cultivation\", \"rice production\", \"rice crops\", \"crop yields\", \"agricultural production\", \"crop consumption\", \"rice harvest\", \"irrigated rice\", \"paddy cultivation\", \"agricultural development\", \"farm production\", \"rice acreage\"]}",
+        "raw_response": "{\"snc_codes\": [\"AGR 12\", \"AGR 2\", \"AGR 10\"], \"subject_terms\": [\"Rice cultivation\", \"Rice production\", \"Rice crop yields\", \"Rice acreage\", \"Rice farming practices\", \"Rice crop statistics\", \"Rice consumption\", \"Rice seed varieties\", \"Agricultural development\", \"Crop production\", \"Agricultural resources\"]}",
         "parsed": {
           "snc_codes": [
             "AGR 12",
-            "AGR 10",
-            "AGR 2"
+            "AGR 2",
+            "AGR 10"
           ],
           "label_text": [
             "AGRICULTURE: CROP PRODUCTION & CONSUMPTION",
-            "AGRICULTURE: RESOURCES & DEVELOPMENT",
-            "AGRICULTURE: GENERAL REPORTS & STATISTICS"
+            "AGRICULTURE: GENERAL REPORTS & STATISTICS",
+            "AGRICULTURE: RESOURCES & DEVELOPMENT"
           ],
           "subject_terms": [
-            "rice cultivation",
-            "rice production",
-            "rice crops",
-            "crop yields",
-            "agricultural production",
-            "crop consumption",
-            "rice harvest",
-            "irrigated rice",
-            "paddy cultivation",
-            "agricultural development",
-            "farm production",
-            "rice acreage"
+            "Rice cultivation",
+            "Rice production",
+            "Rice crop yields",
+            "Rice acreage",
+            "Rice farming practices",
+            "Rice crop statistics",
+            "Rice consumption",
+            "Rice seed varieties",
+            "Agricultural development",
+            "Crop production",
+            "Agricultural resources"
           ]
         },
         "valid": true,
         "program": "hw",
         "input_tokens": 0,
         "output_tokens": 0,
-        "created_at": "2026-10-05T22:49:02.639532"
+        "created_at": "2026-12-04T23:28:06.710888"
       }
     },
     "T18Eval-00021": {
@@ -1150,38 +1154,42 @@
         "created_at": "2026-10-05T22:48:53.217286"
       },
       "folder_label": {
-        "raw_response": "{\"snc_codes\": [\"AGR 12\", \"AGR 10\", \"INCO 12\"], \"subject_terms\": [\"nuts\", \"tree nuts\", \"groundnuts\", \"peanuts\", \"Brazil nuts\", \"nut production\", \"nut crops\", \"agricultural commodities\", \"crop production\", \"harvest\", \"cultivation\", \"commodity exports\"]}",
+        "raw_response": "{\"snc_codes\": [\"AGR 12\", \"AGR 2-2\", \"INCO 12\", \"FT\", \"TP 15\"], \"subject_terms\": [\"nuts\", \"tree nuts\", \"nut crops\", \"agricultural production\", \"crop production\", \"harvests\", \"commodity statistics\", \"nut exports\", \"nut imports\", \"trade and distribution\", \"market prices\", \"commercial opportunities\"]}",
         "parsed": {
           "snc_codes": [
             "AGR 12",
-            "AGR 10",
-            "INCO 12"
+            "AGR 2-2",
+            "INCO 12",
+            "FT",
+            "TP 15"
           ],
           "label_text": [
             "AGRICULTURE: CROP PRODUCTION & CONSUMPTION",
-            "AGRICULTURE: RESOURCES & DEVELOPMENT",
-            "INDUSTRIES & COMMODITIES: PRODUCTION & CONSUMPTION"
+            "Marketing and Distribution",
+            "INDUSTRIES & COMMODITIES: PRODUCTION & CONSUMPTION",
+            "FOREIGN TRADE",
+            "TRADE PROMOTION & ASSISTANCE: TRADE & INVESTMENT OPPORTUNITIES"
           ],
           "subject_terms": [
             "nuts",
             "tree nuts",
-            "groundnuts",
-            "peanuts",
-            "Brazil nuts",
-            "nut production",
             "nut crops",
-            "agricultural commodities",
+            "agricultural production",
             "crop production",
-            "harvest",
-            "cultivation",
-            "commodity exports"
+            "harvests",
+            "commodity statistics",
+            "nut exports",
+            "nut imports",
+            "trade and distribution",
+            "market prices",
+            "commercial opportunities"
           ]
         },
         "valid": true,
         "program": "hw",
         "input_tokens": 0,
         "output_tokens": 0,
-        "created_at": "2026-10-05T22:49:02.639542"
+        "created_at": "2026-12-04T23:28:06.710899"
       }
     },
     "T18Eval-00022": {
@@ -1204,38 +1212,40 @@
         "created_at": "2026-10-05T22:48:53.217301"
       },
       "folder_label": {
-        "raw_response": "{\"snc_codes\": [\"IT\", \"FT 1\", \"FT 4\"], \"subject_terms\": [\"freight shipping\", \"cargo transport\", \"shipping policy\", \"maritime transport\", \"freight rates\", \"shipping regulations\", \"commercial shipping\", \"port services\", \"ocean freight\", \"trade logistics\", \"transportation policy\", \"cargo handling\"]}",
+        "raw_response": "{\"snc_codes\": [\"OS\", \"TR\", \"FT 1\", \"FT 4\"], \"subject_terms\": [\"Ocean shipping\", \"Freight transportation\", \"Shipping policy\", \"Maritime transport\", \"Cargo rates\", \"Freight charges\", \"Shipping regulations\", \"Trade agreements\", \"Port services\", \"Vessel operations\", \"Cargo handling\", \"Import and export transportation\"]}",
         "parsed": {
           "snc_codes": [
-            "IT",
+            "OS",
+            "TR",
             "FT 1",
             "FT 4"
           ],
           "label_text": [
-            "INLAND TRANSPORT",
+            "Ocean Shipping",
+            "Transportation General",
             "FOREIGN TRADE: GENERAL POLICY. PLANS. PRACTICES.",
             "FOREIGN TRADE: TRADE AGREEMENTS"
           ],
           "subject_terms": [
-            "freight shipping",
-            "cargo transport",
-            "shipping policy",
-            "maritime transport",
-            "freight rates",
-            "shipping regulations",
-            "commercial shipping",
-            "port services",
-            "ocean freight",
-            "trade logistics",
-            "transportation policy",
-            "cargo handling"
+            "Ocean shipping",
+            "Freight transportation",
+            "Shipping policy",
+            "Maritime transport",
+            "Cargo rates",
+            "Freight charges",
+            "Shipping regulations",
+            "Trade agreements",
+            "Port services",
+            "Vessel operations",
+            "Cargo handling",
+            "Import and export transportation"
           ]
         },
         "valid": true,
         "program": "hw",
         "input_tokens": 0,
         "output_tokens": 0,
-        "created_at": "2026-10-05T22:49:02.639553"
+        "created_at": "2026-12-04T23:28:06.710910"
       }
     },
     "T18Eval-00023": {
@@ -1258,40 +1268,37 @@
         "created_at": "2026-10-05T22:48:53.217315"
       },
       "folder_label": {
-        "raw_response": "{\"snc_codes\": [\"HLTH 8-2\", \"HLTH 8\", \"HLTH 14\", \"HLTH 2\"], \"subject_terms\": [\"Smallpox\", \"Vaccination\", \"Immunization\", \"Disease prevention\", \"Communicable diseases\", \"Public health\", \"Vaccination campaigns\", \"Smallpox eradication\", \"Health services\", \"Medical programs\", \"Epidemiology\", \"Disease control\"]}",
+        "raw_response": "{\"snc_codes\": [\"HLTH 8-2\", \"HLTH 14\", \"HLTH 2\"], \"subject_terms\": [\"smallpox\", \"vaccination\", \"immunization\", \"communicable disease prevention\", \"disease control\", \"eradication campaigns\", \"public health\", \"mass vaccination programs\", \"vaccine supply\", \"health services\", \"epidemiology\"]}",
         "parsed": {
           "snc_codes": [
             "HLTH 8-2",
-            "HLTH 8",
             "HLTH 14",
             "HLTH 2"
           ],
           "label_text": [
             "HEALTH & MEDICAL CARE: DISEASES & CONDITIONS: Prevention. Control. Eradication.",
-            "HEALTH & MEDICAL CARE: DISEASES & CONDITIONS",
             "HEALTH & MEDICAL CARE: HEALTH & MEDICAL SERVICES",
             "HEALTH & MEDICAL CARE: GENERAL REPORTS & STATISTICS"
           ],
           "subject_terms": [
-            "Smallpox",
-            "Vaccination",
-            "Immunization",
-            "Disease prevention",
-            "Communicable diseases",
-            "Public health",
-            "Vaccination campaigns",
-            "Smallpox eradication",
-            "Health services",
-            "Medical programs",
-            "Epidemiology",
-            "Disease control"
+            "smallpox",
+            "vaccination",
+            "immunization",
+            "communicable disease prevention",
+            "disease control",
+            "eradication campaigns",
+            "public health",
+            "mass vaccination programs",
+            "vaccine supply",
+            "health services",
+            "epidemiology"
           ]
         },
         "valid": true,
         "program": "hw",
         "input_tokens": 0,
         "output_tokens": 0,
-        "created_at": "2026-10-05T22:49:02.639563"
+        "created_at": "2026-12-04T23:28:06.710920"
       }
     },
     "T18Eval-00024": {
@@ -1314,40 +1321,43 @@
         "created_at": "2026-10-05T22:48:53.217332"
       },
       "folder_label": {
-        "raw_response": "{\"snc_codes\": [\"SOC 14\", \"SOC 14-1\", \"POL 13-6\", \"SOC 12\"], \"subject_terms\": [\"antisemitism\", \"Jewish community\", \"anti-Jewish discrimination\", \"religious minorities\", \"race relations\", \"religious prejudice\", \"Jewish organizations\", \"religious groups\", \"hate incidents\", \"minority rights\", \"religious freedom\", \"community relations\"]}",
+        "raw_response": "{\"snc_codes\": [\"SOC 14\", \"SOC 14-1\", \"SOC 12\", \"POL 13-6\", \"POL 2-2\"], \"subject_terms\": [\"antisemitism\", \"anti-Jewish discrimination\", \"Jewish community\", \"race relations\", \"religious minorities\", \"religious prejudice\", \"hate speech\", \"extremist movements\", \"neo-Nazism\", \"Jewish organizations\", \"religious groups\", \"civil rights\", \"political reporting\"]}",
         "parsed": {
           "snc_codes": [
             "SOC 14",
             "SOC 14-1",
+            "SOC 12",
             "POL 13-6",
-            "SOC 12"
+            "POL 2-2"
           ],
           "label_text": [
             "SOCIAL CONDITIONS: HUMAN RIGHTS. RACE RELATIONS.",
             "SOCIAL CONDITIONS: HUMAN RIGHTS. RACE RELATIONS.: General Policy",
+            "SOCIAL CONDITIONS: RELIGION",
             "POLITICAL AFFAIRS & RELATIONS: NON-PARTY BLOCS: Religious Groups",
-            "SOCIAL CONDITIONS: RELIGION"
+            "POLITICAL AFFAIRS & RELATIONS: GENERAL REPORTS & STATISTICS: Political Summaries"
           ],
           "subject_terms": [
             "antisemitism",
-            "Jewish community",
             "anti-Jewish discrimination",
-            "religious minorities",
+            "Jewish community",
             "race relations",
+            "religious minorities",
             "religious prejudice",
+            "hate speech",
+            "extremist movements",
+            "neo-Nazism",
             "Jewish organizations",
             "religious groups",
-            "hate incidents",
-            "minority rights",
-            "religious freedom",
-            "community relations"
+            "civil rights",
+            "political reporting"
           ]
         },
         "valid": true,
         "program": "hw",
         "input_tokens": 0,
         "output_tokens": 0,
-        "created_at": "2026-10-05T22:49:02.639575"
+        "created_at": "2026-12-04T23:28:06.710931"
       }
     },
     "T18Eval-00025": {
@@ -1370,41 +1380,40 @@
         "created_at": "2026-10-05T22:48:53.217347"
       },
       "folder_label": {
-        "raw_response": "{\"snc_codes\": [\"LAB 6-1\", \"LAB 6\", \"AV 5\", \"POL 2\"], \"subject_terms\": [\"Montevideo airport\", \"airport strikes\", \"labor disputes\", \"aviation labor relations\", \"airline operations\", \"airport services\", \"transportation strikes\", \"labor-management relations\", \"strike reports\", \"Uruguay labor activity\", \"flight disruptions\", \"civil aviation\", \"airport workers\"]}",
+        "raw_response": "{\"snc_codes\": [\"LAB 6-1\", \"AV 5\", \"AV 13\", \"POL 2-2\"], \"subject_terms\": [\"airport labor strikes\", \"labor disputes\", \"airport operations\", \"civil aviation regulations\", \"air navigation and safety\", \"transportation disruptions\", \"flight cancellations\", \"air traffic services\", \"airport labor unions\", \"strike negotiations\", \"Montevideo airport\", \"Uruguay political summaries\"]}",
         "parsed": {
           "snc_codes": [
             "LAB 6-1",
-            "LAB 6",
             "AV 5",
-            "POL 2"
+            "AV 13",
+            "POL 2-2"
           ],
           "label_text": [
             "LABOR & MANPOWER: LABOR-MANAGEMENT RELATIONS: Disputes. Strikes.",
-            "LABOR & MANPOWER: LABOR-MANAGEMENT RELATIONS",
             "AVIATION (CIVIL): LAWS & REGULATIONS",
-            "POLITICAL AFFAIRS & RELATIONS: GENERAL REPORTS & STATISTICS"
+            "AVIATION (CIVIL): NAVIGATION & SAFETY",
+            "POLITICAL AFFAIRS & RELATIONS: GENERAL REPORTS & STATISTICS: Political Summaries"
           ],
           "subject_terms": [
-            "Montevideo airport",
-            "airport strikes",
+            "airport labor strikes",
             "labor disputes",
-            "aviation labor relations",
-            "airline operations",
-            "airport services",
-            "transportation strikes",
-            "labor-management relations",
-            "strike reports",
-            "Uruguay labor activity",
-            "flight disruptions",
-            "civil aviation",
-            "airport workers"
+            "airport operations",
+            "civil aviation regulations",
+            "air navigation and safety",
+            "transportation disruptions",
+            "flight cancellations",
+            "air traffic services",
+            "airport labor unions",
+            "strike negotiations",
+            "Montevideo airport",
+            "Uruguay political summaries"
           ]
         },
         "valid": true,
         "program": "hw",
         "input_tokens": 0,
         "output_tokens": 0,
-        "created_at": "2026-10-05T22:49:02.639585"
+        "created_at": "2026-12-04T23:28:06.710942"
       }
     },
     "T18Eval-00026": {
@@ -1427,43 +1436,40 @@
         "created_at": "2026-10-05T22:48:53.217363"
       },
       "folder_label": {
-        "raw_response": "{\"snc_codes\": [\"AGR 12\", \"FT\", \"INCO 12\", \"INCO 2\", \"TP 15\"], \"subject_terms\": [\"Sesame seed\", \"Sesame cultivation\", \"Oilseed crops\", \"Agricultural production\", \"Crop yields\", \"Agricultural exports\", \"Sesame trade\", \"Commodity exports\", \"International trade\", \"Trade statistics\", \"Export markets\", \"Commodity prices\", \"Agricultural commodities\"]}",
+        "raw_response": "{\"snc_codes\": [\"AGR 12\", \"AGR 2-2\", \"FT\", \"INCO 12\"], \"subject_terms\": [\"Sesame seed\", \"Agricultural commodities\", \"Oilseed crops\", \"Crop production\", \"Seed production\", \"Agricultural marketing\", \"Commodity trade\", \"Import and export\", \"Trade statistics\", \"Distribution channels\", \"Agricultural prices\", \"Food processing\"]}",
         "parsed": {
           "snc_codes": [
             "AGR 12",
+            "AGR 2-2",
             "FT",
-            "INCO 12",
-            "INCO 2",
-            "TP 15"
+            "INCO 12"
           ],
           "label_text": [
             "AGRICULTURE: CROP PRODUCTION & CONSUMPTION",
+            "Marketing and Distribution",
             "FOREIGN TRADE",
-            "INDUSTRIES & COMMODITIES: PRODUCTION & CONSUMPTION",
-            "INDUSTRIES & COMMODITIES: GENERAL REPORTS & STATISTICS",
-            "TRADE PROMOTION & ASSISTANCE: TRADE & INVESTMENT OPPORTUNITIES"
+            "INDUSTRIES & COMMODITIES: PRODUCTION & CONSUMPTION"
           ],
           "subject_terms": [
             "Sesame seed",
-            "Sesame cultivation",
+            "Agricultural commodities",
             "Oilseed crops",
-            "Agricultural production",
-            "Crop yields",
-            "Agricultural exports",
-            "Sesame trade",
-            "Commodity exports",
-            "International trade",
+            "Crop production",
+            "Seed production",
+            "Agricultural marketing",
+            "Commodity trade",
+            "Import and export",
             "Trade statistics",
-            "Export markets",
-            "Commodity prices",
-            "Agricultural commodities"
+            "Distribution channels",
+            "Agricultural prices",
+            "Food processing"
           ]
         },
         "valid": true,
         "program": "hw",
         "input_tokens": 0,
         "output_tokens": 0,
-        "created_at": "2026-10-05T22:49:02.639597"
+        "created_at": "2026-12-04T23:28:06.710953"
       }
     },
     "T18Eval-00027": {
@@ -1486,18 +1492,18 @@
         "created_at": "2026-10-05T22:48:53.217377"
       },
       "folder_label": {
-        "raw_response": "{\"snc_codes\": [\"SOC 10\", \"AID 15-7\", \"AID 15\", \"AID 8\"], \"subject_terms\": [\"disaster relief\", \"emergency assistance\", \"powdered milk\", \"food aid\", \"food distribution\", \"humanitarian relief\", \"relief supplies\", \"food for Peace\", \"PL 480\", \"drought relief\", \"flood relief\", \"nutrition assistance\"]}",
+        "raw_response": "{\"snc_codes\": [\"SOC 10\", \"AID 15\", \"AID 15-7\", \"AID 8\"], \"subject_terms\": [\"disaster relief\", \"emergency assistance\", \"powdered milk\", \"food aid\", \"humanitarian assistance\", \"relief supplies\", \"food distribution\", \"drought relief\", \"flood relief\", \"PL 480\", \"food donations\", \"nutrition assistance\"]}",
         "parsed": {
           "snc_codes": [
             "SOC 10",
-            "AID 15-7",
             "AID 15",
+            "AID 15-7",
             "AID 8"
           ],
           "label_text": [
             "SOCIAL CONDITIONS: DISASTERS & DISASTER RELIEF",
-            "AID: PL 480. FOOD FOR PEACE PROGRAM: PL 480 - Program Transactions",
             "AID: PL 480. FOOD FOR PEACE PROGRAM",
+            "AID: PL 480. FOOD FOR PEACE PROGRAM: PL 480 - Program Transactions",
             "AID: GRANTS. TECHNICAL ASSISTANCE."
           ],
           "subject_terms": [
@@ -1505,13 +1511,13 @@
             "emergency assistance",
             "powdered milk",
             "food aid",
-            "food distribution",
-            "humanitarian relief",
+            "humanitarian assistance",
             "relief supplies",
-            "food for Peace",
-            "PL 480",
+            "food distribution",
             "drought relief",
             "flood relief",
+            "PL 480",
+            "food donations",
             "nutrition assistance"
           ]
         },
@@ -1519,7 +1525,7 @@
         "program": "hw",
         "input_tokens": 0,
         "output_tokens": 0,
-        "created_at": "2026-10-05T22:49:02.639607"
+        "created_at": "2026-12-04T23:28:06.710963"
       }
     },
     "T18Eval-00028": {
@@ -1542,42 +1548,38 @@
         "created_at": "2026-10-05T22:48:53.217391"
       },
       "folder_label": {
-        "raw_response": "{\"snc_codes\": [\"AGR 2\", \"AGR 10\", \"HLTH 8-3\", \"HLTH 8-2\", \"AGR 5\"], \"subject_terms\": [\"equine influenza\", \"animal disease outbreaks\", \"horse diseases\", \"epizootics\", \"veterinary health\", \"disease surveillance\", \"epidemic spread\", \"disease prevention\", \"quarantine measures\", \"animal health regulations\", \"livestock health\", \"veterinary services\"]}",
+        "raw_response": "{\"snc_codes\": [\"AGR 10-2\", \"HLTH 8\", \"HLTH 8-2\", \"HLTH 8-3\"], \"subject_terms\": [\"Equine influenza\", \"Animal diseases\", \"Veterinary disease surveillance\", \"Disease outbreaks\", \"Epidemic spread\", \"Infectious diseases\", \"Horse health\", \"Animal disease control\", \"Agricultural health reports\", \"Veterinary services\"]}",
         "parsed": {
           "snc_codes": [
-            "AGR 2",
-            "AGR 10",
-            "HLTH 8-3",
+            "AGR 10-2",
+            "HLTH 8",
             "HLTH 8-2",
-            "AGR 5"
+            "HLTH 8-3"
           ],
           "label_text": [
-            "AGRICULTURE: GENERAL REPORTS & STATISTICS",
-            "AGRICULTURE: RESOURCES & DEVELOPMENT",
-            "HEALTH & MEDICAL CARE: DISEASES & CONDITIONS: Epidemics",
+            "Disease and Pests",
+            "HEALTH & MEDICAL CARE: DISEASES & CONDITIONS",
             "HEALTH & MEDICAL CARE: DISEASES & CONDITIONS: Prevention. Control. Eradication.",
-            "AGRICULTURE: LAWS & REGULATIONS"
+            "HEALTH & MEDICAL CARE: DISEASES & CONDITIONS: Epidemics"
           ],
           "subject_terms": [
-            "equine influenza",
-            "animal disease outbreaks",
-            "horse diseases",
-            "epizootics",
-            "veterinary health",
-            "disease surveillance",
-            "epidemic spread",
-            "disease prevention",
-            "quarantine measures",
-            "animal health regulations",
-            "livestock health",
-            "veterinary services"
+            "Equine influenza",
+            "Animal diseases",
+            "Veterinary disease surveillance",
+            "Disease outbreaks",
+            "Epidemic spread",
+            "Infectious diseases",
+            "Horse health",
+            "Animal disease control",
+            "Agricultural health reports",
+            "Veterinary services"
           ]
         },
         "valid": true,
         "program": "hw",
         "input_tokens": 0,
         "output_tokens": 0,
-        "created_at": "2026-10-05T22:49:02.639618"
+        "created_at": "2026-12-04T23:28:06.710973"
       }
     },
     "T18Eval-00029": {
@@ -1600,40 +1602,38 @@
         "created_at": "2026-10-05T22:48:53.217405"
       },
       "folder_label": {
-        "raw_response": "{\"snc_codes\": [\"LAB 3\", \"POL 13-1\", \"LAB 2\", \"POL 3\"], \"subject_terms\": [\"labor unions\", \"trade unions\", \"union formation\", \"labor organizations\", \"union registration\", \"union constitutions\", \"labor federations\", \"workers' associations\", \"union leadership\", \"membership recruitment\", \"labor movement\", \"labor organizing\"]}",
+        "raw_response": "{\"snc_codes\": [\"LAB 3\", \"POL 13-1\", \"LAB 6\"], \"subject_terms\": [\"labor unions\", \"union formation\", \"trade unions\", \"labor organizations\", \"union registration\", \"labor organizing\", \"workers' associations\", \"labor movement\", \"union leadership\", \"collective bargaining\", \"labor legislation\", \"labor-management relations\"]}",
         "parsed": {
           "snc_codes": [
             "LAB 3",
             "POL 13-1",
-            "LAB 2",
-            "POL 3"
+            "LAB 6"
           ],
           "label_text": [
             "LABOR & MANPOWER: ORGANIZATIONS & CONFERENCES",
             "POLITICAL AFFAIRS & RELATIONS: NON-PARTY BLOCS: Labor Organizations",
-            "LABOR & MANPOWER: GENERAL REPORTS & STATISTICS",
-            "POLITICAL AFFAIRS & RELATIONS: ORGANIZATIONS & ALIGNMENTS"
+            "LABOR & MANPOWER: LABOR-MANAGEMENT RELATIONS"
           ],
           "subject_terms": [
             "labor unions",
-            "trade unions",
             "union formation",
+            "trade unions",
             "labor organizations",
             "union registration",
-            "union constitutions",
-            "labor federations",
+            "labor organizing",
             "workers' associations",
-            "union leadership",
-            "membership recruitment",
             "labor movement",
-            "labor organizing"
+            "union leadership",
+            "collective bargaining",
+            "labor legislation",
+            "labor-management relations"
           ]
         },
         "valid": true,
         "program": "hw",
         "input_tokens": 0,
         "output_tokens": 0,
-        "created_at": "2026-10-05T22:49:02.639629"
+        "created_at": "2026-12-04T23:28:06.710984"
       }
     },
     "T18Eval-00030": {
@@ -1656,39 +1656,38 @@
         "created_at": "2026-10-05T22:48:53.217421"
       },
       "folder_label": {
-        "raw_response": "{\"snc_codes\": [\"CUL\", \"CUL 3\", \"CUL 16\", \"POL 7\"], \"subject_terms\": [\"International soccer\", \"Football associations\", \"Sports organizations\", \"International matches\", \"World Cup\", \"Brazilian national team\", \"Soccer tournaments\", \"Athletic competitions\", \"Sports delegations\", \"Cultural exchanges\", \"Sports diplomacy\"]}",
+        "raw_response": "{\"snc_codes\": [\"CUL 16\", \"CUL 3\", \"CUL\"], \"subject_terms\": [\"International soccer\", \"Association football\", \"Football matches\", \"International tournaments\", \"World Cup\", \"National teams\", \"Sports events\", \"Athletic competitions\", \"Brazilian football\", \"Sports diplomacy\", \"Cultural presentations\", \"Sports organizations\"]}",
         "parsed": {
           "snc_codes": [
-            "CUL",
-            "CUL 3",
             "CUL 16",
-            "POL 7"
+            "CUL 3",
+            "CUL"
           ],
           "label_text": [
-            "CULTURE",
-            "CULTURE: ORGANIZATIONS & CONFERENCES",
             "CULTURE: CULTURAL PRESENTATIONS",
-            "POLITICAL AFFAIRS & RELATIONS: VISITS. MEETINGS."
+            "CULTURE: ORGANIZATIONS & CONFERENCES",
+            "CULTURE"
           ],
           "subject_terms": [
             "International soccer",
-            "Football associations",
-            "Sports organizations",
-            "International matches",
+            "Association football",
+            "Football matches",
+            "International tournaments",
             "World Cup",
-            "Brazilian national team",
-            "Soccer tournaments",
+            "National teams",
+            "Sports events",
             "Athletic competitions",
-            "Sports delegations",
-            "Cultural exchanges",
-            "Sports diplomacy"
+            "Brazilian football",
+            "Sports diplomacy",
+            "Cultural presentations",
+            "Sports organizations"
           ]
         },
         "valid": true,
         "program": "hw",
         "input_tokens": 0,
         "output_tokens": 0,
-        "created_at": "2026-10-05T22:49:02.639640"
+        "created_at": "2026-12-04T23:28:06.710994"
       }
     },
     "T18Eval-00031": {
@@ -1711,38 +1710,40 @@
         "created_at": "2026-10-05T22:48:53.217435"
       },
       "folder_label": {
-        "raw_response": "{\"snc_codes\": [\"AV 13\", \"AV\", \"SOC 10\"], \"subject_terms\": [\"civil aviation\", \"aircraft accidents\", \"air crashes\", \"aviation safety\", \"aircraft investigations\", \"accident reports\", \"flight safety\", \"air navigation\", \"aircraft casualties\", \"Brazilian aviation\", \"air transport\", \"aviation regulations\"]}",
+        "raw_response": "{\"snc_codes\": [\"AV 13\", \"AV\", \"AV 12\", \"SOC 10\"], \"subject_terms\": [\"Civil aviation\", \"Aircraft accidents\", \"Aviation safety\", \"Air navigation\", \"Aircraft investigations\", \"Accident reports\", \"Aircraft damage\", \"Fatalities\", \"Emergency response\", \"Air transport\", \"Brazilian aviation authorities\", \"Aircraft regulations\"]}",
         "parsed": {
           "snc_codes": [
             "AV 13",
             "AV",
+            "AV 12",
             "SOC 10"
           ],
           "label_text": [
             "AVIATION (CIVIL): NAVIGATION & SAFETY",
             "AVIATION (CIVIL)",
+            "AVIATION (CIVIL): AIRCRAFT & AERONAUTICAL EQUIPMENT",
             "SOCIAL CONDITIONS: DISASTERS & DISASTER RELIEF"
           ],
           "subject_terms": [
-            "civil aviation",
-            "aircraft accidents",
-            "air crashes",
-            "aviation safety",
-            "aircraft investigations",
-            "accident reports",
-            "flight safety",
-            "air navigation",
-            "aircraft casualties",
-            "Brazilian aviation",
-            "air transport",
-            "aviation regulations"
+            "Civil aviation",
+            "Aircraft accidents",
+            "Aviation safety",
+            "Air navigation",
+            "Aircraft investigations",
+            "Accident reports",
+            "Aircraft damage",
+            "Fatalities",
+            "Emergency response",
+            "Air transport",
+            "Brazilian aviation authorities",
+            "Aircraft regulations"
           ]
         },
         "valid": true,
         "program": "hw",
         "input_tokens": 0,
         "output_tokens": 0,
-        "created_at": "2026-10-05T22:49:02.639651"
+        "created_at": "2026-12-04T23:28:06.711004"
       }
     },
     "T18Eval-00032": {
@@ -1765,7 +1766,7 @@
         "created_at": "2026-10-05T22:48:53.217449"
       },
       "folder_label": {
-        "raw_response": "{\"snc_codes\": [\"SCI 21\", \"SCI 20\", \"SCI 10\"], \"subject_terms\": [\"solar eclipse\", \"astronomy\", \"celestial events\", \"solar observations\", \"eclipse path\", \"eclipse visibility\", \"eclipse timing\", \"solar corona\", \"observatories\", \"astronomical research\", \"scientific observations\", \"eclipse photography\"]}",
+        "raw_response": "{\"snc_codes\": [\"SCI 21\", \"SCI 20\", \"SCI 10\"], \"subject_terms\": [\"solar eclipse\", \"astronomy\", \"celestial events\", \"eclipse observation\", \"solar observation\", \"astronomical phenomena\", \"eclipse path\", \"scientific observations\", \"astronomy reports\", \"observatories\", \"solar corona\"]}",
         "parsed": {
           "snc_codes": [
             "SCI 21",
@@ -1781,22 +1782,21 @@
             "solar eclipse",
             "astronomy",
             "celestial events",
-            "solar observations",
+            "eclipse observation",
+            "solar observation",
+            "astronomical phenomena",
             "eclipse path",
-            "eclipse visibility",
-            "eclipse timing",
-            "solar corona",
-            "observatories",
-            "astronomical research",
             "scientific observations",
-            "eclipse photography"
+            "astronomy reports",
+            "observatories",
+            "solar corona"
           ]
         },
         "valid": true,
         "program": "hw",
         "input_tokens": 0,
         "output_tokens": 0,
-        "created_at": "2026-10-05T22:49:02.639661"
+        "created_at": "2026-12-04T23:28:06.711027"
       }
     },
     "T18Eval-00033": {
@@ -1819,37 +1819,40 @@
         "created_at": "2026-10-05T22:48:53.217465"
       },
       "folder_label": {
-        "raw_response": "{\"snc_codes\": [\"AGR 12\", \"AGR 10\", \"AGR 1\"], \"subject_terms\": [\"coffee rust\", \"coffee disease\", \"plant disease control\", \"coffee crop protection\", \"fungal disease eradication\", \"coffee production\", \"agricultural pest control\", \"crop health\", \"coffee plantations\", \"agricultural research\", \"disease surveillance\"]}",
+        "raw_response": "{\"snc_codes\": [\"AGR 4-2\", \"AGR 10-2\", \"AGR 12\", \"AGR 1\"], \"subject_terms\": [\"coffee rust\", \"plant disease\", \"crop pests\", \"eradication programs\", \"coffee production\", \"agricultural research\", \"plant pathology\", \"fungicide use\", \"pest control\", \"coffee-growing regions\", \"crop protection\", \"agricultural policy\"]}",
         "parsed": {
           "snc_codes": [
+            "AGR 4-2",
+            "AGR 10-2",
             "AGR 12",
-            "AGR 10",
             "AGR 1"
           ],
           "label_text": [
+            "Coffee Rust; Amiben Herbicide; Introduction to the Study of Insects; Principles of Plant Pathology; Sorghum Seeds; Use of DDT",
+            "Disease and Pests",
             "AGRICULTURE: CROP PRODUCTION & CONSUMPTION",
-            "AGRICULTURE: RESOURCES & DEVELOPMENT",
             "AGRICULTURE: GENERAL POLICY. PLANS. COORDINATION."
           ],
           "subject_terms": [
             "coffee rust",
-            "coffee disease",
-            "plant disease control",
-            "coffee crop protection",
-            "fungal disease eradication",
+            "plant disease",
+            "crop pests",
+            "eradication programs",
             "coffee production",
-            "agricultural pest control",
-            "crop health",
-            "coffee plantations",
             "agricultural research",
-            "disease surveillance"
+            "plant pathology",
+            "fungicide use",
+            "pest control",
+            "coffee-growing regions",
+            "crop protection",
+            "agricultural policy"
           ]
         },
         "valid": true,
         "program": "hw",
         "input_tokens": 0,
         "output_tokens": 0,
-        "created_at": "2026-10-05T22:49:02.639672"
+        "created_at": "2026-12-04T23:28:06.711042"
       }
     },
     "T18Eval-00034": {
@@ -1872,40 +1875,44 @@
         "created_at": "2026-10-05T22:48:53.217481"
       },
       "folder_label": {
-        "raw_response": "{\"snc_codes\": [\"AGR 10\", \"AGR 2\", \"AGR 12\", \"INCO 12\"], \"subject_terms\": [\"dairy cattle\", \"cattle industry\", \"livestock\", \"dairy farming\", \"milk production\", \"cattle breeding\", \"herd size\", \"animal husbandry\", \"dairy products\", \"milk consumption\", \"livestock development\", \"agricultural production\"]}",
+        "raw_response": "{\"snc_codes\": [\"AGR 10\", \"AGR 10-2\", \"AGR 10-3\", \"AGR 2\", \"INCO 12\"], \"subject_terms\": [\"Dairy cattle\", \"Dairy farming\", \"Livestock production\", \"Cattle breeding\", \"Milk production\", \"Dairy industry\", \"Animal husbandry\", \"Veterinary health\", \"Livestock diseases\", \"Animal nutrition\", \"Fodder and forage\", \"Dairy cooperatives\", \"Milk processing\", \"Agricultural statistics\"]}",
         "parsed": {
           "snc_codes": [
             "AGR 10",
+            "AGR 10-2",
+            "AGR 10-3",
             "AGR 2",
-            "AGR 12",
             "INCO 12"
           ],
           "label_text": [
             "AGRICULTURE: RESOURCES & DEVELOPMENT",
+            "Disease and Pests",
+            "Animal Nutrition; Feeds; Feeds and Feeding; Forages",
             "AGRICULTURE: GENERAL REPORTS & STATISTICS",
-            "AGRICULTURE: CROP PRODUCTION & CONSUMPTION",
             "INDUSTRIES & COMMODITIES: PRODUCTION & CONSUMPTION"
           ],
           "subject_terms": [
-            "dairy cattle",
-            "cattle industry",
-            "livestock",
-            "dairy farming",
-            "milk production",
-            "cattle breeding",
-            "herd size",
-            "animal husbandry",
-            "dairy products",
-            "milk consumption",
-            "livestock development",
-            "agricultural production"
+            "Dairy cattle",
+            "Dairy farming",
+            "Livestock production",
+            "Cattle breeding",
+            "Milk production",
+            "Dairy industry",
+            "Animal husbandry",
+            "Veterinary health",
+            "Livestock diseases",
+            "Animal nutrition",
+            "Fodder and forage",
+            "Dairy cooperatives",
+            "Milk processing",
+            "Agricultural statistics"
           ]
         },
         "valid": true,
         "program": "hw",
         "input_tokens": 0,
         "output_tokens": 0,
-        "created_at": "2026-10-05T22:49:02.639681"
+        "created_at": "2026-12-04T23:28:06.711055"
       }
     },
     "T18Eval-00035": {
@@ -1928,38 +1935,40 @@
         "created_at": "2026-10-05T22:48:53.217496"
       },
       "folder_label": {
-        "raw_response": "{\"snc_codes\": [\"AGR 4\", \"FT 4\", \"POL 4\", \"AGR 12\"], \"subject_terms\": [\"International Cocoa Agreement\", \"cocoa\", \"cocoa trade\", \"commodity agreements\", \"international trade agreements\", \"agricultural agreements\", \"cocoa production\", \"cocoa exports\", \"commodity prices\", \"trade negotiations\"]}",
+        "raw_response": "{\"snc_codes\": [\"FT 4\", \"AGR 4\", \"INCO 3\", \"POL 4\"], \"subject_terms\": [\"International Cocoa Agreement\", \"Cocoa trade\", \"International commodity agreements\", \"Trade agreements\", \"Agricultural agreements\", \"Cocoa production\", \"Cocoa exports\", \"Commodity marketing\", \"International trade negotiations\", \"Treaty implementation\", \"Cocoa prices\", \"Producer countries\"]}",
         "parsed": {
           "snc_codes": [
-            "AGR 4",
             "FT 4",
-            "POL 4",
-            "AGR 12"
+            "AGR 4",
+            "INCO 3",
+            "POL 4"
           ],
           "label_text": [
-            "AGRICULTURE: AGREEMENTS",
             "FOREIGN TRADE: TRADE AGREEMENTS",
-            "POLITICAL AFFAIRS & RELATIONS: AGREEMENTS. TREATIES.",
-            "AGRICULTURE: CROP PRODUCTION & CONSUMPTION"
+            "AGRICULTURE: AGREEMENTS",
+            "INDUSTRIES & COMMODITIES: ORGANIZATIONS & CONFERENCES",
+            "POLITICAL AFFAIRS & RELATIONS: AGREEMENTS. TREATIES."
           ],
           "subject_terms": [
             "International Cocoa Agreement",
-            "cocoa",
-            "cocoa trade",
-            "commodity agreements",
-            "international trade agreements",
-            "agricultural agreements",
-            "cocoa production",
-            "cocoa exports",
-            "commodity prices",
-            "trade negotiations"
+            "Cocoa trade",
+            "International commodity agreements",
+            "Trade agreements",
+            "Agricultural agreements",
+            "Cocoa production",
+            "Cocoa exports",
+            "Commodity marketing",
+            "International trade negotiations",
+            "Treaty implementation",
+            "Cocoa prices",
+            "Producer countries"
           ]
         },
         "valid": true,
         "program": "hw",
         "input_tokens": 0,
         "output_tokens": 0,
-        "created_at": "2026-10-05T22:49:02.639691"
+        "created_at": "2026-12-04T23:28:06.711067"
       }
     },
     "T18Eval-00036": {
@@ -1982,42 +1991,42 @@
         "created_at": "2026-10-05T22:48:53.217511"
       },
       "folder_label": {
-        "raw_response": "{\"snc_codes\": [\"AGR 1\", \"AGR 5\", \"INCO 12\", \"INCO 15\", \"INCO 2\"], \"subject_terms\": [\"shrimp fisheries\", \"commercial fishing\", \"fisheries policy\", \"fishing regulations\", \"shrimp production\", \"seafood industry\", \"fishery resources\", \"fishing licenses\", \"aquaculture\", \"fisheries statistics\", \"fishing industry organization\", \"marine resource management\"]}",
+        "raw_response": "{\"snc_codes\": [\"AGR 10\", \"AGR 5\", \"INCO 12\", \"INCO 15\", \"FT 1\"], \"subject_terms\": [\"Shrimp fisheries\", \"Fishing policy\", \"Marine resources\", \"Fisheries regulation\", \"Shrimp production\", \"Commercial fishing\", \"Aquaculture\", \"Fishing licenses\", \"Fishery management\", \"Seafood industry\", \"Fisheries statistics\", \"Coastal development\"]}",
         "parsed": {
           "snc_codes": [
-            "AGR 1",
+            "AGR 10",
             "AGR 5",
             "INCO 12",
             "INCO 15",
-            "INCO 2"
+            "FT 1"
           ],
           "label_text": [
-            "AGRICULTURE: GENERAL POLICY. PLANS. COORDINATION.",
+            "AGRICULTURE: RESOURCES & DEVELOPMENT",
             "AGRICULTURE: LAWS & REGULATIONS",
             "INDUSTRIES & COMMODITIES: PRODUCTION & CONSUMPTION",
             "INDUSTRIES & COMMODITIES: INDUSTRIAL ORGANIZATION & CONTROL",
-            "INDUSTRIES & COMMODITIES: GENERAL REPORTS & STATISTICS"
+            "FOREIGN TRADE: GENERAL POLICY. PLANS. PRACTICES."
           ],
           "subject_terms": [
-            "shrimp fisheries",
-            "commercial fishing",
-            "fisheries policy",
-            "fishing regulations",
-            "shrimp production",
-            "seafood industry",
-            "fishery resources",
-            "fishing licenses",
-            "aquaculture",
-            "fisheries statistics",
-            "fishing industry organization",
-            "marine resource management"
+            "Shrimp fisheries",
+            "Fishing policy",
+            "Marine resources",
+            "Fisheries regulation",
+            "Shrimp production",
+            "Commercial fishing",
+            "Aquaculture",
+            "Fishing licenses",
+            "Fishery management",
+            "Seafood industry",
+            "Fisheries statistics",
+            "Coastal development"
           ]
         },
         "valid": true,
         "program": "hw",
         "input_tokens": 0,
         "output_tokens": 0,
-        "created_at": "2026-10-05T22:49:02.639702"
+        "created_at": "2026-12-04T23:28:06.711078"
       }
     },
     "T18Eval-00037": {
@@ -2040,39 +2049,43 @@
         "created_at": "2026-10-05T22:48:53.217526"
       },
       "folder_label": {
-        "raw_response": "{\"snc_codes\": [\"HLTH 14\", \"SOC 12\", \"SOC 12-1\", \"SOC 13\"], \"subject_terms\": [\"Catholic Church\", \"birth control\", \"family planning\", \"contraception\", \"population policy\", \"religion\", \"Catholic clergy\", \"Church teaching\", \"public health\", \"reproductive health\", \"demographic policy\"]}",
+        "raw_response": "{\"snc_codes\": [\"SOC 12\", \"SOC 12-1\", \"SOC 13\", \"HLTH 14-7\", \"POL 15-7\"], \"subject_terms\": [\"Catholic Church\", \"Religion and society\", \"Church-state relations\", \"Religious groups\", \"Family planning\", \"Birth control\", \"Contraception\", \"Population policy\", \"Population growth\", \"Health services\", \"Reproductive health\", \"Catholic opposition\", \"Clergy and leadership\"]}",
         "parsed": {
           "snc_codes": [
-            "HLTH 14",
             "SOC 12",
             "SOC 12-1",
-            "SOC 13"
+            "SOC 13",
+            "HLTH 14-7",
+            "POL 15-7"
           ],
           "label_text": [
-            "HEALTH & MEDICAL CARE: HEALTH & MEDICAL SERVICES",
             "SOCIAL CONDITIONS: RELIGION",
             "SOCIAL CONDITIONS: RELIGION: Churches. Sects.",
-            "SOCIAL CONDITIONS: POPULATION"
+            "SOCIAL CONDITIONS: POPULATION",
+            "HEALTH & MEDICAL CARE: HEALTH & MEDICAL SERVICES: Health & Medical Plans",
+            "POLITICAL AFFAIRS & RELATIONS: GOVERNMENT: Church-State Relations"
           ],
           "subject_terms": [
             "Catholic Church",
-            "birth control",
-            "family planning",
-            "contraception",
-            "population policy",
-            "religion",
-            "Catholic clergy",
-            "Church teaching",
-            "public health",
-            "reproductive health",
-            "demographic policy"
+            "Religion and society",
+            "Church-state relations",
+            "Religious groups",
+            "Family planning",
+            "Birth control",
+            "Contraception",
+            "Population policy",
+            "Population growth",
+            "Health services",
+            "Reproductive health",
+            "Catholic opposition",
+            "Clergy and leadership"
           ]
         },
         "valid": true,
         "program": "hw",
         "input_tokens": 0,
         "output_tokens": 0,
-        "created_at": "2026-10-05T22:49:02.639712"
+        "created_at": "2026-12-04T23:28:06.711093"
       }
     },
     "T18Eval-00038": {
@@ -2095,40 +2108,42 @@
         "created_at": "2026-10-05T22:48:53.217540"
       },
       "folder_label": {
-        "raw_response": "{\"snc_codes\": [\"AGR 5\", \"AGR 12\", \"INCO 12\", \"HLTH 17\"], \"subject_terms\": [\"Herbicides\", \"Agricultural chemicals\", \"Pesticides\", \"Chemical circulation\", \"Importation and distribution\", \"Crop protection\", \"Agricultural regulation\", \"Chemical sales\", \"Pesticide registration\", \"Agrochemical industry\", \"Public health effects\", \"Toxic substances\"]}",
+        "raw_response": "{\"snc_codes\": [\"AGR 4-2\", \"AGR 12\", \"AGR 10\", \"AGR 2-2\", \"FT 1\"], \"subject_terms\": [\"Herbicides\", \"Agricultural chemicals\", \"Pesticide circulation\", \"Amiben herbicide\", \"Crop protection\", \"Agricultural inputs\", \"Agrochemical distribution\", \"Import and export\", \"Chemical regulation\", \"Pest control\", \"Agricultural trade\", \"Herbicide use\"]}",
         "parsed": {
           "snc_codes": [
-            "AGR 5",
+            "AGR 4-2",
             "AGR 12",
-            "INCO 12",
-            "HLTH 17"
+            "AGR 10",
+            "AGR 2-2",
+            "FT 1"
           ],
           "label_text": [
-            "AGRICULTURE: LAWS & REGULATIONS",
+            "Coffee Rust; Amiben Herbicide; Introduction to the Study of Insects; Principles of Plant Pathology; Sorghum Seeds; Use of DDT",
             "AGRICULTURE: CROP PRODUCTION & CONSUMPTION",
-            "INDUSTRIES & COMMODITIES: PRODUCTION & CONSUMPTION",
-            "HEALTH & MEDICAL CARE: FOOD & DRUG LAWS & REGULATIONS"
+            "AGRICULTURE: RESOURCES & DEVELOPMENT",
+            "Marketing and Distribution",
+            "FOREIGN TRADE: GENERAL POLICY. PLANS. PRACTICES."
           ],
           "subject_terms": [
             "Herbicides",
             "Agricultural chemicals",
-            "Pesticides",
-            "Chemical circulation",
-            "Importation and distribution",
+            "Pesticide circulation",
+            "Amiben herbicide",
             "Crop protection",
-            "Agricultural regulation",
-            "Chemical sales",
-            "Pesticide registration",
-            "Agrochemical industry",
-            "Public health effects",
-            "Toxic substances"
+            "Agricultural inputs",
+            "Agrochemical distribution",
+            "Import and export",
+            "Chemical regulation",
+            "Pest control",
+            "Agricultural trade",
+            "Herbicide use"
           ]
         },
         "valid": true,
         "program": "hw",
         "input_tokens": 0,
         "output_tokens": 0,
-        "created_at": "2026-10-05T22:49:02.639722"
+        "created_at": "2026-12-04T23:28:06.711104"
       }
     },
     "T18Eval-00039": {
@@ -2151,40 +2166,44 @@
         "created_at": "2026-10-05T22:48:53.217555"
       },
       "folder_label": {
-        "raw_response": "{\"snc_codes\": [\"HLTH 8-2\", \"HLTH 14\", \"HLTH 14-6\", \"HLTH 2\"], \"subject_terms\": [\"cancer control\", \"cancer prevention\", \"oncology\", \"cancer research\", \"tumor treatment\", \"radiotherapy\", \"chemotherapy\", \"cancer hospitals\", \"medical services\", \"public health campaigns\", \"cancer mortality\", \"cancer screening\"]}",
+        "raw_response": "{\"snc_codes\": [\"HLTH 8\", \"HLTH 8-2\", \"HLTH 14\", \"HLTH 14-6\", \"HLTH 14-7\"], \"subject_terms\": [\"Cancer control\", \"Cancer prevention\", \"Cancer treatment\", \"Oncology services\", \"Cancer hospitals and clinics\", \"Cancer research\", \"Cancer screening\", \"Radiotherapy\", \"Chemotherapy\", \"Cancer registries\", \"Public health campaigns\", \"Medical facilities\", \"Health services\", \"Medical assistance\"]}",
         "parsed": {
           "snc_codes": [
+            "HLTH 8",
             "HLTH 8-2",
             "HLTH 14",
             "HLTH 14-6",
-            "HLTH 2"
+            "HLTH 14-7"
           ],
           "label_text": [
+            "HEALTH & MEDICAL CARE: DISEASES & CONDITIONS",
             "HEALTH & MEDICAL CARE: DISEASES & CONDITIONS: Prevention. Control. Eradication.",
             "HEALTH & MEDICAL CARE: HEALTH & MEDICAL SERVICES",
             "HEALTH & MEDICAL CARE: HEALTH & MEDICAL SERVICES: Hospitals. Clinics. Laboratories.",
-            "HEALTH & MEDICAL CARE: GENERAL REPORTS & STATISTICS"
+            "HEALTH & MEDICAL CARE: HEALTH & MEDICAL SERVICES: Health & Medical Plans"
           ],
           "subject_terms": [
-            "cancer control",
-            "cancer prevention",
-            "oncology",
-            "cancer research",
-            "tumor treatment",
-            "radiotherapy",
-            "chemotherapy",
-            "cancer hospitals",
-            "medical services",
-            "public health campaigns",
-            "cancer mortality",
-            "cancer screening"
+            "Cancer control",
+            "Cancer prevention",
+            "Cancer treatment",
+            "Oncology services",
+            "Cancer hospitals and clinics",
+            "Cancer research",
+            "Cancer screening",
+            "Radiotherapy",
+            "Chemotherapy",
+            "Cancer registries",
+            "Public health campaigns",
+            "Medical facilities",
+            "Health services",
+            "Medical assistance"
           ]
         },
         "valid": true,
         "program": "hw",
         "input_tokens": 0,
         "output_tokens": 0,
-        "created_at": "2026-10-05T22:49:02.639732"
+        "created_at": "2026-12-04T23:28:06.711128"
       }
     },
     "T18Eval-00040": {
@@ -2207,7 +2226,7 @@
         "created_at": "2026-10-05T22:48:53.217571"
       },
       "folder_label": {
-        "raw_response": "{\"snc_codes\": [\"SP 10\", \"SP\", \"SP 1\"], \"subject_terms\": [\"Gemini 10\", \"spaceflight\", \"space exploration\", \"manned space missions\", \"NASA\", \"space program\", \"astronauts\", \"spacecraft\", \"launch\", \"orbital flight\", \"space research\"]}",
+        "raw_response": "{\"snc_codes\": [\"SP 10\", \"SP\", \"SP 1\"], \"subject_terms\": [\"Gemini 10\", \"spaceflight\", \"space exploration\", \"manned space mission\", \"NASA\", \"space program\", \"astronauts\", \"spacecraft\", \"launch\", \"space capsule\", \"flight operations\", \"space research\"]}",
         "parsed": {
           "snc_codes": [
             "SP 10",
@@ -2223,13 +2242,14 @@
             "Gemini 10",
             "spaceflight",
             "space exploration",
-            "manned space missions",
+            "manned space mission",
             "NASA",
             "space program",
             "astronauts",
             "spacecraft",
             "launch",
-            "orbital flight",
+            "space capsule",
+            "flight operations",
             "space research"
           ]
         },
@@ -2237,7 +2257,7 @@
         "program": "hw",
         "input_tokens": 0,
         "output_tokens": 0,
-        "created_at": "2026-10-05T22:49:02.639742"
+        "created_at": "2026-12-04T23:28:06.711141"
       }
     },
     "T18Eval-00041": {
@@ -2260,40 +2280,40 @@
         "created_at": "2026-10-05T22:48:53.217585"
       },
       "folder_label": {
-        "raw_response": "{\"snc_codes\": [\"INCO 12\", \"INCO 14\", \"FT\", \"TP 15\"], \"subject_terms\": [\"rare earths\", \"rare earth chlorides\", \"chemical commodities\", \"sales\", \"commodity production\", \"industrial production\", \"commodity consumption\", \"commodity prices\", \"foreign trade\", \"trade opportunities\", \"export sales\", \"import markets\"]}",
+        "raw_response": "{\"snc_codes\": [\"INCO 12\", \"FT\", \"TP 15\", \"INCO 14\"], \"subject_terms\": [\"rare earths\", \"rare earth chlorides\", \"chemical commodities\", \"mineral products\", \"industrial production\", \"commodity sales\", \"foreign trade\", \"export transactions\", \"import markets\", \"prices\", \"trade opportunities\", \"Brazilian mining industry\"]}",
         "parsed": {
           "snc_codes": [
             "INCO 12",
-            "INCO 14",
             "FT",
-            "TP 15"
+            "TP 15",
+            "INCO 14"
           ],
           "label_text": [
             "INDUSTRIES & COMMODITIES: PRODUCTION & CONSUMPTION",
-            "INDUSTRIES & COMMODITIES: PRICES",
             "FOREIGN TRADE",
-            "TRADE PROMOTION & ASSISTANCE: TRADE & INVESTMENT OPPORTUNITIES"
+            "TRADE PROMOTION & ASSISTANCE: TRADE & INVESTMENT OPPORTUNITIES",
+            "INDUSTRIES & COMMODITIES: PRICES"
           ],
           "subject_terms": [
             "rare earths",
             "rare earth chlorides",
             "chemical commodities",
-            "sales",
-            "commodity production",
+            "mineral products",
             "industrial production",
-            "commodity consumption",
-            "commodity prices",
+            "commodity sales",
             "foreign trade",
+            "export transactions",
+            "import markets",
+            "prices",
             "trade opportunities",
-            "export sales",
-            "import markets"
+            "Brazilian mining industry"
           ]
         },
         "valid": true,
         "program": "hw",
         "input_tokens": 0,
         "output_tokens": 0,
-        "created_at": "2026-10-05T22:49:02.639753"
+        "created_at": "2026-12-04T23:28:06.711153"
       }
     },
     "T18Eval-00042": {
@@ -2316,40 +2336,42 @@
         "created_at": "2026-10-05T22:48:53.217600"
       },
       "folder_label": {
-        "raw_response": "{\"snc_codes\": [\"INCO 12\", \"INCO 15\", \"FT 1\", \"STR 7\"], \"subject_terms\": [\"color television\", \"television receivers\", \"imports\", \"import regulations\", \"customs duties\", \"trade policy\", \"electronic equipment\", \"consumer electronics\", \"Brazilian television industry\", \"domestic production\", \"foreign trade\", \"import licensing\"]}",
+        "raw_response": "{\"snc_codes\": [\"INCO\", \"INCO 12\", \"FT\", \"STR 7\", \"TP 15\"], \"subject_terms\": [\"color television\", \"television receivers\", \"electronics imports\", \"consumer goods trade\", \"import licensing\", \"customs duties\", \"trade regulations\", \"foreign trade policy\", \"Brazilian manufacturing\", \"industrial production\", \"U.S. exports\", \"commercial opportunities\"]}",
         "parsed": {
           "snc_codes": [
+            "INCO",
             "INCO 12",
-            "INCO 15",
-            "FT 1",
-            "STR 7"
+            "FT",
+            "STR 7",
+            "TP 15"
           ],
           "label_text": [
+            "INDUSTRIES & COMMODITIES",
             "INDUSTRIES & COMMODITIES: PRODUCTION & CONSUMPTION",
-            "INDUSTRIES & COMMODITIES: INDUSTRIAL ORGANIZATION & CONTROL",
-            "FOREIGN TRADE: GENERAL POLICY. PLANS. PRACTICES.",
-            "STRATEGIC TRADE CONTROL: SHIPMENTS OF U.S. GOODS"
+            "FOREIGN TRADE",
+            "STRATEGIC TRADE CONTROL: SHIPMENTS OF U.S. GOODS",
+            "TRADE PROMOTION & ASSISTANCE: TRADE & INVESTMENT OPPORTUNITIES"
           ],
           "subject_terms": [
             "color television",
             "television receivers",
-            "imports",
-            "import regulations",
+            "electronics imports",
+            "consumer goods trade",
+            "import licensing",
             "customs duties",
-            "trade policy",
-            "electronic equipment",
-            "consumer electronics",
-            "Brazilian television industry",
-            "domestic production",
-            "foreign trade",
-            "import licensing"
+            "trade regulations",
+            "foreign trade policy",
+            "Brazilian manufacturing",
+            "industrial production",
+            "U.S. exports",
+            "commercial opportunities"
           ]
         },
         "valid": true,
         "program": "hw",
         "input_tokens": 0,
         "output_tokens": 0,
-        "created_at": "2026-10-05T22:49:02.639762"
+        "created_at": "2026-12-04T23:28:06.711166"
       }
     },
     "T18Eval-00043": {
@@ -2372,40 +2394,38 @@
         "created_at": "2026-10-05T22:48:53.217614"
       },
       "folder_label": {
-        "raw_response": "{\"snc_codes\": [\"AGR 10\", \"HLTH 8-2\", \"SCI 43\", \"AGR 5\"], \"subject_terms\": [\"vampire bats\", \"bat control\", \"rabies prevention\", \"rabies transmission\", \"livestock protection\", \"wildlife management\", \"animal disease control\", \"public health\", \"disease eradication\", \"pest control\", \"biological research\", \"agricultural regulations\"]}",
+        "raw_response": "{\"snc_codes\": [\"AGR 10-2\", \"HLTH 8-2\", \"AGR 10\"], \"subject_terms\": [\"Vampire bat control\", \"Bat population control\", \"Livestock disease prevention\", \"Rabies prevention\", \"Animal disease control\", \"Zoonotic disease control\", \"Veterinary public health\", \"Rabies transmission\", \"Cattle protection\", \"Wildlife pest management\", \"Disease vector control\", \"Agricultural pest control\"]}",
         "parsed": {
           "snc_codes": [
-            "AGR 10",
+            "AGR 10-2",
             "HLTH 8-2",
-            "SCI 43",
-            "AGR 5"
+            "AGR 10"
           ],
           "label_text": [
-            "AGRICULTURE: RESOURCES & DEVELOPMENT",
+            "Disease and Pests",
             "HEALTH & MEDICAL CARE: DISEASES & CONDITIONS: Prevention. Control. Eradication.",
-            "SCIENCE & TECHNOLOGY: ZOOLOGY",
-            "AGRICULTURE: LAWS & REGULATIONS"
+            "AGRICULTURE: RESOURCES & DEVELOPMENT"
           ],
           "subject_terms": [
-            "vampire bats",
-            "bat control",
-            "rabies prevention",
-            "rabies transmission",
-            "livestock protection",
-            "wildlife management",
-            "animal disease control",
-            "public health",
-            "disease eradication",
-            "pest control",
-            "biological research",
-            "agricultural regulations"
+            "Vampire bat control",
+            "Bat population control",
+            "Livestock disease prevention",
+            "Rabies prevention",
+            "Animal disease control",
+            "Zoonotic disease control",
+            "Veterinary public health",
+            "Rabies transmission",
+            "Cattle protection",
+            "Wildlife pest management",
+            "Disease vector control",
+            "Agricultural pest control"
           ]
         },
         "valid": true,
         "program": "hw",
         "input_tokens": 0,
         "output_tokens": 0,
-        "created_at": "2026-10-05T22:49:02.639772"
+        "created_at": "2026-12-04T23:28:06.711176"
       }
     },
     "T18Eval-00044": {
@@ -2428,42 +2448,43 @@
         "created_at": "2026-10-05T22:48:53.217630"
       },
       "folder_label": {
-        "raw_response": "{\"snc_codes\": [\"AGR 10\", \"AGR 11\", \"AGR 12\", \"AGR 6\", \"E 12\"], \"subject_terms\": [\"rural agriculture\", \"agricultural development\", \"farm resources\", \"soil conservation\", \"crop production\", \"crop consumption\", \"farm cooperatives\", \"collective farming\", \"land use\", \"land reform\", \"rural development\", \"agricultural policy\"]}",
+        "raw_response": "{\"snc_codes\": [\"AGR\", \"AGR 10\", \"AGR 2-1\", \"AGR 6\", \"AGR 9-1\"], \"subject_terms\": [\"Rural agriculture\", \"Farm management\", \"Agricultural development\", \"Agricultural resources\", \"Farm cooperatives\", \"Land distribution\", \"Land reform\", \"Rural land use\", \"Agricultural statistics\", \"Agricultural policy\", \"Agricultural education\", \"Agricultural extension\", \"Farm mechanization\"]}",
         "parsed": {
           "snc_codes": [
+            "AGR",
             "AGR 10",
-            "AGR 11",
-            "AGR 12",
+            "AGR 2-1",
             "AGR 6",
-            "E 12"
+            "AGR 9-1"
           ],
           "label_text": [
+            "AGRICULTURE",
             "AGRICULTURE: RESOURCES & DEVELOPMENT",
-            "AGRICULTURE: SOIL",
-            "AGRICULTURE: CROP PRODUCTION & CONSUMPTION",
+            "Farm Management",
             "AGRICULTURE: FARM COOPERATIVES. COLLECTIVES.",
-            "ECONOMIC AFFAIRS (GENERAL): LAND USE. LAND REFORM."
+            "Distribution (Land Reform); INCRA"
           ],
           "subject_terms": [
-            "rural agriculture",
-            "agricultural development",
-            "farm resources",
-            "soil conservation",
-            "crop production",
-            "crop consumption",
-            "farm cooperatives",
-            "collective farming",
-            "land use",
-            "land reform",
-            "rural development",
-            "agricultural policy"
+            "Rural agriculture",
+            "Farm management",
+            "Agricultural development",
+            "Agricultural resources",
+            "Farm cooperatives",
+            "Land distribution",
+            "Land reform",
+            "Rural land use",
+            "Agricultural statistics",
+            "Agricultural policy",
+            "Agricultural education",
+            "Agricultural extension",
+            "Farm mechanization"
           ]
         },
         "valid": true,
         "program": "hw",
         "input_tokens": 0,
         "output_tokens": 0,
-        "created_at": "2026-10-05T22:49:02.639783"
+        "created_at": "2026-12-04T23:28:06.711187"
       }
     },
     "T18Eval-00045": {
@@ -2486,40 +2507,40 @@
         "created_at": "2026-10-05T22:48:53.217645"
       },
       "folder_label": {
-        "raw_response": "{\"snc_codes\": [\"INCO 14\", \"INCO 12\", \"E 8\", \"E 2\"], \"subject_terms\": [\"oil prices\", \"petroleum prices\", \"crude oil\", \"fuel prices\", \"price fluctuations\", \"price increases\", \"price decreases\", \"petroleum industry\", \"oil production\", \"oil consumption\", \"energy costs\", \"commodity prices\"]}",
+        "raw_response": "{\"snc_codes\": [\"PET\", \"INCO 14\", \"INCO 12\", \"E 8\"], \"subject_terms\": [\"Petroleum industry\", \"Oil prices\", \"Crude oil prices\", \"Petroleum price changes\", \"Fuel prices\", \"Oil production\", \"Oil consumption\", \"Energy markets\", \"Petroleum imports\", \"Petroleum exports\", \"Price statistics\", \"Economic conditions\"]}",
         "parsed": {
           "snc_codes": [
+            "PET",
             "INCO 14",
             "INCO 12",
-            "E 8",
-            "E 2"
+            "E 8"
           ],
           "label_text": [
+            "Petroleum",
             "INDUSTRIES & COMMODITIES: PRICES",
             "INDUSTRIES & COMMODITIES: PRODUCTION & CONSUMPTION",
-            "ECONOMIC AFFAIRS (GENERAL): ECONOMIC CONDITIONS",
-            "ECONOMIC AFFAIRS (GENERAL): GENERAL REPORTS & STATISTICS"
+            "ECONOMIC AFFAIRS (GENERAL): ECONOMIC CONDITIONS"
           ],
           "subject_terms": [
-            "oil prices",
-            "petroleum prices",
-            "crude oil",
-            "fuel prices",
-            "price fluctuations",
-            "price increases",
-            "price decreases",
-            "petroleum industry",
-            "oil production",
-            "oil consumption",
-            "energy costs",
-            "commodity prices"
+            "Petroleum industry",
+            "Oil prices",
+            "Crude oil prices",
+            "Petroleum price changes",
+            "Fuel prices",
+            "Oil production",
+            "Oil consumption",
+            "Energy markets",
+            "Petroleum imports",
+            "Petroleum exports",
+            "Price statistics",
+            "Economic conditions"
           ]
         },
         "valid": true,
         "program": "hw",
         "input_tokens": 0,
         "output_tokens": 0,
-        "created_at": "2026-10-05T22:49:02.639792"
+        "created_at": "2026-12-04T23:28:06.711197"
       }
     }
   }

@@ -7,8 +7,13 @@ item is searched once. Items:
   folders: one per distinct folder label; folders sharing a label share its notes
 
 Leakage control: the search blocks BLOCKED_DOMAINS, and every answer is checked afterwards. If a source
-is on a blocked domain, or the notes mention SUSHI or NTCIR, the item is searched once more; if that
-also fails, the item is marked "dropped" and Step 9b gives it its no-web (hw/) text. An answer with no
+is on a blocked domain or matches BLOCKED_URLS, or the notes mention SUSHI or NTCIR, the item is searched
+once more; if that also fails, the item is marked "dropped" and Step 9b gives it its no-web (hw/) text.
+The blocked sites are the collection's publishers and mirrors (NARA: archives.gov and its S3 store;
+Brown University, which digitized it: brown.edu; the Opening the Archives copy at UEM: cdo.comcap.uem.br),
+the SUSHI/NTCIR task pages, FRUS, arXiv and GitHub. NARA, Brown and UEM were added on 2026-12-04
+(reports/leak_fix.md): an item already searched whose kept notes used one of them is not done, so the
+next run searches it again; every other item keeps its notes. An answer with no
 notes, an incomplete response or no search at all is retried and dropped the same way: notes written
 without a search are not web notes.
 
@@ -25,6 +30,7 @@ Usage (project root):
   nohup python3 -m src.dspy_experiments.generation.web_notes --kind topics > data/llm_calls_luna/logs/web_topics.out 2>&1 &
   nohup python3 -m src.dspy_experiments.generation.web_notes --kind folders > data/llm_calls_luna/logs/web_folders.out 2>&1 &
   python3 -m src.dspy_experiments.generation.web_notes --kind folders --summary     (statuses, leaks, source sites; no call)
+  python3 -m src.dspy_experiments.generation.web_notes --kind topics --query-types T TD    (topics of these formulations only)
 """
 import argparse
 import collections
@@ -42,7 +48,9 @@ from src.dspy_experiments.common import (CTX, LUNA_ROOT, MODEL_NAME, QUERY_TYPE_
                                          normalize_field, save_json)
 
 NOTES_DIR = os.path.join(LUNA_ROOT, "web", "notes")
-BLOCKED_DOMAINS = ["catalog.archives.gov", "history.state.gov", "research.nii.ac.jp", "arxiv.org", "github.com"]
+BLOCKED_DOMAINS = ["archives.gov", "brown.edu", "cdo.comcap.uem.br", "nara.getarchive.net",   # 2026-12-04
+                   "history.state.gov", "research.nii.ac.jp", "arxiv.org", "github.com"]
+BLOCKED_URLS = re.compile(r"NARAprodstorage", re.I)     # NARA's files on s3.amazonaws.com (no domain of its own)
 LEAK_WORDS = re.compile(r"\b(SUSHI|NTCIR)\b", re.I)
 SETTINGS = {"topics": {"max_tool_calls": 2, "search_context_size": "medium"},
             "folders": {"max_tool_calls": 1, "search_context_size": "low"}}
@@ -128,8 +136,19 @@ def prompt_sha(prompt):
 
 
 def is_done(rec, prompt):
-    """Searched for good (ok or dropped) with this very prompt."""
-    return rec.get("status") in ("ok", "dropped") and rec.get("prompt_sha256") == prompt_sha(prompt)
+    """Searched for good (ok or dropped) with this very prompt, and its kept notes used no source blocked
+    now (an item searched before the blocklist grew is searched again)."""
+    return (rec.get("status") in ("ok", "dropped") and rec.get("prompt_sha256") == prompt_sha(prompt)
+            and not used_blocked(rec))
+
+
+def used_blocked(rec):
+    """The kept notes' sources (the last attempt's) include a blocked one."""
+    return rec.get("status") == "ok" and any(domain_blocked(u) for u in rec.get("sources", []) + rec.get("cited", []))
+
+
+def query_type_of(item_id):
+    return item_id.split("|")[1] if "|" in item_id else None
 
 
 # ---------------------------------------------------------------- one call
@@ -141,7 +160,7 @@ def make_client():
 
 def domain_blocked(url):
     host = (urlparse(url).hostname or "").lower()
-    return any(host == d or host.endswith("." + d) for d in BLOCKED_DOMAINS)
+    return any(host == d or host.endswith("." + d) for d in BLOCKED_DOMAINS) or bool(BLOCKED_URLS.search(url))
 
 
 _CITATION = re.compile(r"\s*\((?:\s*\[[^\]]*\]\(https?://[^)]*\)\s*[,;]?)+\s*\)")   # ([site](url)), the API's citations
@@ -227,14 +246,20 @@ def rejected_filter(error_text):
            f"call still removes blocked sources."
 
 
-def run(kind, effort, use_filter, threads, dry_run, limit=None):
+def run(kind, effort, use_filter, threads, dry_run, limit=None, query_types=None):
     items = items_of(kind)
+    if kind == "topics" and query_types:
+        items = {i: p for i, p in items.items() if query_type_of(i) in query_types}
     path = notes_path(kind)
     cache = load_json(path, {})
     todo = [i for i in items if not is_done(cache.get(i, {}), items[i])][:limit]
-    older = sum(1 for i in items if cache.get(i, {}).get("status") in ("ok", "dropped") and not is_done(cache[i], items[i]))
+    searched = [i for i in items if cache.get(i, {}).get("status") in ("ok", "dropped")]
+    blocked = sum(1 for i in searched if used_blocked(cache[i]))
+    older = sum(1 for i in searched if not is_done(cache[i], items[i]) and not used_blocked(cache[i]))
     max_searches = len(todo) * SETTINGS[kind]["max_tool_calls"] * 2          # worst case: every item retried
-    log(f"{kind}: {len(items)} items, {len(todo)} to search"
+    log(f"{kind}: {len(items)} items" + (f" ({' '.join(query_types)})" if kind == "topics" and query_types else "")
+        + f", {len(todo)} to search"
+        + (f" ({blocked} kept notes that used a source blocked now)" if blocked else "")
         + (f" ({older} were searched with an older prompt)" if older else "")
         + f"; at most {max_searches} searches (${max_searches * PRICE_PER_SEARCH:.2f} in search fees; usually "
           f"about half that), plus the model's tokens")
@@ -354,6 +379,8 @@ def main():
     ap.add_argument("--no-filter", action="store_true", help="do not send blocked_domains (the check still runs)")
     ap.add_argument("--threads", type=int, default=8)
     ap.add_argument("--limit", type=int, default=None, help="search only the first N items still to do (pilot)")
+    ap.add_argument("--query-types", nargs="+", default=None, choices=list(QUERY_TYPE_FIELDS),
+                    help="topics: search only these formulations (default: all)")
     ap.add_argument("--dry-run", action="store_true", help="items, searches and the maximum fee; no call")
     ap.add_argument("--show", nargs="*", default=None, metavar="ITEM",
                     help="print the cached notes (default: every item; a topic item is '<topic id>|<T|TD|TDN>'); no call")
@@ -364,7 +391,7 @@ def main():
     elif args.summary:
         print_summary(args.kind)
     else:
-        run(args.kind, args.effort, not args.no_filter, args.threads, args.dry_run, args.limit)
+        run(args.kind, args.effort, not args.no_filter, args.threads, args.dry_run, args.limit, args.query_types)
 
 
 if __name__ == "__main__":

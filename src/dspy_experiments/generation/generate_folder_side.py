@@ -1,9 +1,13 @@
 """Step 2 (and Step 6): experiment 3, one description per folder from its classification.
 
-Writes <out>/folder_label_augmentation/2_folder_context/folders.json in the old shape.
+Writes <out>/folder_label_augmentation/2_folder_context/folders.json in the old shape. Step 6's
+optimized instructions go through optimization/generate_folder_opt.py, which calls generate().
+
+Resumes: folders already valid in the file are kept, so an interrupted run continues with the
+same command; a file is never resumed with other checks.
 
 Usage (project root):
-  nohup python -m src.dspy_experiments.generate_folder_side --out hw \
+  nohup python -m src.dspy_experiments.generation.generate_folder_side --out hw \
       > data/llm_calls_luna/logs/folders_hw.out 2>&1 &
 """
 import argparse
@@ -15,9 +19,28 @@ from datetime import datetime
 import dspy
 
 from src.dspy_experiments import lm as _lm  # noqa: F401
-from src.dspy_experiments.common import (LUNA_ROOT, MODEL_NAME, build_folder_fields, folder_inputs,
-                                         load_folders, load_json, log, save_json, usage_of)
+from src.dspy_experiments.common import (LUNA_ROOT, MODEL_NAME, build_folder_fields, folder_desc_path,
+                                         folder_inputs, load_folders, load_json, log, save_json, usage_of)
 from src.dspy_experiments.signatures import DescribeFolder, ok_folder, refined, run_batch
+
+
+def has_folder(args, pred):
+    """Structural check: what retrieval needs from a description, whatever its length."""
+    return float(bool((pred.core_themes or "").strip()) and bool(pred.related_concepts))
+
+
+# --checks: when a description counts as valid. Step 2's ok_folder also holds the hand-written prompt's
+# lengths, which GEPA changed (folder_B writes 90-130 words and 8-15 terms: 636 of 1336 fail ok_folder).
+FOLDER_CHECKS = {"step2": ok_folder, "structural": has_folder}
+
+
+def checked_store(path, header, checks):
+    """The file's content (or a new one from header), refusing to resume it with other checks."""
+    data = load_json(path, {**header, "checks": checks, "folders": {}})
+    if data.get("checks", "step2") != checks:  # its `valid` flags were set by the other checks
+        raise SystemExit(f"{path} was generated with --checks {data.get('checks', 'step2')}; "
+                         f"delete it to regenerate with --checks {checks}")
+    return data
 
 
 def folder_record(folder_id, fields, pred, valid, program, extra=None, attempts=1):
@@ -47,41 +70,44 @@ def attempts_summary(folders_data):
     return f"{parts}{', ' if parts else ''}{stuck} never valid" if stuck else parts
 
 
-def generate(out_root, program="hw", instruction=None, threads=10, repair_rounds=1, chunk=200):
-    path = os.path.join(out_root, "folder_label_augmentation", "2_folder_context", "folders.json")
-    data = load_json(path, {"model": MODEL_NAME, "generated_at": datetime.now().isoformat(), "folders": {}})
+def generate(path, program="hw", instruction=None, threads=10, repair_rounds=1, chunk=200, checks="step2"):
+    data = checked_store(path, {"model": MODEL_NAME, "generated_at": datetime.now().isoformat()}, checks)
     folders = load_folders()
+    reward = FOLDER_CHECKS[checks]
     signature = DescribeFolder.with_instructions(instruction) if instruction else DescribeFolder
-    module = refined(signature, ok_folder)
+    module = refined(signature, reward)
 
     for round_ in range(repair_rounds + 1):
         todo = [fid for fid in folders if not data["folders"].get(fid, {}).get("valid")]
-        log(f"round {round_}: {len(todo)} folders to (re)generate")
+        if not todo:
+            break
+        log(f"[{program}] round {round_}: {len(todo)} folders to (re)generate")
         for start in range(0, len(todo), chunk):            # save after every chunk
             ids = todo[start:start + chunk]
             fields = {fid: build_folder_fields(folders[fid]) for fid in ids}
-            results = run_batch(module, ok_folder, [folder_inputs(fields[fid]) for fid in ids],
+            results = run_batch(module, reward, [folder_inputs(fields[fid]) for fid in ids],
                                 rollout_start=10 * round_, num_threads=threads)
             for fid, (pred, valid) in zip(ids, results):
                 attempts = data["folders"].get(fid, {}).get("attempts", 0) + 1
                 data["folders"][fid] = folder_record(fid, fields[fid], pred, valid, program, attempts=attempts)
             save_json(path, data)
             log(f"  saved {start + len(ids)}/{len(todo)}")
-    log(f"{sum(v['valid'] for v in data['folders'].values())}/{len(folders)} folders valid "
-        f"({attempts_summary(data['folders'])})")
+    log(f"[{program}] {sum(v['valid'] for v in data['folders'].values())}/{len(folders)} folders valid "
+        f"({attempts_summary(data['folders'])}) -> {path}")
 
 
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--out", default="hw")
-    ap.add_argument("--instruction-file", default=None, help="optimized docstring (Step 6)")
+    ap.add_argument("--instruction-file", default=None, help="another docstring (Step 6: use generate_folder_opt)")
     ap.add_argument("--program", default="hw")
     ap.add_argument("--threads", type=int, default=10)
     args = ap.parse_args()
-    instruction = open(args.instruction_file).read() if args.instruction_file else None
+    # stripped: optimize_folder writes the chosen instruction stripped, plus a final newline
+    instruction = open(args.instruction_file, encoding="utf-8").read().strip() if args.instruction_file else None
     out_root = os.path.join(LUNA_ROOT, args.out)
     with dspy.track_usage() as usage:
-        generate(out_root, args.program, instruction, args.threads)
+        generate(folder_desc_path(out_root), args.program, instruction, args.threads)
     save_json(os.path.join(out_root, "usage", "folder_side.json"), usage.get_total_tokens())
 
 

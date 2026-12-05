@@ -46,4 +46,13 @@ cache/
 *env/
 
 data/llm_calls_luna/dspy_cache/
+data/llm_calls_luna/scorer_cache/
 mistakes.md
+
+data/llm_calls_luna/programs/gepa_logs/
+data/llm_calls_luna/programs/run_logs/
+data/llm_calls_luna/programs/folder_desc/
+
+# backups of the 2026-12-04 reviewer fixes (reports/leak_fix_commands.md)
+all_runs_luna_pre_leak_fix/
+data/llm_calls_luna/_pre_leak_fix/

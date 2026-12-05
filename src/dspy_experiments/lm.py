@@ -17,6 +17,5 @@ PROMPT_CACHE = CacheConfig(prefix="stable", key="sushi-luna")  # cache only syst
 dspy.configure_cache(enable_disk_cache=True,
                      disk_cache_dir=os.path.join(LUNA_ROOT, "dspy_cache"))
 TASK_LM = dspy.LM("openai/gpt-6-luna", reasoning_effort="none", num_retries=8, prompt_cache=PROMPT_CACHE)
-REFLECTION_LM = dspy.LM("openai/gpt-6-luna", reasoning_effort="high",
-                        service_tier="flex", prompt_cache=PROMPT_CACHE)
+REFLECTION_LM = dspy.LM("openai/gpt-6-luna", reasoning_effort="high", prompt_cache=PROMPT_CACHE)
 dspy.configure(lm=TASK_LM, adapter=dspy.JSONAdapter(), track_usage=True)

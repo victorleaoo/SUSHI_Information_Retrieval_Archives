@@ -7,6 +7,9 @@ Writes, per query type, the JSON shapes run_generator.py reads:
 Usage (project root):
   nohup python -m src.dspy_experiments.generate_query_side --out hw \
       > data/llm_calls_luna/logs/query_hw.out 2>&1 &
+  # one arm again, even where it is valid (2026-12-04: Filing with the 378-code list; usage/query_side_folder_label.json)
+  nohup python3 -m src.dspy_experiments.generation.generate_query_side --out hw --arms folder_label --redo \
+      --query-types T TD > data/llm_calls_luna/logs/fl378.out 2>&1 &
 """
 import argparse
 import json
@@ -58,7 +61,8 @@ def record(arm, pred, valid, program):
     }
 
 
-def generate(query_type, out_root, program, modules, threads, repair_rounds):
+def generate(query_type, out_root, program, modules, threads, repair_rounds, arms=None, redo=False):
+    """arms: the arms to generate (default every arm); redo: generate them again even where valid."""
     fields = QUERY_TYPE_FIELDS[query_type]
     topics = load_topics()
     hip_path = os.path.join(out_root, "query_expansion", "1_doc_folder_hip", f"{query_type}.json")
@@ -74,7 +78,12 @@ def generate(query_type, out_root, program, modules, threads, repair_rounds):
         ct["topics"].setdefault(t["ID"], dict(base))
 
     for arm, (signature, reward, extra) in ARMS.items():
+        if arms and arm not in arms:
+            continue
         store = ct if arm == "core_themes" else hip
+        if redo:
+            for t in topics:
+                store["topics"][t["ID"]].pop(arm, None)
         module = modules[arm] if modules else refined(signature, reward)
         for round_ in range(repair_rounds + 1):
             todo = [t for t in topics if not store["topics"][t["ID"]].get(arm, {}).get("valid")]
@@ -100,13 +109,17 @@ def main():
     ap.add_argument("--query-types", nargs="+", default=["T", "TD", "TDN"])
     ap.add_argument("--threads", type=int, default=10)
     ap.add_argument("--repair-rounds", type=int, default=1)
+    ap.add_argument("--arms", nargs="+", choices=list(ARMS), default=None, help="default: every arm")
+    ap.add_argument("--redo", action="store_true", help="generate the chosen arms again even where valid")
     args = ap.parse_args()
     out_root = os.path.join(LUNA_ROOT, args.out)
     with dspy.track_usage() as usage:
         for qt in args.query_types:
             generate(qt, out_root, program=args.out, modules=None,
-                     threads=args.threads, repair_rounds=args.repair_rounds)
-    save_json(os.path.join(out_root, "usage", "query_side.json"), usage.get_total_tokens())
+                     threads=args.threads, repair_rounds=args.repair_rounds, arms=args.arms, redo=args.redo)
+    name = "query_side.json" if not args.arms else f"query_side_{'_'.join(args.arms)}.json"
+    save_json(os.path.join(out_root, "usage", name), usage.get_total_tokens())
+    log(f"tokens: {usage.get_total_tokens()} -> usage/{name}")
 
 
 if __name__ == "__main__":

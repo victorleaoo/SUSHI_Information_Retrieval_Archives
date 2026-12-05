@@ -7,13 +7,68 @@ from src.dspy_experiments.common import CTX, FOLDERS_PATH     # common.py: Step 
 ## CRIA LISTA DE SNCs ##
 ########################
 _folders = json.load(open(FOLDERS_PATH, encoding="utf-8"))
-_meanings = collections.defaultdict(collections.Counter)
-for f in _folders.values():
-    if f["snc"] != "Unknown" and f.get("label_parent_expanded"):
-        _meanings[f["snc"]][f["label_parent_expanded"]] += 1
 
-MEANING = {code: c.most_common(1)[0][0] for code, c in _meanings.items()}   # 378 codes
-CODE_LIST = [f"{code} | {m}" for code, m in sorted(MEANING.items())]        # ~4,600 tokens
+# A code's meaning is its label_parent_expanded. 58 of the 378 codes (122 folders) have none ("SNC not found
+# in expansion table"); until 2026-12-04 they were left out of the code list (320 codes). Their meaning is now
+# what is left of their folder labels once the code and the filing noise are removed (reports/
+# code_list_378_review.md), the same raw label retrieval indexes for these folders (run_generator falls back
+# to 'label' when there is no label_parent_expanded).
+_LABEL_NOISE = [r"\((?:Classified|Classifed|Unclassified)\)", r"\bUnclassified\b", r"\bBRAZ\b",
+                r"\b\d{1,2}-\d{1,2}-\d{2,4}\b",       # 1-1-64
+                r"\b19[5-7]\d\b", r"\bBOX\s*\d+\b"]
+
+
+def _strip_code(code, label):
+    """The label without its leading code: 'AGR2-1 Farm Management' -> ' Farm Management' (code 'AGR 2-1')."""
+    m = re.match(r"([A-Z]+)\s*([\d-]*)$", code)
+    letters, number = (m.group(1), m.group(2)) if m else (code, "")
+    for pat in ([rf"{letters}\s*-?\s*{re.escape(number)}"] if number else []) + [rf"{letters}\s*-?\s*\d*"]:
+        mm = re.match(rf"\s*{pat}(?=[\s\-:]|$)", label)
+        if mm:
+            return label[mm.end():]
+    return label
+
+
+def _label_meaning(code, label):
+    text = _strip_code(code, label)
+    for pat in _LABEL_NOISE:
+        text = re.sub(pat, " ", text)
+    text = re.sub(r"(?<=[a-z])and(?=[A-Z])", " and ", text)                        # ConductandDiscipline
+    text = re.sub(r"(?<=[a-z])(?=[A-Z])|(?<=[A-Z])(?=[A-Z][a-z]{2,})", " ", text)   # OceanShipping, AEAdministration
+    text = re.sub(r"(?<=[A-Za-z])&(?=[A-Za-z])", " & ", text)
+    text = re.sub(r"(?<=[A-Za-z])\.(?=[A-Za-z])", " ", text)                       # ROCKETS.BOOSTERS
+    text = re.sub(r"(?<=[A-Za-z])\d+\s*$", "", text.strip())                        # Activities3, Clubs2
+    text = re.sub(r"\s+\d+\s*$", "", text)                                          # Assistance Plans 5
+    text = re.sub(r"-\d{2}\s*$", "", text)                                          # Seminar-66
+    return re.sub(r"\s+", " ", text).strip(" -:;,")
+
+
+def _build_meanings(folders):
+    """{code: meaning} for every code but 'Unknown': label_parent_expanded (most frequent) when the code has
+    one, else its distinct cleaned labels joined by '; ' (most frequent first; labels differing only in case
+    are one, written in the variant that is not all capitals), else the code itself."""
+    expanded, raw = collections.defaultdict(collections.Counter), collections.defaultdict(collections.Counter)
+    for f in folders.values():
+        if f["snc"] == "Unknown":
+            continue
+        if f.get("label_parent_expanded"):
+            expanded[f["snc"]][f["label_parent_expanded"]] += 1
+        raw[f["snc"]][f["label"]] += 1
+    meaning = {code: c.most_common(1)[0][0] for code, c in expanded.items()}
+    for code in sorted(set(raw) - set(expanded)):
+        groups = collections.defaultdict(collections.Counter)
+        for label, n in raw[code].items():
+            text = _label_meaning(code, label)
+            if text:
+                groups[text.lower()][text] += n
+        variant = lambda v: sorted(v.items(), key=lambda kv: (kv[0].isupper(), -kv[1], kv[0]))[0][0]  # noqa: E731
+        parts = [variant(v) for _, v in sorted(groups.items(), key=lambda kv: (-sum(kv[1].values()), kv[0]))]
+        meaning[code] = "; ".join(parts) or code
+    return meaning
+
+
+MEANING = _build_meanings(_folders)                                        # 378 codes (320 expanded + 58 from labels)
+CODE_LIST = [f"{code} | {m}" for code, m in sorted(MEANING.items())]        # ~5,000 tokens
 SNCCode = Literal[tuple(sorted(MEANING))]
 
 #############################

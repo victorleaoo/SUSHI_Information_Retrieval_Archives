@@ -1,6 +1,7 @@
 import os
 import re
 import time
+import uuid
 import shutil
 from abc import ABC, abstractmethod
 
@@ -156,7 +157,8 @@ class BM25Model(RetrievalModel):
             active_text_attrs = [BM_25_FIELD_WEIGHTS[f]['index_col'] for f in current_fields if f in BM_25_FIELD_WEIGHTS]
 
         # 2. Indexing
-        index_dir = os.path.abspath(os.path.join("terrierindex", str(int(time.time()))))
+        index_dir = os.path.abspath(os.path.join(
+            "terrierindex", f"{int(time.time())}_{uuid.uuid4().hex[:8]}"))
         indexer = pt.IterDictIndexer(
             index_dir, 
             meta={'docno': 20, 'folder': 20, 'box': 20, 'date': 10}, 
