@@ -18,7 +18,7 @@ import numpy as np
 from src.dspy_experiments.analysis.topics import md_table, qrels
 from src.dspy_experiments.build_luna_tables import QT_TAGS, TOPIC_IDS
 from src.dspy_experiments.common import PROJECT_ROOT
-from src.dspy_experiments.compare_query_sets import EPS, holm, paired, topic_means
+from src.dspy_experiments.stats import EPS, holm, paired, topic_means
 
 MAIN = os.path.join(PROJECT_ROOT, "all_runs_luna")
 FIX = os.path.join(PROJECT_ROOT, "all_runs_luna_fix")

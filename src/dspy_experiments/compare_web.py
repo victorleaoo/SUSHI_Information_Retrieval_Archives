@@ -49,7 +49,7 @@ from src.dspy_experiments.build_luna_tables import ALLFL_ROWS, BLOCKS, QT_TAGS, 
 from src.dspy_experiments.common import LUNA_ROOT, PROJECT_ROOT, QUERY_TYPE_FIELDS, folder_desc_path, load_json
 from src.dspy_experiments.compare_d2q import mean_words
 from src.dspy_experiments.compare_folder_sides import cell_tables, run_dir, summary, summary_row
-from src.dspy_experiments.compare_query_sets import ALPHA, holm, paired, topic_means
+from src.dspy_experiments.stats import ALPHA, holm, paired, topic_means
 from src.dspy_experiments.generation.web_notes import PRICE_PER_SEARCH
 from src.dspy_experiments.generation.web_notes import summary as notes_summary
 

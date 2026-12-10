@@ -3,8 +3,9 @@
 Reads the runs running_experiments.py writes to all_runs_luna/: one folder per run with info.json, one
 <name>_TopicsFolderMetrics.json per seed (<name> is Random<seed>, or AllFolderLabel for a seed-independent
 run) and that seed's top-20 ranking in runs/<name>.tsv. Writes each reranked run, in the same layout, to
-all_runs_luna_rerank/<first stage>.RRN and .RRM, and the before/after report to
-all_runs_luna_rerank/rerank_results.md.
+all_runs_luna_rerank/<name>, the first stage's name with its reranker segment (the last) set to the reranker's
+code (run_names.RERANK_CODE: RRN -> R), and the before/after report to all_runs_luna_rerank/rerank_results.md.
+The model's answers are cached under data/llm_calls_luna/rerank/<the same name>/.
 
 Rule (fixed 17 October, before any reranking). A family is table x configuration x query column x query
 set; its score is the mean nDCG@5 of its T, TD and TDN runs (each run: its cell in build_luna_tables, the
@@ -15,8 +16,8 @@ mean over seeds of the mean over topics). Only U5 runs (uniform sample) count, a
   3 FLAUG  query expansion
 FLWEB is running_experiments' FW table. "Query expansion" is any column but the plain query, with
 hand-written, cross-validated or web text. Each pick is the best finished family of its kind, reranked with
-one hand-written prompt with reasoning off (.RRN); --rerankers RRM runs the same prompt with reasoning medium
-(.RRM), only when named. The model sees the topic's plain
+one hand-written prompt with reasoning off (RRN). RRM, the same prompt with reasoning medium, has no run-name
+code (run_names.RERANK_CODE), so it cannot be run until it gets one. The model sees the topic's plain
 text for the formulation and, per candidate, the folder's label, subject meaning and scope note. The
 configurations whose first stage searched the sampled documents (*.TOFS: W., and B., C., E. if one is
 picked) also show the title and summary of up to 3 of the folder's documents in that seed's sample; the
@@ -50,9 +51,10 @@ from src.dspy_experiments import lm as _lm  # noqa: F401  (configures DSPy: task
 from src.dspy_experiments.common import (CTX, LUNA_ROOT, PROJECT_ROOT, QUERY_TYPE_FIELDS, build_folder_fields,
                                          build_query_text, load_folders, load_json, load_sample, load_topics, log,
                                          normalize_field, save_json, usage_of)
-from src.dspy_experiments.compare_query_sets import ALPHA, holm, paired, topic_means
+from src.dspy_experiments.stats import ALPHA, holm, paired, topic_means
 from src.dspy_experiments.signatures import (RerankFolders, RerankFoldersByLabel, ok_permutation, refined,
                                              repair_permutation, run_batch)
+from src.run_names import RERANK_CODE, decode_llm, is_llm_name, old_to_new, run_name
 
 SRC_DIR = os.path.join(PROJECT_ROOT, "src")
 RUNS_ROOT = os.path.join(PROJECT_ROOT, "all_runs_luna")
@@ -70,8 +72,9 @@ SCOPE_WORDS = 40
 DOC_CONFIGS = ("W.TOFS", "B.TOFS", "C.TOFS", "E.TOFS")   # first stages that searched the sampled documents
 PLAIN_COLUMNS = ("BASE",)
 TABLE_ALIASES = {"FW": "FLWEB"}
-QUERY_SET_TAGS = {"QH": "hw", "QCV": "opt_cv", "QALL": "opt_all", "QWEB": "web",
-                  "hw": "hw", "opt_cv": "opt_cv", "opt_all": "opt_all", "web": "web"}
+QUERY_SET_TAGS = {"QH": "hw", "QCV": "opt_cv", "QALL": "opt_all", "QWEB": "web", "QHB": "handbook",
+                  "hw": "hw", "opt_cv": "opt_cv", "opt_all": "opt_all", "web": "web", "handbook": "handbook"}
+NAME_CODE = {"hw": "hw", "opt_cv": "QCV", "opt_all": "QALL", "web": "QWEB", "handbook": "QHB"}  # run_names' code
 IN_SAMPLE = ("opt_all",)
 PICKS = [(1, "PLAIN", "plain"), (2, "FLAUG", "plain"), (3, "FLAUG", "expanded"), (4, "FLWEB", "plain"),
          (5, "FLWEB", "expanded"), (6, "FLEV", "plain"), (7, "FLEV", "expanded")]
@@ -93,15 +96,14 @@ RULE = ("family = table x configuration x query column x query set, scored by th
 
 # ---------------------------------------------------------------- the runs
 def query_set_of(name, info):
-    """hw, opt_cv, opt_all or web for a run with a query expansion. Looks at info.json's query_set, then a
-    tag in the run name (QCV, QALL, QWEB), then the last folder of info.json's query_root; hw if none says
-    (the early PLAIN and FLAUG runs, whose info.json predates query_set). Not llm_root: that is the folder
-    side's set. Check what it finds with --list."""
+    """hw, opt_cv, opt_all, web or handbook for a run with a query expansion. Looks at info.json's query_set,
+    then the run name's query-text segment (run_names: --G-P -> QCV), then the last folder of info.json's
+    query_root; hw if none says (the early PLAIN and FLAUG runs, whose info.json predates query_set). Not
+    llm_root: that is the folder side's set. Check what it finds with --list."""
     if info.get("query_set") in QUERY_SET_TAGS.values():
         return info["query_set"]
-    for token in name.split("."):
-        if token in QUERY_SET_TAGS:
-            return QUERY_SET_TAGS[token]
+    if is_llm_name(name):
+        return QUERY_SET_TAGS[decode_llm(*name.split(".")[-3:])[2]]
     if info.get("query_root"):
         last = os.path.basename(os.path.normpath(info["query_root"]))
         if last in QUERY_SET_TAGS:
@@ -226,8 +228,8 @@ def select(allow_incomplete):
 def plan_stage(number):
     """A PLAN_STAGES entry as a pick: its runs are the fixes directory's, by running_experiments' names."""
     table, config, column, query_set, fixes = PLAN_STAGES[number]
-    suffix = {"hw": "", "opt_cv": ".QCV", "opt_all": ".QALL", "web": ".QWEB"}[query_set]
-    runs = {qt: f"U5.{tag}.{config}.{table}.{column}{suffix}" for qt, tag in zip(QTS, ("T--", "TD-", "TDN"))}
+    runs = {qt: run_name("U5", tag, config, table, column, NAME_CODE[query_set])
+            for qt, tag in zip(QTS, ("T--", "TD-", "TDN"))}
     root = os.path.join(FIX_ROOT, fixes)
     missing = [r for r in runs.values() if not finished(os.path.join(root, r))]
     if missing:
@@ -246,6 +248,8 @@ def load_picks(wanted=None):
     if decision is None:
         raise SystemExit("Run --select first")
     picks = [p for p in decision["picks"] if not wanted or p["pick"] in wanted]
+    for p in picks:  # picks made before the runs were renamed (RUN_NAME_MAPPING_LUNA.tsv) name them the old way
+        p["runs"] = {qt: r if is_llm_name(r) else old_to_new(r) for qt, r in p["runs"].items()}
     return picks + [plan_stage(n) for n in PLAN_STAGES if not wanted or n in wanted]
 
 
@@ -366,8 +370,25 @@ class Context:
                                 for n, fid in enumerate(ranking[t][:DEPTH], 1)]} for t in topics]
 
 
+def reranked_name(first, suffix):
+    """The reranked run's name: the first stage's, with its reranker segment set to the reranker's code
+    (RUN_NOTATION.md §5: ...gv.--G-P.- -> ...gv.--G-P.R); None for a reranker with no code (RRM)."""
+    if suffix not in RERANK_CODE:
+        return None
+    parts = first.split(".")
+    if not is_llm_name(first) or parts[-1] != RERANK_CODE[None]:
+        raise SystemExit(f"{first}: not the 9-segment name of a first stage (no reranker)")
+    return ".".join(parts[:-1] + [RERANK_CODE[suffix]])
+
+
 def out_folder(first, suffix, sub=""):
-    return os.path.join(OUT_ROOT, sub, f"{first}.{suffix}")
+    name = reranked_name(first, suffix)
+    return None if name is None else os.path.join(OUT_ROOT, sub, name)
+
+
+def cache_key(first, suffix, sub=""):
+    """The answer cache's folder under CACHE_DIR."""
+    return os.path.join(sub, reranked_name(first, suffix))
 
 
 def cached_answers(out, keys=None):
@@ -380,7 +401,7 @@ def cached_answers(out, keys=None):
 def rerank_run(ctx, pick, qt, suffix, effort, lm, threads):
     first = pick["runs"][qt]
     root, sub = root_of(pick)
-    out = os.path.join(sub, f"{first}.{suffix}")
+    out = cache_key(first, suffix, sub)
     folder = out_folder(first, suffix, sub)
     summary_path = os.path.join(folder, "rerank_summary.json")
     if os.path.isfile(summary_path):                              # written last
@@ -476,7 +497,7 @@ def dry_run(wanted, rerankers, reasoning_tokens):
                                     ctx.inputs(ranking, list(ranking)[:5], qt, pick["documents"], seed_of(key))]))
             samples.append(sample)
             for s in rerankers:
-                out = os.path.join(sub, f"{pick['runs'][qt]}.{s}")
+                out = cache_key(pick["runs"][qt], s, sub)
                 todo = sum(t not in load_json(os.path.join(CACHE_DIR, out, f"{k}.json"), {})
                            for k, r in stages.items() for t in r)
                 calls[s] += todo
@@ -505,7 +526,7 @@ def status(rerankers):
         sub = root_of(pick)[1]
         for s in rerankers:
             for qt in QTS:
-                out = os.path.join(sub, f"{pick['runs'][qt]}.{s}")
+                out = cache_key(pick["runs"][qt], s, sub)
                 summary = load_json(os.path.join(out_folder(pick["runs"][qt], s, sub), "rerank_summary.json"), None)
                 answers = cached_answers(out)
                 spent_in += sum(a.get("in") or 0 for a in answers)
@@ -578,8 +599,9 @@ def report(metric):
             row = {"pick": pick, "qt": qt, "first": first, "sub": sub,
                    "recall": recall_at(first_stage(first, root), qrels), "before": run_score(before_dir, metric)}
             for s in RERANKERS:
-                row[s] = compare(out_folder(first, s, sub), before_dir, metric)
-                answers = cached_answers(os.path.join(sub, f"{first}.{s}"), row[s]["keys"]) if row[s] else []
+                after_dir = out_folder(first, s, sub)
+                row[s] = compare(after_dir, before_dir, metric) if after_dir else None
+                answers = cached_answers(cache_key(first, s, sub), row[s]["keys"]) if row[s] else []
                 row[s + "_answers"] = answers
             row["RRM_vs_RRN"] = compare_rerankers(row, metric)
             rows.append(row)
@@ -719,6 +741,9 @@ def main():
     ap.add_argument("--reasoning-tokens", type=int, default=800, help="assumed per .RRM call, for --dry-run")
     ap.add_argument("--threads", type=int, default=10)
     args = ap.parse_args()
+    unnamed = [s for s in args.rerankers if s not in RERANK_CODE]
+    if unnamed and (args.dry_run or args.run or args.status):
+        ap.error(f"{' '.join(unnamed)} has no run-name code (src/run_names.py RERANK_CODE): add one first")
     if not any((args.list, args.select, args.dry_run, args.run, args.status, args.report)):
         ap.print_help()
     if args.list:

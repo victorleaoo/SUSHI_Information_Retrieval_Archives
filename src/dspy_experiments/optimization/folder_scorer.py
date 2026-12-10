@@ -13,7 +13,7 @@ while more than MAX_API_FAILURES calls still fail for API reasons (rate limit, t
 after API_RETRY_ROUNDS retries: it raises instead, and rerunning the same command resumes.
 
 Parity with the reported runs (no LLM calls): with the hand-written descriptions of hw/, the scores
-must equal the U5.*.-.----.-.b.FLAUG.BASE runs:
+must equal the U5.*.-.----.-.b.g-.-----.- runs (FLAUG, BASE):
   python -m src.dspy_experiments.optimization.folder_scorer --parity-check
 """
 import argparse
@@ -36,6 +36,7 @@ from src.dspy_experiments.signatures import DescribeFolder, ok_folder
 from models import BM25Model  # noqa: E402
 from run_generator import RunGenerator  # noqa: E402
 from run_new_experiments import ALLFL_FIELDS  # noqa: E402
+from run_names import run_name  # noqa: E402
 
 QFS = ("T", "TD", "TDN")
 DESC_DIR = os.path.join(LUNA_ROOT, "programs", "folder_desc")
@@ -228,7 +229,7 @@ def parity_check(llm_root=os.path.join(LUNA_ROOT, "hw")):
                                              for fid in side.folders}
     worst = 0.0
     for qf, run_qf in (("T", "T--"), ("TD", "TD-"), ("TDN", "TDN")):
-        metrics_path = os.path.join(PROJECT_ROOT, "all_runs_luna", f"U5.{run_qf}.-.----.-.b.FLAUG.BASE",
+        metrics_path = os.path.join(PROJECT_ROOT, "all_runs_luna", run_name("U5", run_qf, "-.----.-.b", "FLAUG", "BASE"),
                                     "AllFolderLabel_TopicsFolderMetrics.json")
         with open(metrics_path, encoding="utf-8") as f:
             reported = {t: m["ndcg_cut_10"] for t, m in json.load(f).items() if t in side.qrels}

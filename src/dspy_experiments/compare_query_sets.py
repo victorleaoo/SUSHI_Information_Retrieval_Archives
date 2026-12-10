@@ -20,58 +20,19 @@ Usage (project root):
   python -m src.dspy_experiments.compare_query_sets --metric ndcg_cut_10
 """
 import argparse
-import glob
-import json
 import os
 from collections import defaultdict
 
 import numpy as np
-import scipy.stats as st
 
 from src.dspy_experiments.build_luna_tables import (ALLFL_ROWS, BLOCKS, PER_SEED_TABLES, QT_TAGS, QUERY_FREE,
-                                                    QUERY_SETS, TABLES, TOPIC_IDS, in_scope)
+                                                    QUERY_SETS, TABLES, in_scope)
 from src.dspy_experiments.common import PROJECT_ROOT
+from src.dspy_experiments.stats import ALPHA, holm, paired, topic_means
 
 REFERENCE = {"PLAIN": ("PLAIN", "BASE"), **{t: (t, "BASE") for t in TABLES if t != "PLAIN"}}
 # The cells GEPA scored while optimizing (PLAIN label; docs on W only, the other arms on W and b).
 OBJECTIVE_CELLS = {"W.TOFS.s---2.c": {"DOC", "FL", "CT"}, "-.----.-.b": {"FL", "CT"}}
-ALPHA = 0.05
-EPS = 1e-12
-
-
-def topic_means(run_dir, metric, seeds=None):
-    """({topic: mean over the run's seeds}, number of seed files), or (None, 0) if no metrics yet.
-    seeds: only these seeds' files (a seed-independent run is always its one file)."""
-    paths = (glob.glob(os.path.join(run_dir, "Random*_TopicsFolderMetrics.json"))
-             + glob.glob(os.path.join(run_dir, "AllFolderLabel_TopicsFolderMetrics.json")))
-    if seeds is not None:
-        keep = {f"Random{s}_TopicsFolderMetrics.json" for s in seeds} | {"AllFolderLabel_TopicsFolderMetrics.json"}
-        paths = [p for p in paths if os.path.basename(p) in keep]
-    if not paths:
-        return None, 0
-    values = defaultdict(list)
-    for path in paths:
-        with open(path, encoding="utf-8") as f:
-            topics = json.load(f)
-        for tid in TOPIC_IDS:  # a topic with an empty ranking is not in the file: it scores 0
-            values[tid].append(topics.get(tid, {}).get(metric, 0.0))
-    return {t: float(np.mean(v)) for t, v in values.items()}, len(paths)
-
-
-def paired(x, y):
-    """x - y over the topics both have: (mean difference, wins, ties, losses, Wilcoxon p)."""
-    d = np.array([x[t] - y[t] for t in sorted(set(x) & set(y))])
-    wins, losses = int((d > EPS).sum()), int((d < -EPS).sum())
-    p = float(st.wilcoxon(d).pvalue) if wins + losses else 1.0
-    return float(d.mean()), wins, len(d) - wins - losses, losses, p
-
-
-def holm(pvalues):
-    adjusted, running = [0.0] * len(pvalues), 0.0
-    for rank, i in enumerate(sorted(range(len(pvalues)), key=lambda i: pvalues[i])):
-        running = max(running, min(1.0, (len(pvalues) - rank) * pvalues[i]))
-        adjusted[i] = running
-    return adjusted
 
 
 def collect(runs, metric, a, b):

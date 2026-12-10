@@ -27,7 +27,7 @@ from src.dspy_experiments.analysis.topics import B, E, FIX_ORDER as ORDER, MAIN,
 from src.dspy_experiments.build_luna_tables import QT_TAGS
 from src.dspy_experiments.common import (CTX, LUNA_ROOT, PROJECT_ROOT, build_folder_fields, evidence_path,
                                          folder_inputs, load_folders, load_json, normalize_field)
-from src.dspy_experiments.compare_query_sets import topic_means
+from src.dspy_experiments.stats import topic_means
 
 PRICE_IN, PRICE_OUT, PRICE_SEARCH = 0.10, 0.50, 0.01
 SAMPLE = 120

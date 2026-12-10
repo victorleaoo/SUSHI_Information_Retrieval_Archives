@@ -22,7 +22,7 @@ from src.dspy_experiments.analysis.topics import (B, E, MAIN, OUT, W, cut, desc_
                                                   qrels, terms)
 from src.dspy_experiments.build_luna_tables import QT_TAGS, TOPIC_IDS
 from src.dspy_experiments.common import LUNA_ROOT, PROJECT_ROOT, load_json, load_topics
-from src.dspy_experiments.compare_query_sets import EPS, topic_means
+from src.dspy_experiments.stats import EPS, topic_means
 
 PROGRAMS = os.path.join(LUNA_ROOT, "programs")
 ARMS = {"docs": "DOC", "filing": "FL", "core_themes": "CT"}

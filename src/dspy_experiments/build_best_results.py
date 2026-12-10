@@ -43,7 +43,7 @@ from src.dspy_experiments.build_storyline_tables import (METRIC, PROGRAMS_DIR, Q
                                                          float_table, fmt, listing, read, tex, write)
 from src.dspy_experiments.common import (CTX, LUNA_ROOT, PROJECT_ROOT, QUERY_TYPE_FIELDS, build_folder_fields,
                                          build_query_text, load_folders, load_json, load_topics)
-from src.dspy_experiments.compare_query_sets import topic_means
+from src.dspy_experiments.stats import topic_means
 
 RUNS_DIR = os.path.join(PROJECT_ROOT, "all_runs_luna")
 ORDER_DIR = os.path.join(PROJECT_ROOT, "all_runs_luna_fix", "order")

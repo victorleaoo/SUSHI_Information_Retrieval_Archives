@@ -26,7 +26,7 @@ from nltk.stem import PorterStemmer
 
 from src.dspy_experiments.build_luna_tables import QT_TAGS, TOPIC_IDS
 from src.dspy_experiments.common import LUNA_ROOT, PROJECT_ROOT, evidence_path, load_folders, load_sample, load_topics
-from src.dspy_experiments.compare_query_sets import EPS, topic_means
+from src.dspy_experiments.stats import EPS, topic_means
 
 MAIN = os.path.join(PROJECT_ROOT, "all_runs_luna")
 RR = os.path.join(PROJECT_ROOT, "all_runs_luna_rerank")

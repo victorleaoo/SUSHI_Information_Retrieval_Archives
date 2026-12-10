@@ -25,7 +25,7 @@ from src.dspy_experiments.analysis.e1_e3 import (ALPHA, DETAIL_HEADER, FIXED, MA
 from src.dspy_experiments.analysis.topics import md_table
 from src.dspy_experiments.build_luna_tables import QT_TAGS, TOPIC_IDS
 from src.dspy_experiments.common import PROJECT_ROOT
-from src.dspy_experiments.compare_query_sets import EPS, holm, topic_means
+from src.dspy_experiments.stats import EPS, holm, topic_means
 
 RR = os.path.join(PROJECT_ROOT, "all_runs_luna_rerank")
 OUT = os.path.join(PROJECT_ROOT, "reports", "analysis", "planned_comparisons.md")

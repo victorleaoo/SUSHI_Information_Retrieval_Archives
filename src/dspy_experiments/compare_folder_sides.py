@@ -46,7 +46,7 @@ import numpy as np
 from src.dspy_experiments.build_luna_tables import (ALLFL_ROWS, BLOCKS, FULL_SETS, QT_TAGS, QUERY_FREE, QUERY_SETS,
                                                     run_seeds)
 from src.dspy_experiments.common import LUNA_ROOT, PROJECT_ROOT, load_json
-from src.dspy_experiments.compare_query_sets import ALPHA, holm, paired, topic_means
+from src.dspy_experiments.stats import ALPHA, holm, paired, topic_means
 
 FLEV_COLUMNS = [("BASE", "plain query"), ("FL", "+FL"), ("CT", "+CT")]
 FLOPT_COLUMNS = FLEV_COLUMNS[:2] + [("DOCFL", "+DOC+FL")] + FLEV_COLUMNS[2:]

@@ -35,7 +35,7 @@ from src.dspy_experiments.build_luna_tables import BLOCKS, QT_TAGS
 from src.dspy_experiments.common import LUNA_ROOT, PROJECT_ROOT, folder_desc_path, load_json
 from src.dspy_experiments.compare_folder_sides import (FLEV_COLUMNS, cell_tables, compare, run_dir, summary,
                                                        summary_row)
-from src.dspy_experiments.compare_query_sets import ALPHA, holm, paired, topic_means
+from src.dspy_experiments.stats import ALPHA, holm, paired, topic_means
 
 D2Q_TABLES = {"FDQ": "d2q", "FDQK": "d2q_k", "FDQF": "d2q_f", "FDQKF": "d2q_kf"}  # table -> folder set
 # table -> what it appends to FDQ's search topics

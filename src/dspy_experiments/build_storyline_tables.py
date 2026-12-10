@@ -23,7 +23,7 @@ from dataclasses import dataclass
 
 from src.dspy_experiments.build_luna_tables import QT_TAGS, Runs
 from src.dspy_experiments.common import CTX, LUNA_ROOT, PROJECT_ROOT
-from src.dspy_experiments.compare_query_sets import ALPHA, holm, paired, topic_means
+from src.dspy_experiments.stats import ALPHA, holm, paired, topic_means
 
 METRIC = "ndcg_cut_5"
 RUNS_DIR = os.path.join(PROJECT_ROOT, "all_runs_luna")
