@@ -316,12 +316,13 @@ def _get_sorted_topic_labels(df_chart, sort_mode="topic_order"):
         return [title_map.get(f'T{i}', f'T{i}') for i in range(1, 46)]
 
 
-def render_charts(df_chart: pd.DataFrame, topics_to_display: list, sort_mode: str = "topic_order"):
+def render_charts(df_chart: pd.DataFrame, topics_to_display: list, sort_mode: str = "topic_order",
+                  value_col: str = "nDCG", x_title: str = "Mean nDCG@5 with 95% CI"):
     if df_chart.empty or not topics_to_display: return
     title_map = u1.get_topic_title_map()
 
     if sort_mode == "ndcg_desc":
-        topic_means = df_chart.groupby('Topic')['nDCG'].mean().sort_values(ascending=False)
+        topic_means = df_chart.groupby('Topic')[value_col].mean().sort_values(ascending=False)
         sorted_topics = [t for t in topic_means.index if t in topics_to_display]
         topic_labels = [title_map.get(t, t) for t in sorted_topics]
     else:
@@ -339,21 +340,22 @@ def render_charts(df_chart: pd.DataFrame, topics_to_display: list, sort_mode: st
         y=alt.Y('Topic Label:N', title="Topics", sort=topic_labels, axis=alt.Axis(labelLimit=1000))
     )
     rule_bg = base.mark_line(color='lightgray', strokeDash=[2,2], opacity=0.3).encode(
-        x='min(nDCG)', x2='max(nDCG)', detail='Topic Label'
+        x=f'min({value_col})', x2=f'max({value_col})', detail='Topic Label'
     )
     ci_rule = base.mark_rule(opacity=0.6, thickness=2).encode(x='min_ci', x2='max_ci', color=color_scale)
     tick_min = base.mark_tick(thickness=2, height=12).encode(x='min_ci', color=color_scale)
     tick_max = base.mark_tick(thickness=2, height=12).encode(x='max_ci', color=color_scale)
     points = base.mark_circle(size=120, opacity=1).encode(
-        x=alt.X('nDCG', title="Mean nDCG@5 with 95% CI"),
+        x=alt.X(value_col, title=x_title),
         color=color_scale,
-        tooltip=['Topic Label', 'Type', 'nDCG', 'min_ci', 'max_ci']
+        tooltip=['Topic Label', 'Type', value_col, 'min_ci', 'max_ci']
     )
     final_chart = (rule_bg + ci_rule + tick_min + tick_max + points).properties(height=len(topics_to_display) * 65)
     st.altair_chart(final_chart, width="stretch")
 
 
-def render_two_run_comparison_chart(df_run_a, df_run_b, run_a_name, run_b_name, sort_mode="topic_order"):
+def render_two_run_comparison_chart(df_run_a, df_run_b, run_a_name, run_b_name, sort_mode="topic_order",
+                                    value_col="nDCG", x_title="Mean nDCG@5 with 95% CI"):
     if df_run_a.empty and df_run_b.empty:
         st.warning("No metric data available to render comparison chart.")
         return
@@ -367,10 +369,11 @@ def render_two_run_comparison_chart(df_run_a, df_run_b, run_a_name, run_b_name, 
         df_combined['Topic Label'] = df_combined['Topic'].map(lambda x: title_map.get(x, x))
 
     if sort_mode == "ndcg_desc":
-        topic_means = df_combined.groupby('Topic')['nDCG'].mean().sort_values(ascending=False)
+        topic_means = df_combined.groupby('Topic')[value_col].mean().sort_values(ascending=False)
         sorted_labels = [title_map.get(t, t) for t in topic_means.index]
-    else:
-        sorted_labels = [title_map.get(f'T{i}', f'T{i}') for i in range(1, 46)]
+    else:   # topic order, only the topics with a value (AP^u leaves out topics with no unseen relevant folder)
+        present = set(df_combined['Topic'])
+        sorted_labels = [title_map.get(f'T{i}', f'T{i}') for i in range(1, 46) if f'T{i}' in present]
 
     color_scale = alt.Color('Run:N',
         scale=alt.Scale(domain=[label_a, label_b], range=['#1D4ED8', '#EA580C']),
@@ -384,10 +387,12 @@ def render_two_run_comparison_chart(df_run_a, df_run_b, run_a_name, run_b_name, 
     ci_rule = base.mark_rule(opacity=0.7, thickness=2.5).encode(x='min_ci:Q', x2='max_ci:Q', color=color_scale)
     tick_min = base.mark_tick(thickness=2, height=10).encode(x='min_ci:Q', color=color_scale)
     tick_max = base.mark_tick(thickness=2, height=10).encode(x='max_ci:Q', color=color_scale)
+    tooltip = ['Topic Label', 'Run', alt.Tooltip(f'{value_col}:Q', format='.4f'), alt.Tooltip('min_ci:Q', format='.4f'),
+               alt.Tooltip('max_ci:Q', format='.4f')] + (['Relevance'] if 'Relevance' in df_combined else [])
     points = base.mark_circle(size=120, opacity=0.85).encode(
-        x=alt.X('nDCG:Q', title="Mean nDCG@5 with 95% CI", scale=alt.Scale(domain=[0, 1])),
+        x=alt.X(f'{value_col}:Q', title=x_title, scale=alt.Scale(domain=[0, 1])),
         color=color_scale,
-        tooltip=['Topic Label', 'Run', 'nDCG', 'min_ci', 'max_ci', 'Relevance']
+        tooltip=tooltip
     )
     chart = (rule_bg + ci_rule + tick_min + tick_max + points).properties(
         title=f"Topic Performance Comparison: {run_a_name} (Blue) vs {run_b_name} (Orange)",
@@ -396,8 +401,8 @@ def render_two_run_comparison_chart(df_run_a, df_run_b, run_a_name, run_b_name, 
     st.altair_chart(chart, width="stretch")
 
 
-def render_seed_variance_chart(var_df: pd.DataFrame):
-    """Render a horizontal box plot showing per-topic nDCG@5 distributions across seeds."""
+def render_seed_variance_chart(var_df: pd.DataFrame, x_title: str = "nDCG@5"):
+    """Render a horizontal box plot showing per-topic distributions of a metric across seeds."""
     if var_df.empty:
         return
     import plotly.graph_objects as go
@@ -434,7 +439,7 @@ def render_seed_variance_chart(var_df: pd.DataFrame):
 
     fig.update_layout(
         showlegend=False,
-        xaxis=dict(title="nDCG@5", range=[-0.02, 1.05], hoverformat=".3f"),
+        xaxis=dict(title=x_title, range=[-0.02, 1.05], hoverformat=".3f"),
         yaxis=dict(title="", automargin=True),
         margin=dict(l=10, r=20, t=10, b=30),
     )
@@ -542,59 +547,124 @@ def render_retrieval_analysis(run_name: str, run_dir: str, all_topics: dict, fol
 
 
 
-MARGIN_HELP = ("95% interval of this run's mean over the 45 topics (each topic averaged over its seeds). "
+METRIC_DEFINITION = {
+    "map": ("**AP@20**: average precision of the 20 folders saved per topic, with binary relevance (qrel grade > 0), "
+            "over all of the topic's relevant folders. **MAP@20** is its mean over the topics."),
+    "mapu": ("**AP^u**: AP@20 over the topic's *unseen* relevant folders, those with no document in the seed's sample "
+             "(U5: uniform sample, K5: uneven sample). The seen relevant folders are removed from the ranking; every "
+             "other folder keeps its place. Undefined for a seed whose sample covers every relevant folder of the "
+             "topic. **MAP^u** is its mean over the topics, each averaged over the seeds where it is defined. "
+             "It shows whether a run reaches relevant folders that have no digitized document."),
+}
+MARGIN_HELP = ("95% interval of this run's mean over the topics (each topic averaged over its seeds). "
                "Overlapping intervals do not mean two runs are equal: compare runs with the significance test.")
-SEED_BAR_HELP = ("Each point is the topic's mean nDCG@5 over the seeds; its bar is the 95% interval over the seeds, "
-                 "i.e. how much that topic depends on which documents were digitized (no bar for a seed-independent "
-                 "run). The bars are not a significance test.")
-TEST_HELP = (f"Paired, two-sided randomization test over the 45 topics, {us.N_SHUFFLES:,} random sign flips "
+TEST_HELP = (f"Paired, two-sided randomization test over the topics, {us.N_SHUFFLES:,} random sign flips "
              f"(fixed random seed). p = share of flips whose mean difference is at least as large in absolute value "
              f"as the observed one.")
-TEST_CAPTION = (f"Two-sided randomization (permutation) test, paired by topic, on nDCG@5. A topic's score is its mean "
-                f"over the seeds both runs share; a seed-independent run uses its single value, and a topic with "
-                f"nothing retrieved scores 0. The signs of the 45 per-topic differences (A − B) are flipped at random "
-                f"{us.N_SHUFFLES:,} times, and p is the share of flips whose mean difference is at least as large in "
-                f"absolute value as the observed one. The seed counts only show how stable the result is across "
-                f"digitized samples and are not part of the test.")
+TEST_CAPTION = (f"Two-sided randomization (permutation) test, paired by topic, run separately on each metric. A topic's "
+                f"score is its mean over the seeds both runs share; a seed-independent run uses its single value. "
+                f"nDCG@5: a topic with nothing retrieved scores 0. MAP^u: only the (topic, seed) pairs defined in both "
+                f"runs count, and a topic with none drops out. The signs of the per-topic differences (A − B) are "
+                f"flipped at random {us.N_SHUFFLES:,} times, and p is the share of flips whose mean difference is at "
+                f"least as large in absolute value as the observed one; significant when p < {us.ALPHA}. The seed "
+                f"counts only show how stable the result is across digitized samples and are not part of the test.")
+
+
+def seed_bar_help(metric):
+    label = ur.METRICS[metric][1]
+    return (f"Each point is the topic's mean {label} over the seeds; its bar is the 95% interval over the seeds, "
+            "i.e. how much that topic depends on which documents were digitized (no bar for a seed-independent "
+            "run). The bars are not a significance test.")
+
+
+def _missing_topics_caption(missing, metric, only=None):
+    """missing: topics with no value (in neither run); only: {"A": topics shown for run A only, "B": ...}."""
+    why = (" The sample covers every relevant folder of these topics in all of the run's seeds, so AP^u is "
+           "undefined." if metric == "mapu" else "")
+    if missing:
+        st.caption(f"Not shown: {', '.join(missing)}.{why}")
+    for run, topics in (only or {}).items():
+        if topics:
+            st.caption(f"Shown for run {run} only: {', '.join(topics)} (no value in the other run's samples; "
+                       f"left out of the test).")
+
+
+def _fmt_overall(o):
+    return "n/a" if "na" in o else f"{o['mean']:.4f} ± {o['margin']:.3f}"
+
+
+def _render_seed_variance(run_name, metric):
+    label = ur.METRICS[metric][1]
+    var_df = u1.compute_seed_variance_df(run_name, metric=metric)
+    info = ur.run_info(run_name)
+    if var_df.empty:
+        st.info(f"No multi-seed {label} data available for this run.")
+    elif metric == "ndcg" and var_df["N_Seeds"].max() <= 1:
+        st.caption(f"Only 1 seed available for `{run_name}` — no cross-seed variance to display.")
+    elif (info and info.seed_independent if metric == "ndcg"
+          else all(len(set(v)) == 1 for v in var_df["Values"])):
+        st.caption(f"Seed-independent for {label}: `{run_name}` ranks the same folders for every sample, so there "
+                   f"is no cross-seed variance.")
+    else:
+        n_seeds = int(var_df["N_Seeds"].max())
+        extra = " (each topic over the seeds where it is defined)" if metric == "mapu" else ""
+        st.caption(f"Distribution of {label} across **{n_seeds} seeds** for `{run_name}`{extra}.")
+        render_seed_variance_chart(var_df, x_title=label)
 
 
 def run_single_experiment_ui():
     """Screen 1: Single Experiment Analysis & Retrieval Analysis"""
     st.title("🔬 Single Experiment Viewer")
-    st.caption("Select an experiment folder to see per-model nDCG@5 results, seed variance, and detailed retrieval rankings.")
+    st.caption("Select an experiment folder to see its nDCG@5, MAP@20 and MAP^u, per-topic results with seed "
+               "variance for each metric, and detailed retrieval rankings.")
 
     selected_run = rp.run_picker("single", default="U5.TD-.W.TOFS.s---2.c.--.-----.-")
     rp.render_run_card(selected_run)
 
     if selected_run:
-        df_chart, _, all_topics, model_results = u1.process_experiment_data([selected_run], {selected_run: [selected_run]})
-        st.subheader("Global Performance (Mean nDCG@5)")
-        for model_key, m_info in model_results.items():
-            stats = m_info['stats']
-            count = m_info['count']
-            st.metric(label=f"{selected_run}", value=f"{stats['val']:.4f} ± {stats['margin']:.3f}",
-                      help=MARGIN_HELP)
+        overall = {m: u1.metric_overall(selected_run, m) for m in ur.METRICS}
+        st.subheader("Scoreboard")
+        rows = []
+        for m, (name, _) in ur.METRICS.items():
+            o = overall[m]
+            rows.append({"Metric": name, "Mean ± 95%": _fmt_overall(o),
+                         "Topics": None if "na" in o else o["n_topics"],
+                         "Seeds": None if "na" in o else o["n_seeds"],
+                         "Note": o.get("na", "")})
+        board = pd.DataFrame(rows).astype({"Topics": "Int64", "Seeds": "Int64"})
+        st.dataframe(board, hide_index=True, width="stretch",
+                     column_config={"Mean ± 95%": st.column_config.TextColumn(help=MARGIN_HELP),
+                                    "Topics": st.column_config.NumberColumn(help="Topics with a value (MAP^u: "
+                                                                            "topics defined in at least one seed)"),
+                                    "Seeds": st.column_config.NumberColumn(help="Per-seed results (1 = seed-"
+                                                                           "independent for this metric)")})
 
-        if all_topics:
-            with st.expander("📈 Topic Performance Chart (nDCG@5)", expanded=True):
-                st.caption(SEED_BAR_HELP)
-                render_charts(df_chart, all_topics, sort_mode="topic_order")
-
-            with st.expander("📊 Seed Variance per Topic", expanded=True):
-                var_df = u1.compute_seed_variance_df(selected_run)
-                if var_df.empty:
-                    st.info("No multi-seed metric data available for this model run.")
-                elif var_df["N_Seeds"].max() <= 1:
-                    st.caption(f"Only 1 seed available for `{selected_run}` — no cross-seed variance to display.")
-                elif (ur.run_info(selected_run) and ur.run_info(selected_run).seed_independent):
-                    st.caption(f"Seed-independent run: all {int(var_df['N_Seeds'].max())} seed files of "
-                               f"`{selected_run}` are identical, so there is no cross-seed variance.")
+        df_chart, _, all_topics, _ = u1.process_experiment_data([selected_run], {selected_run: [selected_run]})
+        run_type = df_chart["Type"].iloc[0] if not df_chart.empty else selected_run
+        tabs = st.tabs([label for _, label in ur.METRICS.values()])
+        for tab, m in zip(tabs, ur.METRICS):
+            name, label = ur.METRICS[m]
+            with tab:
+                if "na" in overall[m]:
+                    st.info(f"{name} n/a: {overall[m]['na']}.")
+                    continue
+                if m in METRIC_DEFINITION:
+                    st.caption(METRIC_DEFINITION[m])
+                if m == "ndcg":
+                    chart_df, topics, value_col = df_chart, all_topics, "nDCG"
                 else:
-                    n_seeds = int(var_df["N_Seeds"].max())
-                    st.caption(f"Distribution of nDCG@5 across **{n_seeds} seeds** for `{selected_run}`.")
-                    render_seed_variance_chart(var_df)
-        else:
-            st.warning("No topic data found for this experiment.")
+                    chart_df = u1.metric_topic_df(selected_run, m).assign(Type=run_type)
+                    topics, value_col = list(chart_df["Topic"]), "Value"
+                with st.expander(f"📈 Topic Performance Chart ({label})", expanded=True):
+                    if topics:
+                        st.caption(seed_bar_help(m))
+                        render_charts(chart_df, topics, sort_mode="topic_order", value_col=value_col,
+                                      x_title=f"Mean {label} with 95% CI")
+                        _missing_topics_caption(overall[m]["missing_topics"], m)
+                    else:
+                        st.warning("No topic data found for this experiment.")
+                with st.expander(f"📊 Seed Variance per Topic ({label})", expanded=True):
+                    _render_seed_variance(selected_run, m)
 
     # ── Retrieval Analysis ──
     if selected_run:
@@ -617,10 +687,98 @@ def run_single_experiment_ui():
                 render_retrieval_analysis(selected_run, r_dir, all_ecf_topics, folders_meta, top_n=top_n_sel)
 
 
+def _render_two_run_scoreboard(sel_run_a, sel_run_b):
+    rows, notes = [], []
+    for m, (name, _) in ur.METRICS.items():
+        oa, ob = u1.metric_overall(sel_run_a, m), u1.metric_overall(sel_run_b, m)
+        row = {"Metric": name, "🟦 A (mean ± 95%)": _fmt_overall(oa), "🟧 B (mean ± 95%)": _fmt_overall(ob)}
+        sig = u1.run_significance_test(sel_run_a, sel_run_b, m)
+        if "error" in sig:
+            row.update({"Δ (A − B)": "", "Relative to B": "", "p-value": "", "Verdict": "n/a",
+                        "Topics A / = / B": "", "Seeds A / B better": ""})
+            notes.append(f"{name}: {sig['error']}")
+        else:
+            if sig["n_seeds"]:
+                seeds = f"{sig['seeds_a_better']} / {sig['seeds_b_better']} of {sig['n_seeds']}"
+            else:
+                seeds = "— (both seed-independent)"
+            row.update({
+                "Δ (A − B)": f"{sig['diff']:+.4f}",
+                "Relative to B": "" if sig["rel_diff"] is None else f"{sig['rel_diff'] * 100:+.1f}%",
+                "p-value": sig["p_text"],
+                "Verdict": ("✅ " if sig["significant"] else "➖ ") + sig["verdict"],
+                "Topics A / = / B": f"{sig['topics_a_better']} / {sig['topics_equal']} / {sig['topics_b_better']} "
+                                    f"(of {sig['n_topics']})",
+                "Seeds A / B better": seeds,
+            })
+            if sig.get("warning"):
+                notes.append(f"{name}: {sig['warning']}")
+        rows.append(row)
+    st.dataframe(pd.DataFrame(rows), hide_index=True, width="stretch", column_config={
+        "🟦 A (mean ± 95%)": st.column_config.TextColumn(help=MARGIN_HELP),
+        "🟧 B (mean ± 95%)": st.column_config.TextColumn(help=MARGIN_HELP),
+        "Δ (A − B)": st.column_config.TextColumn(help="Difference of the means over the topics (and seeds) the "
+                                                       "test pairs."),
+        "p-value": st.column_config.TextColumn(help=TEST_HELP),
+        "Topics A / = / B": st.column_config.TextColumn(
+            help=f"Topics where A is better / equal / B is better. Equal: the two topic values differ by at most "
+                 f"{us.EQUAL_TOL}."),
+        "Seeds A / B better": st.column_config.TextColumn(help=ur.SEED_INDEPENDENCE_RULE),
+    })
+    for n in notes:
+        st.caption(f"⚠️ {n}")
+    st.caption(TEST_CAPTION)
+
+
+def _render_topic_separation(df_run_a, df_run_b, value_col, label):
+    st.caption("Topics grouped by the size of the relative difference: **A better by at least 10%**, "
+               "**within ±10%**, and **A worse by at least 10%**. These counts differ from the significance "
+               "test's topic counts above, which count any difference.")
+    categories = u1.categorize_topics_comparison(df_run_a, df_run_b, value_col=value_col)
+    df_better = categories['better']; df_equal = categories['equal']; df_worse = categories['worse']
+    total_topics = len(df_better) + len(df_equal) + len(df_worse)
+    col_b, col_e, col_w = st.columns(3)
+    with col_b:
+        pct_b = (len(df_better) / total_topics * 100) if total_topics else 0.0
+        st.metric("🟢 A better than B by at least 10%", f"{len(df_better)} topics ({pct_b:.1f}%)")
+    with col_e:
+        pct_e = (len(df_equal) / total_topics * 100) if total_topics else 0.0
+        st.metric("🟡 A and B within ±10%", f"{len(df_equal)} topics ({pct_e:.1f}%)")
+    with col_w:
+        pct_w = (len(df_worse) / total_topics * 100) if total_topics else 0.0
+        st.metric("🔴 A worse than B by at least 10%", f"{len(df_worse)} topics ({pct_w:.1f}%)")
+
+    tab_better, tab_equal, tab_worse = st.tabs([
+        f"🟢 A better by ≥ 10% ({len(df_better)})",
+        f"🟡 Within ±10% ({len(df_equal)})",
+        f"🔴 A worse by ≥ 10% ({len(df_worse)})"
+    ])
+
+    def _fmt_sep(df_cat):
+        if df_cat.empty: return pd.DataFrame()
+        res = df_cat.copy()
+        res[f'Experiment A {label}'] = res['nDCG_A'].apply(lambda x: f"{x:.4f}")
+        res[f'Experiment B {label}'] = res['nDCG_B'].apply(lambda x: f"{x:.4f}")
+        res['Delta (A - B)'] = res['Diff'].apply(lambda x: f"{x:+.4f}")
+        res['% Difference'] = res['Pct_Diff'].apply(lambda x: f"{x * 100:+.2f}%")
+        return res[['Topic Label', f'Experiment A {label}', f'Experiment B {label}', 'Delta (A - B)', '% Difference']]
+
+    with tab_better:
+        if not df_better.empty: st.dataframe(_fmt_sep(df_better), width="stretch", hide_index=True)
+        else: st.info("No topics where Run A is at least 10% better than Run B.")
+    with tab_equal:
+        if not df_equal.empty: st.dataframe(_fmt_sep(df_equal), width="stretch", hide_index=True)
+        else: st.info("No topics where Run A is within ±10% of Run B.")
+    with tab_worse:
+        if not df_worse.empty: st.dataframe(_fmt_sep(df_worse), width="stretch", hide_index=True)
+        else: st.info("No topics where Run A is at least 10% worse than Run B.")
+
+
 def run_two_experiment_ui():
     """Screen 2: Direct Two-Experiment Overlay Comparison"""
     st.title("⚔️ Two-Experiment Viewer")
-    st.caption("Directly compare two experiments side-by-side with statistical significance tests and topic separation analysis.")
+    st.caption("Directly compare two experiments on nDCG@5, MAP@20 and MAP^u, with a significance test per metric "
+               "and topic separation analysis.")
 
     st.subheader("🟦 Experiment A Selection")
     sel_run_a = rp.run_picker("cmp_a", default="U5.TD-.W.TOFS.s---2.c.g-.-----.-")
@@ -631,107 +789,41 @@ def run_two_experiment_ui():
     rp.render_run_card(sel_run_b)
 
     if sel_run_a and sel_run_b:
-        folder_a = u1.resolve_run_folder_path(sel_run_a) or ""
-        stats_a = u1.load_overall_stats(folder_a)
-        rel_a = u1.calculate_global_relevance_mean(u1.load_relevance_stats(folder_a))
-        mean_a, margin_a = stats_a.get('mean', 0.0), stats_a.get('margin', 0.0)
+        st.subheader("Scoreboard")
+        _render_two_run_scoreboard(sel_run_a, sel_run_b)
 
-        folder_b = u1.resolve_run_folder_path(sel_run_b) or ""
-        stats_b = u1.load_overall_stats(folder_b)
-        rel_b = u1.calculate_global_relevance_mean(u1.load_relevance_stats(folder_b))
-        mean_b, margin_b = stats_b.get('mean', 0.0), stats_b.get('margin', 0.0)
+        tabs = st.tabs([label for _, label in ur.METRICS.values()])
+        for tab, m in zip(tabs, ur.METRICS):
+            name, label = ur.METRICS[m]
+            with tab:
+                na = [(w, ur.metric_na_reason(r, m)) for w, r in (("A", sel_run_a), ("B", sel_run_b))]
+                na = [(w, why) for w, why in na if why]
+                if na:
+                    for w, why in na:
+                        st.info(f"{name} n/a for run {w}: {why}.")
+                    continue
+                if m in METRIC_DEFINITION:
+                    st.caption(METRIC_DEFINITION[m])
+                if m == "ndcg":
+                    df_run_a = u1.get_single_run_topic_chart_dataset(sel_run_a)
+                    df_run_b = u1.get_single_run_topic_chart_dataset(sel_run_b)
+                    value_col = "nDCG"
+                else:
+                    df_run_a, df_run_b = u1.metric_topic_df(sel_run_a, m), u1.metric_topic_df(sel_run_b, m)
+                    value_col = "Value"
 
-        delta_ndcg = mean_a - mean_b
-        m_col_a, m_col_b, m_col_delta = st.columns([2, 2, 1])
-        with m_col_a:
-            st.metric(label=f"🟦 Run A: {sel_run_a}", value=f"{mean_a:.4f} ± {margin_a:.4f}", help=f"{MARGIN_HELP} Global Relevance: {rel_a:.2f}")
-        with m_col_b:
-            st.metric(label=f"🟧 Run B: {sel_run_b}", value=f"{mean_b:.4f} ± {margin_b:.4f}", help=f"{MARGIN_HELP} Global Relevance: {rel_b:.2f}")
-        with m_col_delta:
-            st.metric(label="Global Delta (A - B)", value=f"{delta_ndcg:+.4f}")
+                with st.expander(f"📊 Topic Performance Overlay Chart ({label})", expanded=True):
+                    st.caption(seed_bar_help(m))
+                    render_two_run_comparison_chart(df_run_a, df_run_b, sel_run_a, sel_run_b, sort_mode="topic_order",
+                                                    value_col=value_col, x_title=f"Mean {label} with 95% CI")
+                    ta, tb = set(df_run_a["Topic"]), set(df_run_b["Topic"])
+                    order = lambda ts: [t for t in ur.TOPIC_KEYS if t in ts]
+                    _missing_topics_caption(order(set(ur.TOPIC_KEYS) - ta - tb), m,
+                                            {"A": order(ta - tb), "B": order(tb - ta)})
 
-        # Significance test: paired randomization test over the 45 topics (utils_stats.py)
-        sig = u1.run_significance_test(sel_run_a, sel_run_b)
-        if "error" in sig:
-            st.caption(f"⚠️ Significance test: {sig['error']}")
-        else:
-            icon = "✅" if sig["significant"] else "➖"
-            st.markdown(f"#### {icon} {sig['verdict']}")
-            if sig.get("warning"):
-                st.warning(sig["warning"])
-            rel = (f"{sig['rel_diff'] * 100:+.1f}% relative to B" if sig["rel_diff"] is not None
-                   else "B's mean is 0")
-            if sig["n_seeds"]:
-                seeds_val = f"A better in {sig['seeds_a_better']} of {sig['n_seeds']}"
-                seeds_sub = f"B better in {sig['seeds_b_better']}"
-            else:
-                seeds_val, seeds_sub = "—", "both runs are seed-independent"
-            s_col1, s_col2, s_col3, s_col4 = st.columns(4)
-            with s_col1:
-                st.metric("Difference (A − B)", f"{sig['diff']:+.4f}", delta=rel, delta_color="off")
-            with s_col2:
-                st.metric("p-value", sig["p_text"],
-                          delta=f"{'significant' if sig['significant'] else 'not significant'} at α = {us.ALPHA}",
-                          delta_color="off", help=TEST_HELP)
-            with s_col3:
-                st.metric(f"Topics (of {sig['n_topics']})",
-                          f"{sig['topics_a_better']} / {sig['topics_equal']} / {sig['topics_b_better']}",
-                          delta="A better / equal / B better", delta_color="off",
-                          help=f"Equal: the two topic values differ by at most {us.EQUAL_TOL}.")
-            with s_col4:
-                st.metric("Seeds (description only)", seeds_val, delta=seeds_sub, delta_color="off",
-                          help=ur.SEED_INDEPENDENCE_RULE)
-            st.caption(TEST_CAPTION)
-
-        df_run_a = u1.get_single_run_topic_chart_dataset(sel_run_a)
-        df_run_b = u1.get_single_run_topic_chart_dataset(sel_run_b)
-
-        with st.expander("📊 Topic Performance Overlay Chart", expanded=True):
-            st.caption(SEED_BAR_HELP)
-            render_two_run_comparison_chart(df_run_a, df_run_b, sel_run_a, sel_run_b, sort_mode="topic_order")
-
-        with st.expander("🎯 Topic Separation Analysis (Experiment A vs Experiment B)", expanded=True):
-            st.caption("Topics grouped by the size of the relative difference: **A better by at least 10%**, "
-                       "**within ±10%**, and **A worse by at least 10%**. These counts differ from the significance "
-                       "test's topic counts above, which count any difference.")
-            categories = u1.categorize_topics_comparison(df_run_a, df_run_b)
-            df_better = categories['better']; df_equal = categories['equal']; df_worse = categories['worse']
-            total_topics = len(df_better) + len(df_equal) + len(df_worse)
-            col_b, col_e, col_w = st.columns(3)
-            with col_b:
-                pct_b = (len(df_better) / total_topics * 100) if total_topics else 0.0
-                st.metric("🟢 A better than B by at least 10%", f"{len(df_better)} topics ({pct_b:.1f}%)")
-            with col_e:
-                pct_e = (len(df_equal) / total_topics * 100) if total_topics else 0.0
-                st.metric("🟡 A and B within ±10%", f"{len(df_equal)} topics ({pct_e:.1f}%)")
-            with col_w:
-                pct_w = (len(df_worse) / total_topics * 100) if total_topics else 0.0
-                st.metric("🔴 A worse than B by at least 10%", f"{len(df_worse)} topics ({pct_w:.1f}%)")
-
-            tab_better, tab_equal, tab_worse = st.tabs([
-                f"🟢 A better by ≥ 10% ({len(df_better)})",
-                f"🟡 Within ±10% ({len(df_equal)})",
-                f"🔴 A worse by ≥ 10% ({len(df_worse)})"
-            ])
-
-            def _fmt_sep(df_cat):
-                if df_cat.empty: return pd.DataFrame()
-                res = df_cat.copy()
-                res['Experiment A nDCG'] = res['nDCG_A'].apply(lambda x: f"{x:.4f}")
-                res['Experiment B nDCG'] = res['nDCG_B'].apply(lambda x: f"{x:.4f}")
-                res['Delta (A - B)'] = res['Diff'].apply(lambda x: f"{x:+.4f}")
-                res['% Difference'] = res['Pct_Diff'].apply(lambda x: f"{x * 100:+.2f}%")
-                return res[['Topic Label', 'Experiment A nDCG', 'Experiment B nDCG', 'Delta (A - B)', '% Difference']]
-
-            with tab_better:
-                if not df_better.empty: st.dataframe(_fmt_sep(df_better), width="stretch", hide_index=True)
-                else: st.info("No topics where Run A is at least 10% better than Run B.")
-            with tab_equal:
-                if not df_equal.empty: st.dataframe(_fmt_sep(df_equal), width="stretch", hide_index=True)
-                else: st.info("No topics where Run A is within ±10% of Run B.")
-            with tab_worse:
-                if not df_worse.empty: st.dataframe(_fmt_sep(df_worse), width="stretch", hide_index=True)
-                else: st.info("No topics where Run A is at least 10% worse than Run B.")
+                with st.expander(f"🎯 Topic Separation Analysis ({label}, Experiment A vs Experiment B)",
+                                 expanded=True):
+                    _render_topic_separation(df_run_a, df_run_b, value_col, label)
 
 
 # ============================================================
@@ -1762,6 +1854,24 @@ The primary evaluation metric used across all experiments. It measures how effec
   - **1.0** = Perfect ranking (the top-5 positions contain folders with relevant documents in optimal order).
   - **0.0** = No folders with relevant documents appear within the top-5 retrieved positions.
 
+### 📐 MAP@20 and MAP^u
+
+Two further metrics, computed from the 20 first folders of each ranking:
+
+- **AP@20 / MAP@20:** average precision of the 20 folders, binary relevance (grade > 0), over all of the topic's
+  relevant folders. Unlike nDCG@5 it also credits relevant folders moved to ranks 6–20.
+- **AP^u / MAP^u:** AP@20 over the topic's *unseen* relevant folders, those with no document in the seed's sample.
+  The seen relevant folders are removed from the ranking; every other folder keeps its place. It is undefined for a
+  seed whose sample covers every relevant folder of the topic (in U5, 2 topics are never defined, so MAP^u covers
+  43). It asks whether a run reaches relevant folders that have no digitized document. Sample-blind ALLFL runs
+  (`--`, `g-`, `i-`, …) have one ranking, scored against each seed's sample. Only the `A-` runs have no MAP^u:
+  every document is in their sample.
+
+Each run's values come from `seed_ap20.json`, written by `web_app/build_seed_summaries.py` from the saved rankings
+(`runs/*.tsv`). Legacy runs did not save theirs, so `src/legacy_ap20.py` writes the file: AP@20 is exact, recovered
+from the stored nDCG values at 5, 10, 15 and 20; for AP^u, which relevant folder is at each rank comes from
+rebuilt rankings, which can differ slightly from the original ones in runs with ColBERT.
+
 ### ⭐ Relevance Grades
 
 | Grade | Meaning | Description | Display |
@@ -1796,16 +1906,21 @@ Analyze what the Training Set includes:
 
 ### 🔬 Single Experiment Viewer
 Pick a run with the slot filters (see *Run Names* below); a card under the filters decodes its name:
-- **Global Performance**: KPI metrics showing mean nDCG@5 ± 95% margin per model.
-- **Model Comparison Chart**: Interactive dumbbell chart showing per-topic mean nDCG@5 and confidence intervals.
-- **Seed Variance**: Horizontal box plot displaying nDCG@5 distribution across seeds per topic.
+- **Scoreboard**: one row per metric (nDCG@5, MAP@20, MAP^u): mean ± 95% interval, topics and seeds it covers, or
+  why the metric is n/a for this run.
+- **Tabs nDCG@5 / AP@20 / AP^u**, each with:
+  - **Topic Performance Chart**: per-topic mean and its 95% interval over the seeds.
+  - **Seed Variance**: horizontal box plot of the metric's distribution across seeds per topic.
+- **Retrieval Analysis**: the retrieved folders per topic with their qrels grades (the same under every metric).
 
 ### ⚔️ Two-Experiment Viewer
 Direct side-by-side comparison of any two experiment runs across any sets of experiments:
-- **Side-by-Side KPIs & Delta**: Global mean nDCG@5 metrics and exact performance delta (A - B).
-- **Significance Test**: verdict, difference (A − B), p-value of a paired randomization test over the 45 topics, topic counts and a descriptive seed count (see *Significance Test* below).
-- **Overlay Comparison Chart**: Side-by-side topic overlay dumbbell chart comparing Run A (Blue) vs Run B (Orange).
-- **Topic Separation Analysis**: Categorized breakdown of topics into Better (≥ +10%), About Equal (within ±10%), and Worse (≤ -10%).
+- **Scoreboard**: one row per metric (nDCG@5, MAP@20, MAP^u): A and B mean ± 95% interval, difference (A − B),
+  p-value and verdict of a paired randomization test, topic counts and a descriptive seed count (see *Significance
+  Test* below).
+- **Tabs nDCG@5 / AP@20 / AP^u**, each with:
+  - **Overlay Comparison Chart**: per-topic means with their intervals, Run A (Blue) vs Run B (Orange).
+  - **Topic Separation Analysis**: topics where A is better by ≥ 10%, within ±10%, or worse by ≥ 10%.
 
 ### 🤖 LLM Experiments
 One section per LLM strategy (folder side, query side, query sets, reranking): how it works, the exact prompt (read from the code, with the GEPA-optimized instructions side by side), and a real example (the model's input and its output).
@@ -1908,22 +2023,25 @@ effect, compare luna runs with luna runs (e.g. `….g-.-----.-` vs `….--.-----
 
 ### 📐 Significance Test (Two-Experiment Viewer)
 
-A paired, two-sided **randomization (permutation) test over the 45 topics** (`utils_stats.py`), as recommended
+A paired, two-sided **randomization (permutation) test over the topics** (`utils_stats.py`), as recommended
 by Smucker, Allan & Carterette (CIKM 2007); Wilcoxon is no longer used (Urbano, SIGIR 2026).
 
-1. One value per topic and run: a run that varies by seed gives the topic's nDCG@5 averaged over the seeds both runs
-   share; a seed-independent run gives its single value. A topic with nothing retrieved counts as 0, as in the
-   official means.
+The test runs separately on each metric of the scoreboard (nDCG@5, MAP@20, MAP^u).
+
+1. One value per topic and run: a run that varies by seed gives the topic's value averaged over the seeds both runs
+   share; a seed-independent run gives its single value. nDCG@5: a topic with nothing retrieved counts as 0, as in
+   the official means. MAP^u: only the (topic, seed) pairs defined in both runs count, and a topic with none drops
+   out (43 topics for U5).
 2. The statistic is the mean over topics of A − B.
-3. If A and B were the same system, the A/B labels of each topic would be arbitrary: the signs of the 45 differences
+3. If A and B were the same system, the A/B labels of each topic would be arbitrary: the signs of the per-topic differences
    are flipped at random 100,000 times (fixed random seed), and p is the share of flips whose mean difference is at
    least as large in absolute value as the observed one (two-sided). Significant when p < 0.05.
 
 The test is always paired by topic, whatever the runs: every seed holds the same 45 topics, so pairing by seed would
 hide the topic-to-topic variation and make almost any difference significant. The seed count ("A better in k of 30
 seeds") only describes how stable the result is across digitized samples. A run is **seed-independent** when it has
-fewer than 2 seed results or all of them give identical per-topic nDCG@5. When two runs share only some seeds, the
-panel says how many were used.
+fewer than 2 seed results or all of them give identical per-topic values. When two runs share only some seeds, the
+scoreboard says how many were used.
 """)
 
 

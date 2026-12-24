@@ -12,8 +12,9 @@ once more; if that also fails, the item is marked "dropped" and Step 9b gives it
 The blocked sites are the collection's publishers and mirrors (NARA: archives.gov and its S3 store;
 Brown University, which digitized it: brown.edu; the Opening the Archives copy at UEM: cdo.comcap.uem.br),
 the SUSHI/NTCIR task pages, FRUS, arXiv and GitHub. NARA, Brown and UEM were added on 2026-12-04
-(reports/leak_fix.md): an item already searched whose kept notes used one of them is not done, so the
-next run searches it again; every other item keeps its notes. An answer with no
+(reports/leak_fix.md), and FRUS's copies outside history.state.gov plus the National Security Archive on
+2026-12-12 (reports/frus_fix_commands.md): an item already searched whose kept notes used one of them is not
+done, so the next run searches it again; every other item keeps its notes. An answer with no
 notes, an incomplete response or no search at all is retried and dropped the same way: notes written
 without a search are not web notes.
 
@@ -49,8 +50,17 @@ from src.dspy_experiments.common import (CTX, LUNA_ROOT, MODEL_NAME, QUERY_TYPE_
 
 NOTES_DIR = os.path.join(LUNA_ROOT, "web", "notes")
 BLOCKED_DOMAINS = ["archives.gov", "brown.edu", "cdo.comcap.uem.br", "nara.getarchive.net",   # 2026-12-04
-                   "history.state.gov", "research.nii.ac.jp", "arxiv.org", "github.com"]
-BLOCKED_URLS = re.compile(r"NARAprodstorage", re.I)     # NARA's files on s3.amazonaws.com (no domain of its own)
+                   "history.state.gov", "research.nii.ac.jp", "arxiv.org", "github.com",
+                   # 2026-12-12 (reports/frus_fix_commands.md): FRUS outside history.state.gov. The archived
+                   # State Department sites held the Office of the Historian and its FRUS volumes (search filters
+                   # take domains only, so the whole site goes); two mirrors of FRUS pages and PDFs; the National
+                   # Security Archive, which reprints declassified U.S. documents on Brazil 1963-1973.
+                   "2001-2009.state.gov", "1997-2001.state.gov", "webdoc.sub.gwdg.de", "goodtimesweb.org",
+                   "nsarchive.gwu.edu", "nsarchive2.gwu.edu"]
+BLOCKED_URLS = re.compile(r"NARAprodstorage"                      # NARA's files on s3.amazonaws.com (no domain of its own)
+                          r"|(?<![a-z])frus(?![a-z])"             # any other FRUS copy (scribd, university PDFs, ...)
+                          r"|/r/pa/ho/|/about_state/history/vol_",  # Office of the Historian paths, on any mirror
+                          re.I)
 LEAK_WORDS = re.compile(r"\b(SUSHI|NTCIR)\b", re.I)
 SETTINGS = {"topics": {"max_tool_calls": 2, "search_context_size": "medium"},
             "folders": {"max_tool_calls": 1, "search_context_size": "low"}}

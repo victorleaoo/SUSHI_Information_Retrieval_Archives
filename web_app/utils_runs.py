@@ -32,6 +32,7 @@ if SRC_DIR not in sys.path:
     sys.path.insert(0, SRC_DIR)
 
 import run_names as rn  # noqa: E402
+import utils_ap as ua  # noqa: E402
 
 ROOTS = {                                   # root key -> directory (relative to PROJECT_ROOT)
     "legacy": "all_runs",
@@ -53,10 +54,14 @@ VALID_METRIC_FILES = (
 TOPIC_KEYS = [f"T{i}" for i in range(1, 46)]
 
 SEED_INDEPENDENCE_RULE = (
-    "Descriptive only, not part of the test: for each shared seed, the run's mean nDCG@5 over the 45 topics, and "
-    "which run is higher. A seed-independent run (no per-seed files, or identical ones: ALLFL with fixed folder "
-    "text, OfficialECF) gives the same mean for every seed. The significance test itself always pairs the 45 topics."
+    "Descriptive only, not part of the test: for each shared seed, the run's mean over the topics (MAP^u: the topics "
+    "defined in that seed), and which run is higher. A seed-independent run (no per-seed files, or identical ones: "
+    "ALLFL with fixed folder text, OfficialECF) gives the same mean for every seed. The significance test itself "
+    "always pairs the topics."
 )
+
+# metric key -> (run-level name, per-topic name)
+METRICS = {"ndcg": ("nDCG@5", "nDCG@5"), "map": ("MAP@20", "AP@20"), "mapu": ("MAP^u", "AP^u")}
 
 
 @dataclass(frozen=True)
@@ -145,6 +150,43 @@ def seed_topic_values(path: str) -> Dict[str, np.ndarray]:
         return {os.path.basename(f).split("_")[0]: _topic_vector(f) for f in files}
     return {seed: np.array([np.nan if v is None else float(v) for v in vals])
             for seed, vals in _read_seed_summary(path).items()}
+
+
+def seed_metric_values(path: str, metric: str = "ndcg") -> Dict[str, np.ndarray]:
+    """{seed name: per-topic values in T1..T45 order} of one metric (METRICS). nan = missing (nDCG@5: nothing
+    retrieved) or undefined (AP^u: no unseen relevant folder in that seed's sample). {} when the run has no data
+    for the metric (see metric_na_reason). AP@20 of a run with one ranking for every sample has the single key
+    "AllFolderLabel"; its AP^u has one key per sample seed."""""
+    if metric == "ndcg":
+        return seed_topic_values(path)
+    summary = ua.read_summary(path)
+    if not summary or (metric == "mapu" and not summary.get("has_uap")):
+        return {}
+    key = "ap" if metric == "map" else "uap"
+    topics = summary.get("topics", TOPIC_KEYS)
+    out = {}
+    for seed, d in summary["seeds"].items():
+        if key not in d:
+            continue
+        by_topic = dict(zip(topics, d[key]))
+        out[seed] = np.array([np.nan if by_topic.get(t) is None else float(by_topic[t]) for t in TOPIC_KEYS])
+    return out
+
+
+def metric_na_reason(name: str, metric: str) -> Optional[str]:
+    """Why a run has no values for a metric, or None when it has them."""
+    if metric == "ndcg":
+        return None
+    info = run_info(name)
+    if info is None:
+        return "unknown run"
+    summary = ua.read_summary(info.path)
+    if summary is None:
+        script = "src/legacy_ap20.py" if info.family == "legacy" else "web_app/build_seed_summaries.py"
+        return f"no {ua.AP_SUMMARY} in the run folder (run {script})"
+    if metric == "mapu" and not summary.get("has_uap"):
+        return "every document is in this run's sample, so no relevant folder is unseen"
+    return None
 
 
 def count_seeds(path: str, files: Optional[List[str]] = None) -> int:

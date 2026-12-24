@@ -4,7 +4,7 @@ build_upload_manifest.py
 Lists exactly the files the web app needs, so a repository copy can run it without the 4 GB of luna runs and
 2.4 GB of LLM calls. Writes, under upload_manifest/ (project root):
 
-  manifest_git.txt      files to commit: per-run summary files, seed_ndcg5.json, the LLM text the 🤖 LLM
+  manifest_git.txt      files to commit: per-run summary files, seed_ndcg5.json, seed_ap20.json, the LLM text the 🤖 LLM
                         Experiments page reads (per-seed files for the core seeds only), rerank rankings for the
                         core seeds, the metadata and code the app reads.
   manifest_extra.txt    the per-seed files of the other seeds (FL-ev / own-only / web descriptions, rerank
@@ -24,6 +24,7 @@ import os
 import subprocess
 
 import llm_registry as reg
+import utils_ap as ua
 import utils_llm as ul
 import utils_runs as ur
 
@@ -32,12 +33,13 @@ LUNA = os.path.relpath(ul.LUNA_ROOT, ROOT)          # data/llm_calls_luna
 
 # What the app reads in a run folder (utils_runs / utils_experiments_viz / run_picker / app_sushi).
 RUN_FILES = set(ur.VALID_METRIC_FILES) | {"info.json", "topics_relevant_count_stats.json", "rerank_summary.json",
-                                          ur.SEED_SUMMARY}
+                                          ur.SEED_SUMMARY, ua.AP_SUMMARY}
 
 CODE = [
     "web_app/app_sushi.py", "web_app/utils_experiments_viz.py", "web_app/utils_topics_viz.py",
     "web_app/utils_retrieval.py", "web_app/utils_ecf_inspector.py", "web_app/utils_runs.py",
-    "web_app/utils_llm.py", "web_app/llm_registry.py", "web_app/run_picker.py",
+    "web_app/utils_llm.py", "web_app/llm_registry.py", "web_app/run_picker.py", "web_app/utils_ap.py",
+    "web_app/utils_stats.py",
     "web_app/build_seed_summaries.py", "web_app/build_upload_manifest.py",
     "web_app/.streamlit/config.toml", "web_app/Ntcir18SushiOfficialExperimentControlFileV1.1.json",
     "src/augmentation_text.py", "src/run_names.py", "RUN_NAME_MAPPING_LUNA.tsv",
@@ -140,6 +142,11 @@ def main():
                          if ur._seed_files(i.path) and not os.path.isfile(os.path.join(i.path, ur.SEED_SUMMARY))]
     if missing_summaries:
         raise SystemExit(f"{len(missing_summaries)} runs have no {ur.SEED_SUMMARY}: run build_seed_summaries.py first")
+    missing_ap = [n for n, i in ur.scan_runs().items()
+                  if ua.parse_name(n) and os.path.isdir(os.path.join(i.path, "runs"))
+                  and not os.path.isfile(os.path.join(i.path, ua.AP_SUMMARY))]
+    if missing_ap:
+        raise SystemExit(f"{len(missing_ap)} runs have no {ua.AP_SUMMARY}: run build_seed_summaries.py first")
 
     llm_core, llm_extra = llm_files(core_seeds)
     run_core, run_extra = run_files(core_seeds)

@@ -326,6 +326,60 @@ def get_single_run_topic_chart_dataset(run_name: str, subfolder: Optional[str] =
 
     return pd.DataFrame(rows)
 
+@st.cache_data(show_spinner=False)
+def metric_topic_df(run_name: str, metric: str = "ndcg") -> pd.DataFrame:
+    """
+    Per-topic mean of a metric over the run's seeds, with its 95% interval over the seeds.
+    Columns ['Topic', 'Topic Label', 'Value', 'min_ci', 'max_ci', 'n_seeds'].
+    nDCG@5: read from topics_mean_margin.json (the official values, same as get_single_run_topic_chart_dataset).
+    MAP@20 / MAP^u: from seed_ap20.json with the same interval (utils_stats.mean_margin = src/evaluator.py); AP^u
+    uses only the seeds where the topic is defined, and a topic defined in no seed is left out.
+    """
+    cols = ['Topic', 'Topic Label', 'Value', 'min_ci', 'max_ci', 'n_seeds']
+    if metric == "ndcg":
+        df = get_single_run_topic_chart_dataset(run_name)
+        if df.empty:
+            return pd.DataFrame(columns=cols)
+        n = max(ur.count_seeds(resolve_run_folder_path(run_name) or ""), 1)
+        return df.rename(columns={'nDCG': 'Value'}).assign(n_seeds=n)[cols]
+    path = resolve_run_folder_path(run_name) or ""
+    vecs = ur.seed_metric_values(path, metric)
+    if not vecs:
+        return pd.DataFrame(columns=cols)
+    M = np.vstack(list(vecs.values()))
+    if all(np.array_equal(M[0], row, equal_nan=True) for row in M):
+        M = M[:1]                                    # seed-independent for this metric: one value per topic
+    title_map = get_topic_title_map()
+    rows = []
+    for j, t in enumerate(ur.TOPIC_KEYS):
+        col = M[:, j]
+        col = col[~np.isnan(col)]
+        if col.size == 0:
+            continue
+        mean, margin = us.mean_margin(col)
+        rows.append({'Topic': t, 'Topic Label': title_map.get(t, t), 'Value': mean,
+                     'min_ci': max(0.0, mean - margin), 'max_ci': mean + margin, 'n_seeds': int(col.size)})
+    return pd.DataFrame(rows, columns=cols)
+
+
+def metric_overall(run_name: str, metric: str = "ndcg") -> Dict:
+    """Run-level mean of a metric (mean of the per-topic means) and its 95% interval over the topics, plus the
+    topics and seeds it covers. {'na': reason} when the run has no values for the metric."""
+    reason = ur.metric_na_reason(run_name, metric)
+    if reason:
+        return {"na": reason}
+    df = metric_topic_df(run_name, metric)
+    if df.empty:
+        return {"na": "no per-topic values"}
+    if metric == "ndcg":
+        g = load_overall_stats(resolve_run_folder_path(run_name) or "")
+        mean, margin = g.get('mean', 0.0), g.get('margin', 0.0)
+    else:
+        mean, margin = us.mean_margin(df['Value'].to_numpy())
+    return {"mean": mean, "margin": margin, "n_topics": len(df), "n_seeds": int(df['n_seeds'].max()),
+            "missing_topics": [t for t in ur.TOPIC_KEYS if t not in set(df['Topic'])]}
+
+
 def calculate_folder_average(folder_path: str) -> Tuple[Optional[Dict[str, float]], List[str]]:
     """Compute per-topic mean nDCG from all Random*.json files in a folder."""
     if not os.path.exists(folder_path): return None, []
@@ -535,7 +589,8 @@ def get_unified_comparison_dataframe(selected_run_names: List[str]) -> pd.DataFr
         
     return df
 
-def categorize_topics_comparison(df_run_a: pd.DataFrame, df_run_b: pd.DataFrame) -> Dict[str, pd.DataFrame]:
+def categorize_topics_comparison(df_run_a: pd.DataFrame, df_run_b: pd.DataFrame,
+                                 value_col: str = 'nDCG') -> Dict[str, pd.DataFrame]:
     """
     Categorizes topics based on relative performance comparison between Run A and Run B:
     - 'better': Run A topic mean at least 10% better than Run B topic mean (pct_diff >= +0.10)
@@ -545,8 +600,9 @@ def categorize_topics_comparison(df_run_a: pd.DataFrame, df_run_b: pd.DataFrame)
     if df_run_a.empty or df_run_b.empty:
         return {'better': pd.DataFrame(), 'equal': pd.DataFrame(), 'worse': pd.DataFrame()}
 
-    df_a = df_run_a[['Topic', 'Topic Label', 'nDCG']].rename(columns={'nDCG': 'nDCG_A'})
-    df_b = df_run_b[['Topic', 'nDCG']].rename(columns={'nDCG': 'nDCG_B'})
+    # output columns keep the names nDCG_A / nDCG_B whatever the metric
+    df_a = df_run_a[['Topic', 'Topic Label', value_col]].rename(columns={value_col: 'nDCG_A'})
+    df_b = df_run_b[['Topic', value_col]].rename(columns={value_col: 'nDCG_B'})
 
     merged = pd.merge(df_a, df_b, on='Topic', how='inner')
     merged['Diff'] = merged['nDCG_A'] - merged['nDCG_B']
@@ -573,26 +629,31 @@ def categorize_topics_comparison(df_run_a: pd.DataFrame, df_run_b: pd.DataFrame)
 
 
 @st.cache_data(show_spinner="Running the randomization test…")
-def run_significance_test(run_name_a: str, run_name_b: str) -> Dict:
+def run_significance_test(run_name_a: str, run_name_b: str, metric: str = "ndcg") -> Dict:
     """
-    Paired, two-sided randomization test between two runs, over the 45 topics (utils_stats.compare_runs).
-    Each topic's value is its nDCG@5 averaged over the seeds both runs share (a seed-independent run gives its
-    single value; topics with nothing retrieved count as 0). Differences are A - B. The seed counts it returns
-    are descriptive only.
+    Paired, two-sided randomization test between two runs, over the topics (utils_stats.compare_runs).
+    Each topic's value is the metric averaged over the seeds both runs share (a seed-independent run gives its
+    single value; nDCG@5: topics with nothing retrieved count as 0; MAP^u: only pairs defined in both runs).
+    Differences are A - B. The seed counts it returns are descriptive only.
     """
+    reason = ur.metric_na_reason(run_name_a, metric) or ur.metric_na_reason(run_name_b, metric)
+    if reason:
+        which = "A" if ur.metric_na_reason(run_name_a, metric) else "B"
+        return {"error": f"n/a for run {which}: {reason}"}
     folder_a = resolve_run_folder_path(run_name_a) or ""
     folder_b = resolve_run_folder_path(run_name_b) or ""
     if not folder_a or not folder_b:
         return {"error": "Could not resolve run folder paths."}
-    result = us.compare_runs(folder_a, folder_b)
+    result = us.compare_runs(folder_a, folder_b, metric)
     result.pop("topic_diffs", None)
     return result
 
 
 @st.cache_data(show_spinner="Computing seed variance…")
-def compute_seed_variance_df(run_name: str, subfolder: Optional[str] = None) -> pd.DataFrame:
+def compute_seed_variance_df(run_name: str, subfolder: Optional[str] = None, metric: str = "ndcg") -> pd.DataFrame:
     """
-    Computes per-topic nDCG@5 distributions across all available seeds for a single run.
+    Computes per-topic distributions of a metric (utils_runs.METRICS) across all available seeds for a single run.
+    AP^u: only the seeds where the topic is defined; a topic defined in no seed is left out.
     Returns a DataFrame with columns:
         Topic, Topic Title, Mean, Std, Min, Max, Range, N_Seeds, Values
     """
@@ -603,10 +664,10 @@ def compute_seed_variance_df(run_name: str, subfolder: Optional[str] = None) -> 
     title_map = get_topic_title_map()
     topic_scores = defaultdict(list)
 
-    # 1. Per-seed results (Random*.json files, or seed_ndcg5.json)
-    per_seed = ur.seed_topic_values(folder_path)
+    # 1. Per-seed results (Random*.json files or seed_ndcg5.json; seed_ap20.json for MAP@20 / MAP^u)
+    per_seed = ur.seed_metric_values(folder_path, metric)
 
-    if per_seed:
+    if per_seed or metric != "ndcg":
         for vec in per_seed.values():
             for t_key, v in zip(ur.TOPIC_KEYS, vec):
                 if not np.isnan(v):
