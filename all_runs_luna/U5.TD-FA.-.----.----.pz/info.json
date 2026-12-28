@@ -1,0 +1,22 @@
+{
+  "query_type": "TD",
+  "table": "FLOPTCV",
+  "config": "-.----.-.z1",
+  "column": "FL",
+  "query_variant": "FL",
+  "query_set": "opt_all",
+  "folder_label": "floptcv",
+  "seeds": null,
+  "llm_root": "data/llm_calls_luna/opt_cv",
+  "query_root": "data/llm_calls_luna/opt_all",
+  "colbert": "exact MaxSim, top 100",
+  "fusion": {
+    "allfl_rankers": [
+      "BM25",
+      "ColBERT",
+      "Embeddings"
+    ],
+    "allfl_weights": "all 1.0; ties by rank in Embeddings, then BM25, then ColBERT",
+    "partner_weight": null
+  }
+}

@@ -1,0 +1,21 @@
+{
+  "query_type": "T",
+  "table": "PLAIN",
+  "config": "-.----.-.x1",
+  "column": "CT",
+  "query_variant": "CT",
+  "query_set": "opt_cv",
+  "folder_label": "plain",
+  "seeds": null,
+  "llm_root": null,
+  "query_root": "data/llm_calls_luna/opt_cv",
+  "colbert": "exact MaxSim, top 100",
+  "fusion": {
+    "allfl_rankers": [
+      "BM25",
+      "ColBERT"
+    ],
+    "allfl_weights": "all 1.0; ties by rank in Embeddings, then BM25, then ColBERT",
+    "partner_weight": null
+  }
+}

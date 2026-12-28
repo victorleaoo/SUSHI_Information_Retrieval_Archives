@@ -1,0 +1,21 @@
+{
+  "query_type": "T",
+  "table": "FDQF",
+  "config": "-.----.-.x1",
+  "column": "FL",
+  "query_variant": "FL",
+  "query_set": "hw",
+  "folder_label": "fdqf",
+  "seeds": null,
+  "llm_root": "data/llm_calls_luna/d2q_f",
+  "query_root": "data/llm_calls_luna/hw",
+  "colbert": "exact MaxSim, top 100",
+  "fusion": {
+    "allfl_rankers": [
+      "BM25",
+      "ColBERT"
+    ],
+    "allfl_weights": "all 1.0; ties by rank in Embeddings, then BM25, then ColBERT",
+    "partner_weight": null
+  }
+}
