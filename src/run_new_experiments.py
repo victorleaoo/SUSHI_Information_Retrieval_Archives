@@ -64,6 +64,7 @@ from tqdm import tqdm
 
 from run_generator import RunGenerator, RANDOM_SEED_LIST, RESULTS_PATH, Style, PROJECT_ROOT
 from hybrid_models import perform_hybrid_fusion
+from run_names import legacy_to_evia
 
 # ---------------------------------------------------------------------------
 # Field sets & query fields
@@ -84,7 +85,7 @@ QUERY_FIELD_ID_BASE = {'T': 0, 'TD': 30, 'TDN': 60}
 # ---------------------------------------------------------------------------
 
 def make_output_folder(name: str) -> str:
-    path = os.path.join(PROJECT_ROOT, 'all_runs', name)
+    path = os.path.join(PROJECT_ROOT, 'all_runs', legacy_to_evia(name))   # element 5 in four characters: s--2
     os.makedirs(path, exist_ok=True)
     return path
 
@@ -538,7 +539,7 @@ def is_experiment_done(name):
     skip it forever, even though it has no results in it. Checking for the
     marker file avoids that trap.
     """
-    folder = os.path.join(PROJECT_ROOT, 'all_runs', name)
+    folder = os.path.join(PROJECT_ROOT, 'all_runs', legacy_to_evia(name))
     return any(os.path.isfile(os.path.join(folder, marker)) for marker in DONE_MARKER_FILES)
 
 

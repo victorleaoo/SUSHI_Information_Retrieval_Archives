@@ -36,7 +36,7 @@ from urllib.parse import urlparse
 from src.dspy_experiments.common import LUNA_ROOT, PROJECT_ROOT, load_folders, load_json, log, save_json
 
 sys.path.insert(0, os.path.join(PROJECT_ROOT, "src"))
-from run_names import decode_llm, is_llm_name  # noqa: E402
+from run_names import decode_llm, nine_part  # noqa: E402
 
 BACKUP_ROOT = os.path.join(LUNA_ROOT, "_pre_leak_fix")
 RUNS_ROOT = os.path.join(PROJECT_ROOT, "all_runs_luna")
@@ -62,9 +62,9 @@ BACKUP_GLOBS = [
 # ---------------------------------------------------------------- which runs change
 def fix_of(name):
     """'FL', 'web', 'FL+web' or None: what of the fixes changes this run (T and TD only)."""
-    if not is_llm_name(name):
+    if not nine_part(name):
         return None
-    parts = name.split(".")
+    parts = nine_part(name).split(".")
     sample, qt = parts[0], parts[1]
     table, column, query_set, reranker = decode_llm(*parts[6:])
     if qt not in QTS or reranker:
@@ -82,7 +82,7 @@ def metrics_files(folder):
 
 def cmd_runs(apply):
     names = sorted(n for n in os.listdir(RUNS_ROOT) if os.path.isdir(os.path.join(RUNS_ROOT, n)) and fix_of(n))
-    by = collections.Counter((n.split(".")[0], n.split(".")[1], fix_of(n)) for n in names)
+    by = collections.Counter((n.split(".")[0], n.split(".")[1][:3], fix_of(n)) for n in names)
     pairs = sum(len(metrics_files(os.path.join(RUNS_ROOT, n))) for n in names)
     for key, n in sorted(by.items()):
         print(f"  {' '.join(key):<20} {n:>4} runs")

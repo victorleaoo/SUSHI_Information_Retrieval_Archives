@@ -54,7 +54,7 @@ from src.dspy_experiments.common import (CTX, LUNA_ROOT, PROJECT_ROOT, QUERY_TYP
 from src.dspy_experiments.stats import ALPHA, holm, paired, topic_means
 from src.dspy_experiments.signatures import (RerankFolders, RerankFoldersByLabel, ok_permutation, refined,
                                              repair_permutation, run_batch)
-from src.run_names import RERANK_CODE, decode_llm, is_llm_name, old_to_new, run_name
+from src.run_names import RERANK_CODE, decode_llm, folder_name, nine_part, old_to_new, run_name
 
 SRC_DIR = os.path.join(PROJECT_ROOT, "src")
 RUNS_ROOT = os.path.join(PROJECT_ROOT, "all_runs_luna")
@@ -102,8 +102,8 @@ def query_set_of(name, info):
     llm_root: that is the folder side's set. Check what it finds with --list."""
     if info.get("query_set") in QUERY_SET_TAGS.values():
         return info["query_set"]
-    if is_llm_name(name):
-        return QUERY_SET_TAGS[decode_llm(*name.split(".")[-3:])[2]]
+    if nine_part(name):
+        return QUERY_SET_TAGS[decode_llm(*nine_part(name).split(".")[-3:])[2]]
     if info.get("query_root"):
         last = os.path.basename(os.path.normpath(info["query_root"]))
         if last in QUERY_SET_TAGS:
@@ -248,8 +248,8 @@ def load_picks(wanted=None):
     if decision is None:
         raise SystemExit("Run --select first")
     picks = [p for p in decision["picks"] if not wanted or p["pick"] in wanted]
-    for p in picks:  # picks made before the runs were renamed (RUN_NAME_MAPPING_LUNA.tsv) name them the old way
-        p["runs"] = {qt: r if is_llm_name(r) else old_to_new(r) for qt, r in p["runs"].items()}
+    for p in picks:  # picks made before the runs were renamed (twice) name them the old way
+        p["runs"] = {qt: folder_name(nine_part(r) or old_to_new(r)) for qt, r in p["runs"].items()}
     return picks + [plan_stage(n) for n in PLAN_STAGES if not wanted or n in wanted]
 
 
@@ -371,14 +371,14 @@ class Context:
 
 
 def reranked_name(first, suffix):
-    """The reranked run's name: the first stage's, with its reranker segment set to the reranker's code
-    (RUN_NOTATION.md §5: ...gv.--G-P.- -> ...gv.--G-P.R); None for a reranker with no code (RRM)."""
+    """The reranked run's name: the first stage's with the reranker's code at the end
+    (U5.TD---.W.TOGS.s--2.gc -> U5.TD---.W.TOGS.s--2.gc.R); None for a reranker with no code (RRM)."""
     if suffix not in RERANK_CODE:
         return None
-    parts = first.split(".")
-    if not is_llm_name(first) or parts[-1] != RERANK_CODE[None]:
-        raise SystemExit(f"{first}: not the 9-segment name of a first stage (no reranker)")
-    return ".".join(parts[:-1] + [RERANK_CODE[suffix]])
+    parts = (nine_part(first) or "").split(".")
+    if parts[-1] != RERANK_CODE[None]:
+        raise SystemExit(f"{first}: not the name of a first stage (no reranker)")
+    return folder_name(".".join(parts[:-1] + [RERANK_CODE[suffix]]))
 
 
 def out_folder(first, suffix, sub=""):

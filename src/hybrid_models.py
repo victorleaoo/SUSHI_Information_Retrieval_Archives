@@ -3,7 +3,7 @@ from tqdm import tqdm
 
 from run_generator import RunGenerator, Style, RANDOM_SEED_LIST, RESULTS_PATH
 
-def perform_hybrid_fusion(results_a, results_b, k=0, weight_a=1.0, weight_b=0.65):
+def perform_hybrid_fusion(results_a, results_b, k=0, weight_a=1.0, weight_b=0.65, digits=None):
     """
     Combines two lists of results using Weighted Reciprocal Rank Fusion.
     
@@ -13,6 +13,8 @@ def perform_hybrid_fusion(results_a, results_b, k=0, weight_a=1.0, weight_b=0.65
         k (int): RRF constant (default 0).
         weight_a (float): Weight for results_a (default 1.0).
         weight_b (float): Weight for results_b (default 0.65).
+        digits (int): Round the scores to this many decimals, so equal sums of reciprocals that differ in the last
+            bit (1/2 + 1/12 and 1/3 + 1/4) are ties. Ties keep the order of results_a. Default: no rounding.
 
     Returns:
         list: The merged results.
@@ -40,7 +42,8 @@ def perform_hybrid_fusion(results_a, results_b, k=0, weight_a=1.0, weight_b=0.65
         add_scores(list_b, weight_b)
 
         # Sort by accumulated score
-        sorted_docs = sorted(scores.items(), key=lambda x: x[1], reverse=True)
+        sorted_docs = sorted(scores.items(), key=lambda x: x[1] if digits is None else round(x[1], digits),
+                             reverse=True)
         final_list = [doc for doc, score in sorted_docs]
         
         merged_results.append({'Id': topic_id, 'RankedList': final_list})

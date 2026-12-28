@@ -57,6 +57,20 @@ data/llm_calls_luna/programs/folder_desc/
 all_runs_luna_pre_leak_fix/
 data/llm_calls_luna/_pre_leak_fix/
 
+# backups of the 2026-12-12 FRUS fix (reports/frus_fix_commands.md)
+all_runs_luna_pre_frus_fix/
+data/llm_calls_luna/_pre_frus_fix/
+
 # NARA's Records Classification Handbook PDFs (1963, 1965; on NARA's site): only their text is committed
 # (snc_files/handbook_<year>_pages.json, src/dspy_experiments/handbook.py)
 data/folders_metadata/snc_files/*.pdf
+
+# Paper analysis: only the shared write-ups are committed; working notes and scripts stay local
+paper_analysis/*
+!paper_analysis/RQ1_analysis.md
+!paper_analysis/RQ2_analysis.md
+!paper_analysis/new_metric.md
+
+# Runs left out (scripts/rename_runs_six.py, 2026-12-27): HyDE, handbook, two baselines, the ColBERT + embeddings
+# fusion (n1), and the c1 fusions, whose name would collide. Local only
+runs_not_covered/

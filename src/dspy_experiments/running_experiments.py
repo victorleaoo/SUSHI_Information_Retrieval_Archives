@@ -30,8 +30,8 @@ Query columns: BASE = the plain query, no generated text (PLAIN.BASE is the no-L
 it measures that table's folder text alone), DOC = the 3 hypothetical passages, FL = the predicted filing (label_text +
 subject_terms), DOCFL = both (run_generator's 'AUG'), CT = core themes + related concepts.
 
-Output: <out>/U5.<QF>.<config>.<folder text>.<query text>.-/ (run_names.py, RUN_NOTATION.md §5; e.g. PLAIN/BASE
-is `--.-----.-`, FLEV/CT is `gv.--G--.-`, FLEV/CT on the opt_cv set `gv.--G-P.-`) with one metrics JSON per seed (the
+Output: <out>/<run name>/ (run_names.run_name, the six-element notation of the paper; e.g. TD, W.TOFS.s---2.c:
+PLAIN/BASE is U5.TD---.W.TOFS.s--2.fc, FLEV/CT on the opt_cv set U5.TD-GP.W.TOVS.s--2.vc) with one metrics JSON per seed (the
 resume marker), the top-20 folder ranking per seed under runs/, and the evaluator's aggregates.
 
 Every generation is read from a set directory under --luna-root (data/llm_calls_luna):
@@ -44,7 +44,7 @@ Every generation is read from a set directory under --luna-root (data/llm_calls_
            the prompt optimized on the other fold
   opt_all  GEPA on all 45 topics (in-sample)                              .QALL
   web      hand-written Core Themes with web notes (Step 9): CT only,     .QWEB
-           on PLAIN, FLAUG, FLEV, FW and FWEV, uniform sample only (SET_SCOPE)
+           on PLAIN, FLAUG, FLEV, FLEVOWN, FW and FWEV, uniform sample only (SET_SCOPE)
   handbook Filing with each code's Records Classification Handbook        .QHB
            entry (handbook.py): FL and DOCFL only (DOCFL with hw's HyDE passages), on PLAIN, FLAUG and FLEV,
            uniform sample only (SET_SCOPE)
@@ -61,10 +61,15 @@ run names start with K5 instead of U5, and only FLEV and FWEV are allowed. They 
 search every folder's label and no sampled document, so the sample reaches these runs only through
 the descriptions; PLAIN's and FLAUG's ALLFL runs are the same under either sampling.
 
+Equal-weight ALLFL fusions (2026-12-26, reports/allfl_fusion_runs.md, scripts/run_allfl_fusion.sh): -.----.-.x1/y1/z1/n1
+rank the folders by a fusion of the ALLFL rankers (src/allfl_fusion.py), and W.TOFS.s---2.x1/y1/z1/n1/b1/c1/e1 fuse the
+document side with an ALLFL list at weight 1.0 instead of 0.65. They run only when named in --configs. --one-pass
+answers every --query-set from the same indexes, instead of building them again for each set.
+
 How it differs from run_new_experiments.py (same numbers, much less work):
   - Loop order is seed -> index -> (query type x query variant). Each distinct index
     (BM25 untuned/tuned TOFS, BM25 F, Embeddings TOFS, ColBERT TOFS; plain and FL-aug label)
-    is built once per seed and answers every query; C/E/W/W.c/W.s---2.c are derived from
+    is built once per seed and answers every query; C/E/W/W.c/W.s---2.-/W.s---2.c are derived from
     the same raw rankings by the existing RRF / expansion / hybrid-fusion code.
   - The ALLFL rankers (plain, FL-aug) are seed-independent: computed once, and reused as
     the hybrid partner for every seed.
@@ -117,6 +122,7 @@ SRC_DIR = os.path.join(PROJECT_ROOT, "src")
 LAUNCH_DIR = os.getcwd()  # relative --luna-root / --out resolve against this, not src/
 sys.path.insert(0, SRC_DIR)
 os.chdir(SRC_DIR)
+from allfl_fusion import ALLFL_FUSIONS, allfl_components, fuse_allfl  # noqa: E402
 from hybrid_models import perform_hybrid_fusion  # noqa: E402
 from models import BM25Model, EmbeddingsModel, get_best_device  # noqa: E402
 from pylate import models as pylate_models  # noqa: E402
@@ -191,8 +197,12 @@ QUERY_FREE = {"BASE"}  # the plain-query column: the same for every query set, r
 # A query set with text for some columns only, run on some tables only: set -> (tables, columns). Step 9's
 # web notes reached Core Themes alone, and run where web_search.md 9.5 compares them, on the uniform sample.
 # Every other set has every column of every table. Mirrored in build_luna_tables.
-SET_SCOPE = {"web": ({"PLAIN", "FLAUG", "FLEV", "FW", "FWEV"}, {"CT"}),
+SET_SCOPE = {"web": ({"PLAIN", "FLAUG", "FLEV", "FLEVOWN", "FW", "FWEV"}, {"CT"}),     # FLEVOWN: 2026-12-18, RQ2 n/a cells
              "handbook": ({"PLAIN", "FLAUG", "FLEV"}, {"FL", "DOCFL"})}     # 2026-12-05, reports/handbook_fl.md
+
+# --one-pass takes every table and every set at once: the GEPA sets then keep to the tables they were run on.
+_GEPA_TABLES = {"PLAIN", "FLAUG", "FLEV", "FLEVOWN", "FLOPTCV", "FLOPTALL"}
+ONE_PASS_TABLES = {"opt_cv": _GEPA_TABLES, "opt_all": _GEPA_TABLES}
 
 
 def in_scope(query_set, table, column):
@@ -215,6 +225,9 @@ RRF_NAME = {"bm25F": "bm25", "bm25u": "bm25", "bm25t": "bm25", "emb": "embedding
 RANKER_NAMES = {"bm25F": "BM25 F", "bm25u": "BM25 TOFS", "bm25t": "BM25-tuned TOFS", "emb": "Embeddings TOFS",
                 "colbert": "ColBERT TOFS"}
 ALLFL_NAMES = {"b": "BM25", "c": "ColBERT", "e": "Embeddings"}
+ALLFL_NAMES.update({key: f"RRF({', '.join(ALLFL_NAMES[r] for r in rankers)}; equal weights)"
+                    for key, rankers in ALLFL_FUSIONS.items()})
+PARTNER_WEIGHT = 0.65  # perform_hybrid_fusion's default (document side 1.0); a config's partner_weight replaces it
 
 W = ["bm25t", "emb", "colbert"]  # same order as run_new_experiments' models list
 CONFIGS = {
@@ -224,11 +237,18 @@ CONFIGS = {
     "E.TOFS.-.-": {"rankers": ["emb"]},
     "W.TOFS.-.-": {"rankers": W},
     "W.TOFS.-.c": {"rankers": W, "partner": "c"},
+    # 2026-12-13: propagation without ALLFL, the third cell of the propagation x ALLFL grid on W
+    "W.TOFS.s---2.-": {"rankers": W, "expansion": ["similar_snc"]},
     "W.TOFS.s---2.c": {"rankers": W, "expansion": ["similar_snc"], "partner": "c"},
     "-.----.-.b": {"allfl": "b"},
     "-.----.-.c": {"allfl": "c"},
     "-.----.-.e": {"allfl": "e"},
 }
+DEFAULT_CONFIGS = list(CONFIGS)  # the equal-weight fusions below run only when named in --configs
+CONFIGS.update({f"-.----.-.{key}": {"allfl": key} for key in ALLFL_FUSIONS})
+CONFIGS.update({f"W.TOFS.s---2.{code}": {"rankers": W, "expansion": ["similar_snc"], "partner": key,
+                                         "partner_weight": 1.0}
+                for code, key in [*((k, k) for k in ALLFL_FUSIONS), ("b1", "b"), ("c1", "c"), ("e1", "e")]})
 
 
 # ---------------------------------------------------------------------------
@@ -247,13 +267,13 @@ class Experiment:
 
     @property
     def name(self):
-        # RUN_NOTATION.md §5; run_names takes the set by its suffix code (QCV, QALL, QWEB; hw = none)
+        # run_names takes the set by its suffix code (QCV, QALL, QWEB; hw = none)
         return run_name(self.prefix, QT_TAGS[self.qt], self.config, self.table, self.column,
                         QUERY_SETS[self.query_set].lstrip(".") or "hw")
 
     @property
     def query(self):
-        return self.qt, QUERY_VARIANTS[self.column]
+        return self.qt, QUERY_VARIANTS[self.column], self.query_set
 
     @property
     def label(self):
@@ -307,7 +327,8 @@ def describe(cfg):
     if cfg.get("expansion"):
         parts.append(f"{'+'.join(cfg['expansion'])} expansion")
     if "partner" in cfg:
-        parts.append(f"hybrid w/ ALLFL {ALLFL_NAMES[cfg['partner']]}")
+        weight = f" at weight {cfg['partner_weight']}" if "partner_weight" in cfg else ""
+        parts.append(f"hybrid w/ ALLFL {ALLFL_NAMES[cfg['partner']]}{weight}")
     return " -> ".join(parts)
 
 
@@ -331,23 +352,31 @@ def timed(what):
 
 
 def query_names(queries):
-    return ", ".join(f"{qt}/{variant or 'plain'}" for qt, variant in sorted(queries, key=str))
+    return ", ".join("/".join([qt, variant or "plain", *(s for s in query_set if s != "hw")])
+                     for qt, variant, *query_set in sorted(queries, key=str))
 
 
 class Progress:
     """tqdm's bar over the pending (experiment, seed) pairs, written as a log line: the nohup
     log is a file, where tqdm's carriage-return redraws would pile up into one line."""
 
-    def __init__(self, total):
+    def __init__(self, total, overall=None, name="this set"):
         self.total = total
         self.done = 0
         self.t0 = time.time()
+        self.overall = overall  # the whole command's Progress, updated with this one
+        self.name = name
 
     def update(self, n=1):
         self.done += n
+        if self.overall is not None:
+            self.overall.update(n)
 
     def __str__(self):
-        return tqdm.format_meter(self.done, self.total, time.time() - self.t0, ncols=110, unit="run")
+        line = f"{self.name}: " + tqdm.format_meter(self.done, self.total, time.time() - self.t0, ncols=110, unit="run")
+        if self.overall is not None:
+            line += f"\n  {self.overall} | {self.overall.total - self.overall.done} pairs left"
+        return line
 
 
 # ---------------------------------------------------------------------------
@@ -472,6 +501,8 @@ class Engine:
         self.topics = self.gen.loader.get_topics()
         self.topic_ids = [t["ID"] for t in self.topics]
 
+        self._sets = {}  # query set -> its (hip, ct) expansions, one entry per set loaded
+        self._queries = {}
         self._folder_sides = {}  # seed-independent description file -> valid descriptions, loaded on first use
         self._topic_split = None
         self._emb = None
@@ -505,7 +536,7 @@ class Engine:
                              if (has_hip and t not in self.hip[qt]) or (has_ct and t not in self.ct[qt]))
             if missing:
                 log(f"  {qt}: no generated text for {missing}, using the plain query for them")
-        self._queries = {}
+        self._sets[query_set] = (self.hip, self.ct)
 
     @staticmethod
     def _load(path):
@@ -598,10 +629,13 @@ class Engine:
             return {k: self._merge({s: tree[k] for s, tree in parts.items()}) for k in first}
         return [parts[self.topic_split[tid]][i] for i, tid in enumerate(self.topic_ids)]
 
-    def query_text(self, qt, variant, topic):
-        """Same text RunGenerator.produce_topics_results / get_augmented_query build."""
-        key = (qt, variant, topic["ID"])
+    def query_text(self, qt, variant, topic, query_set=None):
+        """Same text RunGenerator.produce_topics_results / get_augmented_query build. query_set: any loaded set
+        (default: the last one loaded)."""
+        query_set = query_set or self.query_set
+        key = (qt, variant, query_set, topic["ID"])
         if key not in self._queries:
+            hip, ct = self._sets[query_set]
             title, desc, narr = (topic.get(f, "") for f in ("TITLE", "DESCRIPTION", "NARRATIVE"))
             if qt == "TDN":
                 query = f"{title}. {desc}. {narr}".strip()
@@ -610,9 +644,9 @@ class Engine:
             else:
                 query = title.strip()
             if variant == "CT":
-                aug = build_core_themes_augmentation_text(self.ct[qt].get(topic["ID"], {}))
+                aug = build_core_themes_augmentation_text(ct[qt].get(topic["ID"], {}))
             elif variant:
-                aug = build_augmentation_text(self.hip[qt].get(topic["ID"], {}), variant)
+                aug = build_augmentation_text(hip[qt].get(topic["ID"], {}), variant)
             else:
                 aug = ""
             self._queries[key] = f"{query}. {aug}".strip() if aug else query
@@ -648,7 +682,7 @@ class Engine:
         return self._colbert
 
     def raw_rankings(self, spec, data, queries, where, topics=None):
-        """{(qt, variant): [doc DataFrame per topic]} for one index built from `data`; with `topics`,
+        """{(qt, variant, query set): [doc DataFrame per topic]} for one index built from `data`; with `topics`,
         only those are searched (None for the others)."""
         kind, fields, tuned = spec
         name = f"{kind}{'-tuned' if tuned else ''} on {'+'.join(fields)}"
@@ -662,7 +696,7 @@ class Engine:
             model.train(data)
         t_index = time.time() - t0
         searched = [t for t in self.topics if topics is None or t["ID"] in topics]
-        out = {q: [model.search(self.query_text(q[0], q[1], t)) if topics is None or t["ID"] in topics else None
+        out = {q: [model.search(self.query_text(q[0], q[1], t, *q[2:])) if topics is None or t["ID"] in topics else None
                    for t in self.topics] for q in sorted(queries, key=str)}
         drop_terrier_dirs(dirs)
         log(f"  {where} | {name}: index {len(data)} docs ({t_index:.1f}s), searched {len(queries)} queries "
@@ -691,22 +725,47 @@ class Engine:
 
     def allfl_lists(self, needed, label, seed, where):
         """needed: {allfl key: {query}} -> {(allfl key, query): results} on the label's ALLFL index
-        (seed: which evidence descriptions, for a per-seed label)"""
+        (seed: which evidence descriptions, for a per-seed label). A fusion key (x1, ...) is fused from the lists
+        of its single rankers, which are searched once even when they are needed themselves."""
         if not needed:
             return {}
+        singles = defaultdict(set)
+        for key, queries in needed.items():
+            for single in allfl_components(key):
+                singles[single] |= queries
 
         def on(descriptions, tag, topics):
             data = self.training_data(allfl=True, folder_aug=descriptions)
             out = {}
-            for key, queries in sorted(needed.items()):
+            for key, queries in sorted(singles.items()):
                 raw = self.raw_rankings(ALLFL_RANKERS[key], data, queries, f"{tag} ALLFL-{key}", topics)
                 for q, dfs in raw.items():
                     out[(key, q)] = [None if df is None else {"Id": tid, "RankedList": self.folder_ranking(df, [])}
                                      for tid, df in zip(self.topic_ids, dfs)]
+            for key in sorted(set(needed) & set(ALLFL_FUSIONS)):
+                for q in needed[key]:
+                    parts = {single: out[(single, q)] for single in allfl_components(key)}
+                    out[(key, q)] = [
+                        None if any(p[i] is None for p in parts.values()) else
+                        {"Id": tid, "RankedList": fuse_allfl({k: p[i]["RankedList"] for k, p in parts.items()})}
+                        for i, tid in enumerate(self.topic_ids)]
             return out
         return self.per_split(label, seed, on, where)
 
-    def derive_doc(self, cfg, raw, query, partner=None):
+    def derive_doc(self, cfg, raw, query, partner=None, cache=None):
+        """cache: a dict for one `raw`, so configs that differ only in the ALLFL partner share the document side."""
+        key = (tuple(cfg["rankers"]), tuple(cfg.get("expansion", [])), query)
+        results = cache.get(key) if cache is not None else None
+        if results is None:
+            results = self._doc_side(cfg, raw, query)
+            if cache is not None:
+                cache[key] = results
+        if partner is None:
+            return results
+        return perform_hybrid_fusion(results, partner, weight_b=cfg.get("partner_weight", PARTNER_WEIGHT),
+                                     digits=12 if "partner_weight" in cfg else None)
+
+    def _doc_side(self, cfg, raw, query):
         results = []
         for i, tid in enumerate(self.topic_ids):
             maps = {RRF_NAME[k]: raw[k][query][i] for k in cfg["rankers"]}
@@ -716,7 +775,7 @@ class Engine:
             else:
                 docs = next(iter(maps.values()))
             results.append({"Id": tid, "RankedList": self.folder_ranking(docs, cfg.get("expansion", []))})
-        return perform_hybrid_fusion(results, partner) if partner is not None else results
+        return results
 
     # -- output -------------------------------------------------------------
 
@@ -735,8 +794,13 @@ class Engine:
                 "column": exp.column, "query_variant": QUERY_VARIANTS[exp.column],
                 "query_set": exp.query_set, "folder_label": exp.label, "seeds": exp.seeds or None,
                 "llm_root": os.path.relpath(folder_root, PROJECT_ROOT) if folder_root else None,
-                "query_root": os.path.relpath(self.query_root, PROJECT_ROOT),
+                "query_root": os.path.relpath(os.path.join(self.luna_root, exp.query_set), PROJECT_ROOT),
                 "colbert": "exact MaxSim, top 100"}
+        if exp.config not in DEFAULT_CONFIGS:
+            key = exp.cfg.get("allfl") or exp.cfg["partner"]
+            info["fusion"] = {"allfl_rankers": [ALLFL_NAMES[r] for r in allfl_components(key)],
+                              "allfl_weights": "all 1.0; ties by rank in Embeddings, then BM25, then ColBERT",
+                              "partner_weight": exp.cfg.get("partner_weight")}
         if self.sampling != "uniform":  # U5 info.json files stay as they were
             info["sampling"] = self.sampling
         if self.fixes:  # likewise the runs without fixes
@@ -815,12 +879,14 @@ def write_by_config(engine, where, exps, seed, results, progress):
         log(f"  {progress}")
 
 
-def run(engine, exps, seeds):
+def run(engine, exps, seeds, overall=None):
+    """overall: a Progress over every query set of the process (main), so each config line also shows how many
+    pairs are left in the whole command, not only in this set."""
     t_start = time.time()
     pending = pending_by_seed(engine, exps, seeds)
     seeded = [s for s in seeds if pending.get(s)]
     n_pairs = sum(len(v) for v in pending.values())
-    progress = Progress(n_pairs)
+    progress = Progress(n_pairs, overall)
     log(f"plan: {len(exps)} experiments, {n_pairs} (experiment, seed) pairs pending: "
         f"{len(pending.get(None, []))} seed-independent + {n_pairs - len(pending.get(None, []))} over "
         f"{len(seeded)} seeds {seeded}")
@@ -881,10 +947,11 @@ def run(engine, exps, seeds):
                 raw = engine.doc_rankings(label, rankers, where, seed)
                 todo = [e for e in pending[seed] if e.label == label and "allfl" not in e.cfg]
                 lists = seed_allfl[label] if per_seed(label) else allfl.get(label, {})
+                doc_side = {}
 
                 def derived(exp):  # RRF / expansion / hybrid from the raw rankings above
                     partner = lists[(exp.cfg["partner"], exp.query)] if "partner" in exp.cfg else None
-                    return engine.derive_doc(exp.cfg, raw, exp.query, partner)
+                    return engine.derive_doc(exp.cfg, raw, exp.query, partner, doc_side)
 
                 write_by_config(engine, where, todo, seed, derived, progress)
                 del raw
@@ -921,7 +988,8 @@ def dry_run(engine, exps, seeds):
     for seed in seeds:
         if pending.get(seed):
             doc, flev, _ = plan_seed(pending[seed])
-            builds += sum(len(r) for r in doc.values()) + sum(len(k) for k in flev.values())
+            builds += sum(len(r) for r in doc.values()) + sum(
+                len({single for key in keys for single in allfl_components(key)}) for keys in flev.values())
     print(f"\n{len(exps)} experiments; {sum(len(v) for v in pending.values())} (experiment, seed) pairs pending")
     print(f"index builds: ~{builds} seeded (x2 for a cross-validated label) + the seed-independent ALLFL ones")
     for label in sorted({e.label for e in exps if per_seed(e.label)}):
@@ -1035,13 +1103,16 @@ def main():
     ap.add_argument("--sampling", default="uniform", choices=list(SAMPLINGS),
                     help="the sample the evidence descriptions were grounded in: uniform (U5 runs) or uneven "
                          "(K5 runs, FLEV and FWEV only)")
-    ap.add_argument("--configs", type=config_list, default=list(CONFIGS),
-                    help="comma-separated; write it as --configs=... since the ALLFL names start with '-' "
+    ap.add_argument("--configs", type=config_list, default=DEFAULT_CONFIGS,
+                    help="default: all but the equal-weight fusions. Comma-separated; write it as --configs=... since the ALLFL names start with '-' "
                          f"(choices: {','.join(CONFIGS)})")
     ap.add_argument("--seeds", nargs="+", type=int, default=RANDOM_SEED_LIST)
     ap.add_argument("--query-set", nargs="+", default=["hw"], choices=list(QUERY_SETS),
                     help="prompts behind the query expansions: <luna-root>/<set>/query_expansion/; several "
                          "sets run one after the other, sharing the loaded models")
+    ap.add_argument("--one-pass", action="store_true",
+                    help="answer every --query-set from the same indexes (built once per seed) instead of one set "
+                         "after the other; same runs, fewer index builds")
     ap.add_argument("--luna-root", default=LUNA_ROOT,
                     help="one directory per set (hw/, opt_cv/, opt_all/): query side per --query-set, "
                          "folder side per FOLDER_SIDES")
@@ -1107,7 +1178,29 @@ def main():
         if args.sampling != "uniform":
             ap.error("--parity-check compares with RunGenerator on the uniform sample: leave out --sampling")
         sys.exit(0 if parity_check(engine, seeds[0]) else 1)
-    for query_set in query_sets:
+    if args.one_pass:
+        exps = []
+        for query_set in query_sets:
+            engine.use_query_set(query_set)
+            tables = [t for t in args.tables if t in ONE_PASS_TABLES.get(query_set, TABLES)]
+            exps += build_experiments(args.query_types, tables, args.configs, seeds, evidence, query_set, prefix,
+                                      args.evidence_doc_side)
+        log(f"=== one pass over the query sets {', '.join(query_sets)} ===")
+        (dry_run if args.dry_run else run)(engine, exps, seeds)
+        log("done")
+        return
+    overall = None
+    if not args.dry_run:
+        per_set = {qs: sum(len(v) for v in pending_by_seed(
+            engine, build_experiments(args.query_types, args.tables, args.configs, seeds, evidence, qs, prefix,
+                                      args.evidence_doc_side), seeds).values()) for qs in query_sets}
+        overall = Progress(sum(per_set.values()), name="whole command")
+        log(f"whole command: {overall.total} (experiment, seed) pairs pending: "
+            + ", ".join(f"{qs} {n}" for qs, n in per_set.items()))
+    for k, query_set in enumerate(query_sets, 1):
+        if overall is not None:
+            log(f"=== query set {k}/{len(query_sets)}: {query_set} | whole command: {overall.done}/{overall.total} "
+                f"pairs done, {overall.total - overall.done} left ===")
         if query_set != engine.query_set:
             with timed(f"loaded the {query_set} query expansions"):
                 engine.use_query_set(query_set)
@@ -1117,7 +1210,7 @@ def main():
         if args.dry_run:
             dry_run(engine, exps, seeds)
             continue
-        run(engine, exps, seeds)
+        run(engine, exps, seeds, overall)
     log("done")
 
 

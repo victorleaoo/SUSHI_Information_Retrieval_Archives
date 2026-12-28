@@ -23,9 +23,14 @@ import collections
 import glob
 import json
 import os
+import sys
 from typing import Dict, List, Optional
 
 PROJECT_ROOT = os.path.abspath(os.path.join(os.path.dirname(os.path.abspath(__file__)), ".."))
+if os.path.join(PROJECT_ROOT, "src") not in sys.path:
+    sys.path.insert(0, os.path.join(PROJECT_ROOT, "src"))
+import run_names as rn  # noqa: E402
+
 QRELS = os.path.join(PROJECT_ROOT, "qrels", "formal-folder-qrel.txt")
 ECF_DIR = os.path.join(PROJECT_ROOT, "ecf", "random_generated")
 SAMPLE_FILE = {"U5": "ECF_UNIFORM_Random_Seed_{}.json", "K5": "ECF_UNEVEN_Random_Seed_{}.json"}
@@ -62,14 +67,15 @@ def uap(ranking: List[str], rel: set, seen: set) -> Optional[float]:
 
 def has_umap(cfg: str, folder: str) -> bool:
     """Whether the run's rankings depend on the sample.
-    cfg = name segments 2-5 (e.g. "W.TOFS.s---2.c", "-.----.-.e"), folder = segment 6 (folder text)."""
+    cfg = the config of parse_name (e.g. "W.TOFS.s---2.c", "-.----.-.e"), folder = its folder text."""
     return not cfg.startswith("-.") or folder in SAMPLE_TEXTS
 
 
 def parse_name(name: str):
-    """(sampling, query type, config, folder text, query text) of a 9-segment luna run name, else None."""
-    p = name.split(".")
-    if len(p) != 9 or p[0] not in SAMPLE_FILE:
+    """(sampling, query type, config, folder text, query text) of an LLM run, else None: the parts of its nine-segment key
+    (run_names.nine_part), whichever notation the name is in."""
+    p = (rn.nine_part(name) or "").split(".")
+    if p[0] not in SAMPLE_FILE:
         return None
     return p[0], p[1], ".".join(p[2:6]), p[6], p[7]
 

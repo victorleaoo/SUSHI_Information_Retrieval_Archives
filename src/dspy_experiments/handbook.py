@@ -431,13 +431,17 @@ def mean(xs):
 def run_pairs():
     """[(QHB run, hw run, {topic: nDCG@5} QHB, {topic: nDCG@5} hw)] for every QHB run with metrics."""
     from src.dspy_experiments.leak_fix import ndcg5
+    from src.run_names import NOT_COVERED_ROOT, run_dir
     out = []
-    for name in sorted(os.listdir(RUNS_ROOT)):
+    names = set(os.listdir(RUNS_ROOT))
+    if os.path.isdir(os.path.join(NOT_COVERED_ROOT, "handbook")):      # set aside: no code in the paper's notation
+        names |= set(os.listdir(os.path.join(NOT_COVERED_ROOT, "handbook")))
+    for name in sorted(names):
         parts = name.split(".")
         if len(parts) != 9 or parts[7] not in PAIRS:
             continue
         other = ".".join(parts[:7] + [PAIRS[parts[7]]] + parts[8:])
-        new, old = ndcg5(os.path.join(RUNS_ROOT, name)), ndcg5(os.path.join(RUNS_ROOT, other))
+        new, old = ndcg5(run_dir(RUNS_ROOT, name)), ndcg5(run_dir(RUNS_ROOT, other))
         if new and old:
             out.append((name, other, new[0], old[0]))
     return out

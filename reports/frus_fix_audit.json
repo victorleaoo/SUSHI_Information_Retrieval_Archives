@@ -1,0 +1,1751 @@
+{
+  "topics": {
+    "items": 90,
+    "searched_again": 10,
+    "status_after": {
+      "ok": 90
+    },
+    "dropped_after": [],
+    "notes_using_blocked_sites": {
+      "before": {
+        "any blocked site": 10,
+        "FRUS": 10,
+        "NSA": 2
+      },
+      "after": {
+        "any blocked site": 0
+      }
+    },
+    "ngram_overlap": {
+      "before": {
+        "8": {
+          "notes": 25,
+          "examples": {
+            "T18Eval-00011|T": [
+              [
+                "S04296:summary",
+                "the u s embassy in rio de janeiro"
+              ],
+              [
+                "S15332:summary",
+                "the u s embassy in rio de janeiro"
+              ],
+              [
+                "S27287:summary",
+                "the u s embassy in rio de janeiro"
+              ],
+              [
+                "S24572:summary",
+                "the u s embassy in rio de janeiro"
+              ],
+              [
+                "S07003:summary",
+                "the u s embassy in rio de janeiro"
+              ]
+            ],
+            "T18Eval-00011|TD": [
+              [
+                "S04296:summary",
+                "the u s embassy in rio de janeiro"
+              ],
+              [
+                "S04296:summary",
+                "u s embassy in rio de janeiro reported"
+              ],
+              [
+                "S04296:summary",
+                "s embassy in rio de janeiro reported on"
+              ],
+              [
+                "S15332:summary",
+                "the u s embassy in rio de janeiro"
+              ],
+              [
+                "S27287:summary",
+                "the u s embassy in rio de janeiro"
+              ]
+            ],
+            "T18Eval-00034|TD": [
+              [
+                "S07273:ocr",
+                "the united states agency for international development usaid"
+              ],
+              [
+                "S19493:ocr",
+                "by the united states agency for international development"
+              ],
+              [
+                "S18958:ocr",
+                "the united states agency for international development usaid"
+              ],
+              [
+                "S17276:summary",
+                "the united states agency for international development usaid"
+              ],
+              [
+                "S06173:summary",
+                "the united states agency for international development usaid"
+              ]
+            ],
+            "T18Eval-00009|TD": [
+              [
+                "S07358:summary",
+                "recife s o paulo and rio de janeiro"
+              ],
+              [
+                "S18565:summary",
+                "recife s o paulo and rio de janeiro"
+              ]
+            ],
+            "T18Eval-00040|TD": [
+              [
+                "S25507:ocr",
+                "rendezvous and docking with the gemini agena target"
+              ],
+              [
+                "S25507:ocr",
+                "and docking with the gemini agena target vehicle"
+              ],
+              [
+                "S25507:ocr",
+                "docking with the gemini agena target vehicle gatv"
+              ]
+            ],
+            "T18Eval-00035|T": [
+              [
+                "S00780:ocr",
+                "the united nations conference on trade and development"
+              ],
+              [
+                "S00780:ocr",
+                "united nations conference on trade and development unctad"
+              ],
+              [
+                "S15572:ocr",
+                "the united nations conference on trade and development"
+              ],
+              [
+                "S15572:ocr",
+                "united nations conference on trade and development unctad"
+              ],
+              [
+                "S18574:summary",
+                "the united nations conference on trade and development"
+              ]
+            ],
+            "T18Eval-00035|TD": [
+              [
+                "S00780:ocr",
+                "the united nations conference on trade and development"
+              ],
+              [
+                "S00780:ocr",
+                "united nations conference on trade and development unctad"
+              ],
+              [
+                "S15572:ocr",
+                "the united nations conference on trade and development"
+              ],
+              [
+                "S15572:ocr",
+                "united nations conference on trade and development unctad"
+              ],
+              [
+                "S18574:summary",
+                "the united nations conference on trade and development"
+              ]
+            ],
+            "T18Eval-00041|TD": [
+              [
+                "S11345:summary",
+                "the comiss o nacional de energia nuclear cnen"
+              ]
+            ],
+            "T18Eval-00008|TD": [
+              [
+                "S11300:summary",
+                "associa o de cr dito e assist ncia"
+              ],
+              [
+                "S11300:summary",
+                "o de cr dito e assist ncia rural"
+              ],
+              [
+                "S07963:summary",
+                "de cr dito e assist ncia rural do"
+              ]
+            ],
+            "T18Eval-00044|T": [
+              [
+                "S18012:summary",
+                "the instituto nacional de coloniza o e reforma"
+              ],
+              [
+                "S18012:summary",
+                "instituto nacional de coloniza o e reforma agr"
+              ],
+              [
+                "S18012:summary",
+                "nacional de coloniza o e reforma agr ria"
+              ],
+              [
+                "S08426:summary",
+                "de coloniza o e reforma agr ria incra"
+              ]
+            ],
+            "T18Eval-00044|TD": [
+              [
+                "S18012:summary",
+                "the instituto nacional de coloniza o e reforma"
+              ],
+              [
+                "S18012:summary",
+                "instituto nacional de coloniza o e reforma agr"
+              ],
+              [
+                "S18012:summary",
+                "nacional de coloniza o e reforma agr ria"
+              ],
+              [
+                "S08426:summary",
+                "de coloniza o e reforma agr ria incra"
+              ]
+            ],
+            "T18Eval-00008|T": [
+              [
+                "S04390:ocr",
+                "the foreign assistance act of 1961 as amended"
+              ],
+              [
+                "S23021:ocr",
+                "the foreign assistance act of 1961 as amended"
+              ],
+              [
+                "S23021:ocr",
+                "foreign assistance act of 1961 as amended and"
+              ],
+              [
+                "S23021:ocr",
+                "assistance act of 1961 as amended and the"
+              ],
+              [
+                "S12934:ocr",
+                "the foreign assistance act of 1961 as amended"
+              ]
+            ],
+            "T18Eval-00007|T": [
+              [
+                "S02058:summary",
+                "the instituto de pesquisas e experimenta o agropecu"
+              ],
+              [
+                "S02058:summary",
+                "instituto de pesquisas e experimenta o agropecu rias"
+              ],
+              [
+                "S02058:summary",
+                "de pesquisas e experimenta o agropecu rias do"
+              ],
+              [
+                "S02058:summary",
+                "pesquisas e experimenta o agropecu rias do norte"
+              ],
+              [
+                "S20720:ocr",
+                "rio grande do sul santa catarina minas gerais"
+              ]
+            ],
+            "T18Eval-00020|T": [
+              [
+                "S02058:summary",
+                "the instituto de pesquisas e experimenta o agropecu"
+              ],
+              [
+                "S02058:summary",
+                "instituto de pesquisas e experimenta o agropecu rias"
+              ],
+              [
+                "S02058:summary",
+                "de pesquisas e experimenta o agropecu rias do"
+              ],
+              [
+                "S02058:summary",
+                "pesquisas e experimenta o agropecu rias do norte"
+              ]
+            ],
+            "T18Eval-00036|TD": [
+              [
+                "S00853:ocr",
+                "do brasil e o governo dos estados unidos"
+              ],
+              [
+                "S00853:ocr",
+                "brasil e o governo dos estados unidos da"
+              ],
+              [
+                "S16828:ocr",
+                "do brasil e o governo dos estados unidos"
+              ],
+              [
+                "S16828:ocr",
+                "brasil e o governo dos estados unidos da"
+              ],
+              [
+                "S26406:ocr",
+                "do brasil e o governo dos estados unidos"
+              ]
+            ]
+          }
+        },
+        "12": {
+          "notes": 1,
+          "examples": {
+            "T18Eval-00041|T": [
+              [
+                "S02260:ocr",
+                "strategic and critical materials procured under the strategic and critical materials stock"
+              ],
+              [
+                "S02260:ocr",
+                "and critical materials procured under the strategic and critical materials stock piling"
+              ],
+              [
+                "S02260:ocr",
+                "critical materials procured under the strategic and critical materials stock piling act"
+              ],
+              [
+                "S23905:ocr",
+                "strategic and critical materials procured under the strategic and critical materials stock"
+              ],
+              [
+                "S23905:ocr",
+                "and critical materials procured under the strategic and critical materials stock piling"
+              ]
+            ]
+          }
+        },
+        "16": {
+          "notes": 0,
+          "examples": {}
+        }
+      },
+      "after": {
+        "8": {
+          "notes": 24,
+          "examples": {
+            "T18Eval-00034|TD": [
+              [
+                "S07273:ocr",
+                "the united states agency for international development usaid"
+              ],
+              [
+                "S19493:ocr",
+                "by the united states agency for international development"
+              ],
+              [
+                "S18958:ocr",
+                "the united states agency for international development usaid"
+              ],
+              [
+                "S17276:summary",
+                "the united states agency for international development usaid"
+              ],
+              [
+                "S06173:summary",
+                "the united states agency for international development usaid"
+              ]
+            ],
+            "T18Eval-00040|TD": [
+              [
+                "S25507:ocr",
+                "rendezvous and docking with the gemini agena target"
+              ],
+              [
+                "S25507:ocr",
+                "and docking with the gemini agena target vehicle"
+              ],
+              [
+                "S25507:ocr",
+                "docking with the gemini agena target vehicle gatv"
+              ]
+            ],
+            "T18Eval-00035|T": [
+              [
+                "S00780:ocr",
+                "the united nations conference on trade and development"
+              ],
+              [
+                "S00780:ocr",
+                "united nations conference on trade and development unctad"
+              ],
+              [
+                "S15572:ocr",
+                "the united nations conference on trade and development"
+              ],
+              [
+                "S15572:ocr",
+                "united nations conference on trade and development unctad"
+              ],
+              [
+                "S18574:summary",
+                "the united nations conference on trade and development"
+              ]
+            ],
+            "T18Eval-00035|TD": [
+              [
+                "S00780:ocr",
+                "the united nations conference on trade and development"
+              ],
+              [
+                "S00780:ocr",
+                "united nations conference on trade and development unctad"
+              ],
+              [
+                "S15572:ocr",
+                "the united nations conference on trade and development"
+              ],
+              [
+                "S15572:ocr",
+                "united nations conference on trade and development unctad"
+              ],
+              [
+                "S18574:summary",
+                "the united nations conference on trade and development"
+              ]
+            ],
+            "T18Eval-00027|TD": [
+              [
+                "S10763:ocr",
+                "the agricultural trade development and assistance act of"
+              ],
+              [
+                "S10763:ocr",
+                "agricultural trade development and assistance act of 1954"
+              ],
+              [
+                "S20056:summary",
+                "the u s agency for international development aid"
+              ],
+              [
+                "S16792:ocr",
+                "public law 480 the agricultural trade development and"
+              ],
+              [
+                "S16792:ocr",
+                "law 480 the agricultural trade development and assistance"
+              ]
+            ],
+            "T18Eval-00041|TD": [
+              [
+                "S11345:summary",
+                "the comiss o nacional de energia nuclear cnen"
+              ]
+            ],
+            "T18Eval-00008|TD": [
+              [
+                "S11300:summary",
+                "associa o de cr dito e assist ncia"
+              ],
+              [
+                "S11300:summary",
+                "o de cr dito e assist ncia rural"
+              ],
+              [
+                "S07963:summary",
+                "de cr dito e assist ncia rural do"
+              ]
+            ],
+            "T18Eval-00044|T": [
+              [
+                "S18012:summary",
+                "the instituto nacional de coloniza o e reforma"
+              ],
+              [
+                "S18012:summary",
+                "instituto nacional de coloniza o e reforma agr"
+              ],
+              [
+                "S18012:summary",
+                "nacional de coloniza o e reforma agr ria"
+              ],
+              [
+                "S08426:summary",
+                "de coloniza o e reforma agr ria incra"
+              ]
+            ],
+            "T18Eval-00044|TD": [
+              [
+                "S18012:summary",
+                "the instituto nacional de coloniza o e reforma"
+              ],
+              [
+                "S18012:summary",
+                "instituto nacional de coloniza o e reforma agr"
+              ],
+              [
+                "S18012:summary",
+                "nacional de coloniza o e reforma agr ria"
+              ],
+              [
+                "S08426:summary",
+                "de coloniza o e reforma agr ria incra"
+              ]
+            ],
+            "T18Eval-00008|T": [
+              [
+                "S04390:ocr",
+                "the foreign assistance act of 1961 as amended"
+              ],
+              [
+                "S23021:ocr",
+                "the foreign assistance act of 1961 as amended"
+              ],
+              [
+                "S23021:ocr",
+                "foreign assistance act of 1961 as amended and"
+              ],
+              [
+                "S23021:ocr",
+                "assistance act of 1961 as amended and the"
+              ],
+              [
+                "S12934:ocr",
+                "the foreign assistance act of 1961 as amended"
+              ]
+            ],
+            "T18Eval-00007|T": [
+              [
+                "S02058:summary",
+                "the instituto de pesquisas e experimenta o agropecu"
+              ],
+              [
+                "S02058:summary",
+                "instituto de pesquisas e experimenta o agropecu rias"
+              ],
+              [
+                "S02058:summary",
+                "de pesquisas e experimenta o agropecu rias do"
+              ],
+              [
+                "S02058:summary",
+                "pesquisas e experimenta o agropecu rias do norte"
+              ],
+              [
+                "S20720:ocr",
+                "rio grande do sul santa catarina minas gerais"
+              ]
+            ],
+            "T18Eval-00020|T": [
+              [
+                "S02058:summary",
+                "the instituto de pesquisas e experimenta o agropecu"
+              ],
+              [
+                "S02058:summary",
+                "instituto de pesquisas e experimenta o agropecu rias"
+              ],
+              [
+                "S02058:summary",
+                "de pesquisas e experimenta o agropecu rias do"
+              ],
+              [
+                "S02058:summary",
+                "pesquisas e experimenta o agropecu rias do norte"
+              ]
+            ],
+            "T18Eval-00037|TD": [
+              [
+                "S19897:summary",
+                "and the organization of american states oas the"
+              ]
+            ],
+            "T18Eval-00028|TD": [
+              [
+                "S07661:summary",
+                "rio de janeiro and s o paulo the"
+              ],
+              [
+                "S40198:summary",
+                "rio de janeiro and s o paulo the"
+              ]
+            ],
+            "T18Eval-00010|T": [
+              [
+                "S19217:ocr",
+                "and the state of rio grande do sul"
+              ]
+            ]
+          }
+        },
+        "12": {
+          "notes": 2,
+          "examples": {
+            "T18Eval-00027|TD": [
+              [
+                "S16792:ocr",
+                "public law 480 the agricultural trade development and assistance act of 1954"
+              ]
+            ],
+            "T18Eval-00041|T": [
+              [
+                "S02260:ocr",
+                "strategic and critical materials procured under the strategic and critical materials stock"
+              ],
+              [
+                "S02260:ocr",
+                "and critical materials procured under the strategic and critical materials stock piling"
+              ],
+              [
+                "S02260:ocr",
+                "critical materials procured under the strategic and critical materials stock piling act"
+              ],
+              [
+                "S23905:ocr",
+                "strategic and critical materials procured under the strategic and critical materials stock"
+              ],
+              [
+                "S23905:ocr",
+                "and critical materials procured under the strategic and critical materials stock piling"
+              ]
+            ]
+          }
+        },
+        "16": {
+          "notes": 0,
+          "examples": {}
+        }
+      }
+    }
+  },
+  "folders": {
+    "items": 1068,
+    "searched_again": 382,
+    "status_after": {
+      "ok": 1066,
+      "dropped": 2
+    },
+    "dropped_after": [
+      "ORG 7 Oliver -Clarke Visit 1967 (Classified)",
+      "Unknown"
+    ],
+    "notes_using_blocked_sites": {
+      "before": {
+        "any blocked site": 382,
+        "FRUS": 355,
+        "NSA": 87
+      },
+      "after": {
+        "any blocked site": 0
+      }
+    },
+    "ngram_overlap": {
+      "before": {
+        "8": {
+          "notes": 457,
+          "examples": {
+            "POL 15 Aid Related to IA-5 1969 (Classified)": [
+              [
+                "S04296:summary",
+                "the u s embassy in rio de janeiro"
+              ],
+              [
+                "S15332:summary",
+                "the u s embassy in rio de janeiro"
+              ],
+              [
+                "S27287:summary",
+                "the u s embassy in rio de janeiro"
+              ],
+              [
+                "S24572:summary",
+                "the u s embassy in rio de janeiro"
+              ],
+              [
+                "S07003:summary",
+                "the u s embassy in rio de janeiro"
+              ]
+            ],
+            "POL 29 LYON, FRANK": [
+              [
+                "S04296:summary",
+                "the u s embassy in rio de janeiro"
+              ],
+              [
+                "S15332:summary",
+                "the u s embassy in rio de janeiro"
+              ],
+              [
+                "S27287:summary",
+                "the u s embassy in rio de janeiro"
+              ],
+              [
+                "S24572:summary",
+                "the u s embassy in rio de janeiro"
+              ],
+              [
+                "S07003:summary",
+                "the u s embassy in rio de janeiro"
+              ]
+            ],
+            "ORG 7 Visits": [
+              [
+                "S04296:summary",
+                "the u s embassy in rio de janeiro"
+              ],
+              [
+                "S15332:summary",
+                "the u s embassy in rio de janeiro"
+              ],
+              [
+                "S27287:summary",
+                "the u s embassy in rio de janeiro"
+              ],
+              [
+                "S24572:summary",
+                "the u s embassy in rio de janeiro"
+              ],
+              [
+                "S07003:summary",
+                "the u s embassy in rio de janeiro"
+              ]
+            ],
+            "POL 17 DIPLOMATIC & CONSULAR REPRESENTATION": [
+              [
+                "S04296:summary",
+                "the u s embassy in rio de janeiro"
+              ],
+              [
+                "S15332:summary",
+                "the u s embassy in rio de janeiro"
+              ],
+              [
+                "S27287:summary",
+                "the u s embassy in rio de janeiro"
+              ],
+              [
+                "S24572:summary",
+                "the u s embassy in rio de janeiro"
+              ],
+              [
+                "S07003:summary",
+                "the u s embassy in rio de janeiro"
+              ]
+            ],
+            "PER8 PersonnelAttendance&Leave": [
+              [
+                "S04296:summary",
+                "the u s embassy in rio de janeiro"
+              ],
+              [
+                "S15332:summary",
+                "the u s embassy in rio de janeiro"
+              ],
+              [
+                "S27287:summary",
+                "the u s embassy in rio de janeiro"
+              ],
+              [
+                "S24572:summary",
+                "the u s embassy in rio de janeiro"
+              ],
+              [
+                "S07003:summary",
+                "the u s embassy in rio de janeiro"
+              ]
+            ],
+            "PER LanguageTraining(FSI)=ForeignServiceInstitute": [
+              [
+                "S04296:summary",
+                "the u s embassy in rio de janeiro"
+              ],
+              [
+                "S15332:summary",
+                "the u s embassy in rio de janeiro"
+              ],
+              [
+                "S27287:summary",
+                "the u s embassy in rio de janeiro"
+              ],
+              [
+                "S24572:summary",
+                "the u s embassy in rio de janeiro"
+              ],
+              [
+                "S07003:summary",
+                "the u s embassy in rio de janeiro"
+              ]
+            ],
+            "Organization & Administration 11 Inspections": [
+              [
+                "S04296:summary",
+                "the u s embassy in rio de janeiro"
+              ],
+              [
+                "S15332:summary",
+                "the u s embassy in rio de janeiro"
+              ],
+              [
+                "S27287:summary",
+                "the u s embassy in rio de janeiro"
+              ],
+              [
+                "S24572:summary",
+                "the u s embassy in rio de janeiro"
+              ],
+              [
+                "S07003:summary",
+                "the u s embassy in rio de janeiro"
+              ]
+            ],
+            "POL PoliticalAffairsAndRel Brazil July": [
+              [
+                "S04296:summary",
+                "the u s embassy in rio de janeiro"
+              ],
+              [
+                "S15332:summary",
+                "the u s embassy in rio de janeiro"
+              ],
+              [
+                "S27287:summary",
+                "the u s embassy in rio de janeiro"
+              ],
+              [
+                "S24572:summary",
+                "the u s embassy in rio de janeiro"
+              ],
+              [
+                "S07003:summary",
+                "the u s embassy in rio de janeiro"
+              ]
+            ],
+            "POL 17 Diplomatic&ConsularRepr": [
+              [
+                "S04296:summary",
+                "the u s embassy in rio de janeiro"
+              ],
+              [
+                "S15332:summary",
+                "the u s embassy in rio de janeiro"
+              ],
+              [
+                "S27287:summary",
+                "the u s embassy in rio de janeiro"
+              ],
+              [
+                "S24572:summary",
+                "the u s embassy in rio de janeiro"
+              ],
+              [
+                "S07003:summary",
+                "the u s embassy in rio de janeiro"
+              ]
+            ],
+            "350.1 BRazil-Quadros 1962/1963": [
+              [
+                "S04296:summary",
+                "the u s embassy in rio de janeiro"
+              ],
+              [
+                "S15332:summary",
+                "the u s embassy in rio de janeiro"
+              ],
+              [
+                "S27287:summary",
+                "the u s embassy in rio de janeiro"
+              ],
+              [
+                "S24572:summary",
+                "the u s embassy in rio de janeiro"
+              ],
+              [
+                "S07003:summary",
+                "the u s embassy in rio de janeiro"
+              ]
+            ],
+            "DEF 19-1 US-BRAZ": [
+              [
+                "S04296:summary",
+                "the u s embassy in rio de janeiro"
+              ],
+              [
+                "S15332:summary",
+                "the u s embassy in rio de janeiro"
+              ],
+              [
+                "S27287:summary",
+                "the u s embassy in rio de janeiro"
+              ],
+              [
+                "S24572:summary",
+                "the u s embassy in rio de janeiro"
+              ],
+              [
+                "S07003:summary",
+                "the u s embassy in rio de janeiro"
+              ]
+            ],
+            "POLITICAL AFAIRS & RELATIONS: GENERAL POLICY. BACKGROUND. Includes history and general briefing information, general foreign and national policy trends, bibliography, and similar materials of general political significance.": [
+              [
+                "S04296:summary",
+                "the u s embassy in rio de janeiro"
+              ],
+              [
+                "S15332:summary",
+                "the u s embassy in rio de janeiro"
+              ],
+              [
+                "S27287:summary",
+                "the u s embassy in rio de janeiro"
+              ],
+              [
+                "S24572:summary",
+                "the u s embassy in rio de janeiro"
+              ],
+              [
+                "S07003:summary",
+                "the u s embassy in rio de janeiro"
+              ]
+            ],
+            "POLITICAL AFAIRS & RELATIONS: PEOPLE. BIOGRAPHIC DATA.: Congratulations & Condolences": [
+              [
+                "S04296:summary",
+                "the u s embassy in rio de janeiro"
+              ],
+              [
+                "S15332:summary",
+                "the u s embassy in rio de janeiro"
+              ],
+              [
+                "S27287:summary",
+                "the u s embassy in rio de janeiro"
+              ],
+              [
+                "S24572:summary",
+                "the u s embassy in rio de janeiro"
+              ],
+              [
+                "S07003:summary",
+                "the u s embassy in rio de janeiro"
+              ]
+            ],
+            "POLITICAL AFAIRS & RELATIONS: GOVERNMENT Formation, structure, reorganization, operating efficiency, centralism or decentralization, etc., of the central government. If useful, designate by name of head (e.g., DeGaulle Government, MacMillan Government).": [
+              [
+                "S04296:summary",
+                "the u s embassy in rio de janeiro"
+              ],
+              [
+                "S15332:summary",
+                "the u s embassy in rio de janeiro"
+              ],
+              [
+                "S27287:summary",
+                "the u s embassy in rio de janeiro"
+              ],
+              [
+                "S24572:summary",
+                "the u s embassy in rio de janeiro"
+              ],
+              [
+                "S07003:summary",
+                "the u s embassy in rio de janeiro"
+              ]
+            ],
+            "POLITICAL AFAIRS & RELATIONS: GENERAL POLICY. BACKGROUND.: Contingency Planning Use for papers dealing with development and coordination of U.S., host country or regional political policies for contingency use. Includes intra- and inter-agency arrangements and responsibilities.": [
+              [
+                "S04296:summary",
+                "the u s embassy in rio de janeiro"
+              ],
+              [
+                "S15332:summary",
+                "the u s embassy in rio de janeiro"
+              ],
+              [
+                "S27287:summary",
+                "the u s embassy in rio de janeiro"
+              ],
+              [
+                "S24572:summary",
+                "the u s embassy in rio de janeiro"
+              ],
+              [
+                "S07003:summary",
+                "the u s embassy in rio de janeiro"
+              ]
+            ]
+          }
+        },
+        "12": {
+          "notes": 18,
+          "examples": {
+            "POL 3 LASUMMIT OAS": [
+              [
+                "S26374:summary",
+                "meeting of consultation of ministers of foreign affairs held in washington d"
+              ],
+              [
+                "S26374:summary",
+                "of consultation of ministers of foreign affairs held in washington d c"
+              ]
+            ],
+            "POL3 Organizations&Alignments": [
+              [
+                "S16931:ocr",
+                "the inter american committee on the alliance for progress and the inter"
+              ],
+              [
+                "S16931:ocr",
+                "inter american committee on the alliance for progress and the inter american"
+              ]
+            ],
+            "Agricultural University Council": [
+              [
+                "S11874:summary",
+                "the university of arizona mississippi state university ohio state university purdue university"
+              ],
+              [
+                "S11874:summary",
+                "university of arizona mississippi state university ohio state university purdue university and"
+              ],
+              [
+                "S11874:summary",
+                "of arizona mississippi state university ohio state university purdue university and the"
+              ],
+              [
+                "S11874:summary",
+                "arizona mississippi state university ohio state university purdue university and the university"
+              ],
+              [
+                "S11874:summary",
+                "mississippi state university ohio state university purdue university and the university of"
+              ]
+            ],
+            "EDX Education & Cultural Exchange 1964 (Classified)": [
+              [
+                "S16640:ocr",
+                "the commission for educational exchange between the united states of america and"
+              ]
+            ],
+            "INF4-General Correspondance": [
+              [
+                "S16640:ocr",
+                "the commission for educational exchange between the united states of america and"
+              ]
+            ],
+            "EDX Education&CulturalExchange": [
+              [
+                "S16640:ocr",
+                "the commission for educational exchange between the united states of america and"
+              ]
+            ],
+            "POL 29 Political Prisoners 1968 (Classified)": [
+              [
+                "S24139:ocr",
+                "crimes against national security economic and social order and the popular economy"
+              ]
+            ],
+            "POL13 PoliticalAffairs&RelNon-PartyBlocs": [
+              [
+                "S13714:ocr",
+                "the afl cio and the american institute for free labor development aifld"
+              ]
+            ],
+            "SCI11 Science&TechnologyResearch": [
+              [
+                "S22950:ocr",
+                "between the united states of america and the federative republic of brazil"
+              ]
+            ],
+            "POL 5": [
+              [
+                "S15248:ocr",
+                "between the united states of america and the united states of brazil"
+              ],
+              [
+                "S15248:ocr",
+                "the united states of america and the united states of brazil signed"
+              ],
+              [
+                "S15248:ocr",
+                "united states of america and the united states of brazil signed at"
+              ],
+              [
+                "S15248:ocr",
+                "states of america and the united states of brazil signed at rio"
+              ],
+              [
+                "S15248:ocr",
+                "of america and the united states of brazil signed at rio de"
+              ]
+            ],
+            "POLITICAL AFAIRS & RELATIONS: AGREEMENTS. TREATIES. Use only for material which cannot be filed under one of the more specific subjects in this outline. Includes lists of treaties signed during a given period, general treaties, registration and publication of tre aties and international agreements, and Circular 175 instructions.": [
+              [
+                "S15248:ocr",
+                "between the united states of america and the united states of brazil"
+              ],
+              [
+                "S39774:ocr",
+                "between the united states of america and the united states of brazil"
+              ],
+              [
+                "S42003:ocr",
+                "between the united states of america and the united states of brazil"
+              ]
+            ],
+            "AV - Aviation (Civil) 1964 (Classified)": [
+              [
+                "S21273:ocr",
+                "between the united states and brazil signed at rio de janeiro on"
+              ]
+            ],
+            "POL PoliticalAffairsAndRel Brazil July": [
+              [
+                "S06860:summary",
+                "the u s embassy in rio de janeiro the department of state"
+              ]
+            ],
+            "DEF 19-1 US-BRAZ": [
+              [
+                "S06860:summary",
+                "the u s embassy in rio de janeiro the department of state"
+              ]
+            ],
+            "POLITICAL AFAIRS & RELATIONS: GENERAL POLICY. BACKGROUND.: Contingency Planning Use for papers dealing with development and coordination of U.S., host country or regional political policies for contingency use. Includes intra- and inter-agency arrangements and responsibilities.": [
+              [
+                "S06860:summary",
+                "the u s embassy in rio de janeiro the department of state"
+              ]
+            ]
+          }
+        },
+        "16": {
+          "notes": 2,
+          "examples": {
+            "Agricultural University Council": [
+              [
+                "S11874:summary",
+                "the university of arizona mississippi state university ohio state university purdue university and the university of"
+              ],
+              [
+                "S11874:summary",
+                "university of arizona mississippi state university ohio state university purdue university and the university of wisconsin"
+              ],
+              [
+                "S13374:summary",
+                "the university of arizona mississippi state university ohio state university purdue university and the university of"
+              ],
+              [
+                "S13374:summary",
+                "university of arizona mississippi state university ohio state university purdue university and the university of wisconsin"
+              ],
+              [
+                "S22410:summary",
+                "the university of arizona mississippi state university ohio state university purdue university and the university of"
+              ]
+            ],
+            "POL 5": [
+              [
+                "S15248:ocr",
+                "between the united states of america and the united states of brazil signed at rio de"
+              ],
+              [
+                "S15248:ocr",
+                "the united states of america and the united states of brazil signed at rio de janeiro"
+              ],
+              [
+                "S15248:ocr",
+                "united states of america and the united states of brazil signed at rio de janeiro on"
+              ]
+            ]
+          }
+        }
+      },
+      "after": {
+        "8": {
+          "notes": 434,
+          "examples": {
+            "INT 7 Visits Missions 1968 (Classified)": [
+              [
+                "S04296:summary",
+                "the u s embassy in rio de janeiro"
+              ],
+              [
+                "S15332:summary",
+                "the u s embassy in rio de janeiro"
+              ],
+              [
+                "S27287:summary",
+                "the u s embassy in rio de janeiro"
+              ],
+              [
+                "S24572:summary",
+                "the u s embassy in rio de janeiro"
+              ],
+              [
+                "S07003:summary",
+                "the u s embassy in rio de janeiro"
+              ]
+            ],
+            "LAB 6 Labor Management Relations 1964 (Classified)": [
+              [
+                "S04296:summary",
+                "the u s embassy in rio de janeiro"
+              ],
+              [
+                "S15332:summary",
+                "the u s embassy in rio de janeiro"
+              ],
+              [
+                "S27287:summary",
+                "the u s embassy in rio de janeiro"
+              ],
+              [
+                "S24572:summary",
+                "the u s embassy in rio de janeiro"
+              ],
+              [
+                "S07003:summary",
+                "the u s embassy in rio de janeiro"
+              ]
+            ],
+            "POL 29 LYON, FRANK": [
+              [
+                "S04296:summary",
+                "the u s embassy in rio de janeiro"
+              ],
+              [
+                "S15332:summary",
+                "the u s embassy in rio de janeiro"
+              ],
+              [
+                "S27287:summary",
+                "the u s embassy in rio de janeiro"
+              ],
+              [
+                "S24572:summary",
+                "the u s embassy in rio de janeiro"
+              ],
+              [
+                "S07003:summary",
+                "the u s embassy in rio de janeiro"
+              ]
+            ],
+            "POL Political Aff. & Rel": [
+              [
+                "S04296:summary",
+                "the u s embassy in rio de janeiro"
+              ],
+              [
+                "S15332:summary",
+                "the u s embassy in rio de janeiro"
+              ],
+              [
+                "S27287:summary",
+                "the u s embassy in rio de janeiro"
+              ],
+              [
+                "S24572:summary",
+                "the u s embassy in rio de janeiro"
+              ],
+              [
+                "S07003:summary",
+                "the u s embassy in rio de janeiro"
+              ]
+            ],
+            "POL 17 Diplomatic & Consular Representation": [
+              [
+                "S04296:summary",
+                "the u s embassy in rio de janeiro"
+              ],
+              [
+                "S15332:summary",
+                "the u s embassy in rio de janeiro"
+              ],
+              [
+                "S27287:summary",
+                "the u s embassy in rio de janeiro"
+              ],
+              [
+                "S24572:summary",
+                "the u s embassy in rio de janeiro"
+              ],
+              [
+                "S07003:summary",
+                "the u s embassy in rio de janeiro"
+              ]
+            ],
+            "POL17 PoliticalAffairs&RelDiplomatic&ConsularRepresentation": [
+              [
+                "S04296:summary",
+                "the u s embassy in rio de janeiro"
+              ],
+              [
+                "S15332:summary",
+                "the u s embassy in rio de janeiro"
+              ],
+              [
+                "S27287:summary",
+                "the u s embassy in rio de janeiro"
+              ],
+              [
+                "S24572:summary",
+                "the u s embassy in rio de janeiro"
+              ],
+              [
+                "S07003:summary",
+                "the u s embassy in rio de janeiro"
+              ]
+            ],
+            "PER8 PersonnelAttendance&Leave": [
+              [
+                "S04296:summary",
+                "the u s embassy in rio de janeiro"
+              ],
+              [
+                "S15332:summary",
+                "the u s embassy in rio de janeiro"
+              ],
+              [
+                "S27287:summary",
+                "the u s embassy in rio de janeiro"
+              ],
+              [
+                "S24572:summary",
+                "the u s embassy in rio de janeiro"
+              ],
+              [
+                "S07003:summary",
+                "the u s embassy in rio de janeiro"
+              ]
+            ],
+            "PER LanguageTraining(FSI)=ForeignServiceInstitute": [
+              [
+                "S04296:summary",
+                "the u s embassy in rio de janeiro"
+              ],
+              [
+                "S15332:summary",
+                "the u s embassy in rio de janeiro"
+              ],
+              [
+                "S27287:summary",
+                "the u s embassy in rio de janeiro"
+              ],
+              [
+                "S24572:summary",
+                "the u s embassy in rio de janeiro"
+              ],
+              [
+                "S07003:summary",
+                "the u s embassy in rio de janeiro"
+              ]
+            ],
+            "Personnel9-1 PersonnelArea&LanguageTraining": [
+              [
+                "S04296:summary",
+                "the u s embassy in rio de janeiro"
+              ],
+              [
+                "S15332:summary",
+                "the u s embassy in rio de janeiro"
+              ],
+              [
+                "S27287:summary",
+                "the u s embassy in rio de janeiro"
+              ],
+              [
+                "S24572:summary",
+                "the u s embassy in rio de janeiro"
+              ],
+              [
+                "S07003:summary",
+                "the u s embassy in rio de janeiro"
+              ]
+            ],
+            "POL2-1 JointWeekas2": [
+              [
+                "S04296:summary",
+                "the u s embassy in rio de janeiro"
+              ],
+              [
+                "S15332:summary",
+                "the u s embassy in rio de janeiro"
+              ],
+              [
+                "S27287:summary",
+                "the u s embassy in rio de janeiro"
+              ],
+              [
+                "S24572:summary",
+                "the u s embassy in rio de janeiro"
+              ],
+              [
+                "S07003:summary",
+                "the u s embassy in rio de janeiro"
+              ]
+            ],
+            "POL2 GeneralReportsandStatistics 1978": [
+              [
+                "S04296:summary",
+                "the u s embassy in rio de janeiro"
+              ],
+              [
+                "S15332:summary",
+                "the u s embassy in rio de janeiro"
+              ],
+              [
+                "S27287:summary",
+                "the u s embassy in rio de janeiro"
+              ],
+              [
+                "S24572:summary",
+                "the u s embassy in rio de janeiro"
+              ],
+              [
+                "S07003:summary",
+                "the u s embassy in rio de janeiro"
+              ]
+            ],
+            "POLITICAL AFAIRS & RELATIONS: GENERAL POLICY. BACKGROUND. Includes history and general briefing information, general foreign and national policy trends, bibliography, and similar materials of general political significance.": [
+              [
+                "S04296:summary",
+                "the u s embassy in rio de janeiro"
+              ],
+              [
+                "S15332:summary",
+                "the u s embassy in rio de janeiro"
+              ],
+              [
+                "S27287:summary",
+                "the u s embassy in rio de janeiro"
+              ],
+              [
+                "S24572:summary",
+                "the u s embassy in rio de janeiro"
+              ],
+              [
+                "S07003:summary",
+                "the u s embassy in rio de janeiro"
+              ]
+            ],
+            "AID AID General 1969 (Classified)": [
+              [
+                "S15166:summary",
+                "the alliance for progress and u s assistance"
+              ]
+            ],
+            "EDX Education Cultural Exchange": [
+              [
+                "S09688:ocr",
+                "mutual educational and cultural exchange act of 1961"
+              ],
+              [
+                "S07068:summary",
+                "the u s agency for international development usaid"
+              ],
+              [
+                "S11004:ocr",
+                "the u s agency for international development usaid"
+              ],
+              [
+                "S16525:summary",
+                "the u s agency for international development usaid"
+              ],
+              [
+                "S00245:ocr",
+                "the mutual educational and cultural exchange act of"
+              ]
+            ],
+            "FN 11 1-1-67 BRAZ": [
+              [
+                "S27019:ocr",
+                "agreement between the government of the united states"
+              ],
+              [
+                "S27019:ocr",
+                "between the government of the united states of"
+              ],
+              [
+                "S27019:ocr",
+                "the government of the united states of america"
+              ],
+              [
+                "S27019:ocr",
+                "government of the united states of america and"
+              ],
+              [
+                "S27019:ocr",
+                "of the united states of america and the"
+              ]
+            ]
+          }
+        },
+        "12": {
+          "notes": 17,
+          "examples": {
+            "FN 11 1-1-67 BRAZ": [
+              [
+                "S27019:ocr",
+                "agreement between the government of the united states of america and the"
+              ],
+              [
+                "S03083:ocr",
+                "the government of the united states of america and the government of"
+              ],
+              [
+                "S00565:ocr",
+                "between the government of the united states of america and the government"
+              ],
+              [
+                "S00565:ocr",
+                "the government of the united states of america and the government of"
+              ],
+              [
+                "S00565:ocr",
+                "government of the united states of america and the government of the"
+              ]
+            ],
+            "ORG-3 Meetings & Conferences 2": [
+              [
+                "S26374:summary",
+                "the tenth meeting of consultation of ministers of foreign affairs held in"
+              ],
+              [
+                "S26374:summary",
+                "tenth meeting of consultation of ministers of foreign affairs held in washington"
+              ]
+            ],
+            "Agricultural University Council": [
+              [
+                "S11874:summary",
+                "the university of arizona mississippi state university ohio state university purdue university"
+              ],
+              [
+                "S11874:summary",
+                "university of arizona mississippi state university ohio state university purdue university and"
+              ],
+              [
+                "S11874:summary",
+                "of arizona mississippi state university ohio state university purdue university and the"
+              ],
+              [
+                "S11874:summary",
+                "arizona mississippi state university ohio state university purdue university and the university"
+              ],
+              [
+                "S11874:summary",
+                "mississippi state university ohio state university purdue university and the university of"
+              ]
+            ],
+            "EDX Education & Cultural Exchange 1964 (Classified)": [
+              [
+                "S16640:ocr",
+                "the commission for educational exchange between the united states of america and"
+              ]
+            ],
+            "INF4-General Correspondance": [
+              [
+                "S16640:ocr",
+                "the commission for educational exchange between the united states of america and"
+              ]
+            ],
+            "EDX Education&CulturalExchange": [
+              [
+                "S16640:ocr",
+                "the commission for educational exchange between the united states of america and"
+              ]
+            ],
+            "POL 29 Political Prisoners 1968 (Classified)": [
+              [
+                "S24139:ocr",
+                "crimes against national security economic and social order and the popular economy"
+              ]
+            ],
+            "POL13 PoliticalAffairs&RelNon-PartyBlocs": [
+              [
+                "S13714:ocr",
+                "the afl cio and the american institute for free labor development aifld"
+              ]
+            ],
+            "SCI10 Science&TechnologyScientificInformation": [
+              [
+                "S22950:ocr",
+                "between the united states of america and the federative republic of brazil"
+              ]
+            ],
+            "SCI11 Science&TechnologyResearch": [
+              [
+                "S22950:ocr",
+                "between the united states of america and the federative republic of brazil"
+              ]
+            ],
+            "POL33-6 High Seas": [
+              [
+                "S22950:ocr",
+                "of the federative republic of brazil and the government of the united"
+              ],
+              [
+                "S22950:ocr",
+                "the federative republic of brazil and the government of the united states"
+              ],
+              [
+                "S22950:ocr",
+                "federative republic of brazil and the government of the united states of"
+              ],
+              [
+                "S22950:ocr",
+                "republic of brazil and the government of the united states of america"
+              ],
+              [
+                "S19861:ocr",
+                "of brazil and the government of the united states of america on"
+              ]
+            ],
+            "POL 5 Laws 65": [
+              [
+                "S15248:ocr",
+                "between the united states of america and the united states of brazil"
+              ],
+              [
+                "S39774:ocr",
+                "between the united states of america and the united states of brazil"
+              ],
+              [
+                "S42003:ocr",
+                "between the united states of america and the united states of brazil"
+              ]
+            ],
+            "POL 5": [
+              [
+                "S15248:ocr",
+                "between the united states of america and the united states of brazil"
+              ],
+              [
+                "S39774:ocr",
+                "between the united states of america and the united states of brazil"
+              ],
+              [
+                "S42003:ocr",
+                "between the united states of america and the united states of brazil"
+              ]
+            ],
+            "POLITICAL AFAIRS & RELATIONS: AGREEMENTS. TREATIES. Use only for material which cannot be filed under one of the more specific subjects in this outline. Includes lists of treaties signed during a given period, general treaties, registration and publication of tre aties and international agreements, and Circular 175 instructions.": [
+              [
+                "S15248:ocr",
+                "between the united states of america and the united states of brazil"
+              ],
+              [
+                "S39774:ocr",
+                "between the united states of america and the united states of brazil"
+              ],
+              [
+                "S42003:ocr",
+                "between the united states of america and the united states of brazil"
+              ]
+            ],
+            "AV - Aviation (Civil) 1964 (Classified)": [
+              [
+                "S21273:ocr",
+                "between the united states and brazil signed at rio de janeiro on"
+              ]
+            ]
+          }
+        },
+        "16": {
+          "notes": 3,
+          "examples": {
+            "Agricultural University Council": [
+              [
+                "S11874:summary",
+                "the university of arizona mississippi state university ohio state university purdue university and the university of"
+              ],
+              [
+                "S11874:summary",
+                "university of arizona mississippi state university ohio state university purdue university and the university of wisconsin"
+              ],
+              [
+                "S13374:summary",
+                "the university of arizona mississippi state university ohio state university purdue university and the university of"
+              ],
+              [
+                "S13374:summary",
+                "university of arizona mississippi state university ohio state university purdue university and the university of wisconsin"
+              ],
+              [
+                "S22410:summary",
+                "the university of arizona mississippi state university ohio state university purdue university and the university of"
+              ]
+            ],
+            "FN 11 1-1-67 BRAZ": [
+              [
+                "S00565:ocr",
+                "between the government of the united states of america and the government of the united states"
+              ],
+              [
+                "S00565:ocr",
+                "the government of the united states of america and the government of the united states of"
+              ],
+              [
+                "S00565:ocr",
+                "government of the united states of america and the government of the united states of brazil"
+              ],
+              [
+                "S08939:ocr",
+                "between the government of the united states of america and the government of the united states"
+              ],
+              [
+                "S08939:ocr",
+                "the government of the united states of america and the government of the united states of"
+              ]
+            ],
+            "POL33-6 High Seas": [
+              [
+                "S34442:title",
+                "agreement between the government of the federative republic of brazil and the government of the united"
+              ],
+              [
+                "S34442:title",
+                "between the government of the federative republic of brazil and the government of the united states"
+              ],
+              [
+                "S34442:title",
+                "the government of the federative republic of brazil and the government of the united states of"
+              ],
+              [
+                "S34442:title",
+                "government of the federative republic of brazil and the government of the united states of america"
+              ],
+              [
+                "S34442:ocr",
+                "agreement between the government of the federative republic of brazil and the government of the united"
+              ]
+            ]
+          }
+        }
+      }
+    }
+  },
+  "confirmed_case": {
+    "before": {
+      "N23812975 (POLITICAL AFAIRS & RELATIONS: INTERNAL SECURITY. COUNTER-INSURGENCY.: Rebellion. Coups. Includes any type of planned, attempted or actual revolt and actions to suppress it. However, where the rebellion is not short-lived and involves military operations to any significant extent, use POL 27.)": [
+        "FRUS",
+        "NSA"
+      ],
+      "T18Eval-00011|T": [
+        "FRUS",
+        "NSA"
+      ],
+      "T18Eval-00011|TD": [
+        "FRUS",
+        "NSA"
+      ],
+      "A99990085 (POL 1-1 Contingency Planning Coordination 1969 (Classifed)) notes contain '110 tons of ammunition'": true
+    },
+    "after": {
+      "N23812975 (POLITICAL AFAIRS & RELATIONS: INTERNAL SECURITY. COUNTER-INSURGENCY.: Rebellion. Coups. Includes any type of planned, attempted or actual revolt and actions to suppress it. However, where the rebellion is not short-lived and involves military operations to any significant extent, use POL 27.)": [],
+      "T18Eval-00011|T": [],
+      "T18Eval-00011|TD": [],
+      "A99990085 (POL 1-1 Contingency Planning Coordination 1969 (Classifed)) notes contain '110 tons of ammunition'": false
+    }
+  }
+}

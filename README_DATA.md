@@ -8,7 +8,7 @@ One file must be downloaded first: `data/items_metadata/itemsV1.2.json` (207 MB,
 
 ## What is in the repository
 
-- **Every run's results** (`all_runs/`, `all_runs_luna/`, `all_runs_luna_rerank/`): the summary files the app reads
+- **Every run's results** (`all_runs/`, `all_runs_luna/`): the summary files the app reads
   (`info.json`, `*overall_stats.json`, `topics_mean_margin.json`, `topics_values.json`,
   `topics_relevant_count_stats.json`, `rerank_summary.json`), plus `seed_ndcg5.json`, the per-topic nDCG@5 of each
   seed. That file replaces the per-seed `Random<s>_TopicsFolderMetrics.json` files: the significance test, the

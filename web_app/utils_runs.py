@@ -4,12 +4,12 @@ utils_runs.py
 The single source of truth for "which runs exist".
 
 Runs live in three roots (nothing is moved or copied):
-  all_runs/              legacy runs (6-7 segment names, no LLM)
-  all_runs_luna/         the DSPy / GPT-6-luna runs (9 segments: six base + folder text . query text . reranker)
-  all_runs_luna_rerank/  the listwise-reranked luna runs (last segment `R`)
+  all_runs/              legacy runs (no LLM; six elements as in the EVIA paper, U5.TD-.W.TOFS.s--2.c)
+  all_runs_luna/         the DSPy / GPT-6-luna runs (the paper's six elements, U5.TD-GP.W.TOVS.s--2.vc)
+  all_runs_luna_rerank/  the listwise-reranked luna runs (first stage's name plus `.R`)
 
-The LLM segments are decoded by src/run_names.py (RUN_NOTATION.md §5) into the descriptive codes the rest of
-the app uses: table (PLAIN, FLAUG, ...), column (BASE, DOC, ...), query_set (hw, QCV, ...), reranker (RRN).
+src/run_names.py decodes a name into the slots the filters use: sample, topic fields (qf), retrieval config without the
+folder text (the runner's key, W.TOFS.s---2.c) and the LLM texts, as the descriptive codes the rest of the app uses: table (PLAIN, FLAUG, ...), column (BASE, DOC, ...), query_set (hw, QCV, ...), reranker (RRN).
 
 Only first-level directories that hold a metrics file are runs. `_tmp/`, `order/` (a fix run) and `runs/`
 are never entered.
@@ -80,8 +80,9 @@ class RunInfo:
 # Name parser
 # ──────────────────────────────────────────────────────────────────────────────
 def parse_run_name(name: str) -> Dict[str, Optional[str]]:
-    """Slots of a run name. Legacy names have 6-7 dotted segments, luna names 9 (see src/run_names.py)."""
-    parts = name.split(".")
+    """Slots of a run name, of the baselines or of an LLM run (see src/run_names.py)."""
+    key = rn.nine_part(name)
+    parts = (key or name).split(".")
     slots = {
         "sample": parts[0] if parts else None,
         "qf": parts[1] if len(parts) > 1 else None,
@@ -92,7 +93,7 @@ def parse_run_name(name: str) -> Dict[str, Optional[str]]:
         "reranker": None,
         "protocol": "30 seeds",
     }
-    if rn.is_llm_name(name):
+    if key:
         slots["table"], slots["column"], slots["query_set"], slots["reranker"] = rn.decode_llm(*parts[6:9])
     elif len(parts) == 7:
         slots["protocol"] = "OfficialECF" if parts[6] == "OfficialECF" else parts[6]

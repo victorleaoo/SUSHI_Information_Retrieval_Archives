@@ -123,8 +123,8 @@ def legacy_runs():
         sample, qf, letter, fs, exp, partner, *protocol = name.split(".")
         out.append({"name": name, "sample": "OFF" if protocol else sample, "qf": qf.rstrip("-"), "letter": letter,
                     "fields": fs.replace("-", ""), "partner": partner,
-                    "expansion": [EXPANSION[c] for c in exp[:-1] if c != "-"] if exp != "-" else [],
-                    "k": int(exp[-1]) if exp != "-" else 2})
+                    "expansion": [EXPANSION[c] for c in exp[:-1] if c != "-"] if exp.strip("-") else [],
+                    "k": int(exp[-1]) if exp.strip("-") else 2})
     return out
 
 

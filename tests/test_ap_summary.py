@@ -22,10 +22,10 @@ import utils_stats as us  # noqa: E402
 RUNS = os.path.join(ROOT, "all_runs_luna")
 PAPER = os.path.join(ROOT, "paper_analysis", "umap", "umap_per_topic.json.gz")
 SAMPLE_RUNS = [
-    "U5.TD-.W.TOFS.s---2.c.--.-----.-",   # doc-side, per-seed rankings
-    "U5.T--.-.----.-.e.gv.-----.-",       # ALLFL, folder text from the sample: has AP^u
-    "U5.T--.-.----.-.b.g-.-----.-",       # ALLFL, sample-blind: one ranking, AP^u against each sample
-    "K5.TD-.-.----.-.b.gv.-----.-",       # uneven sample
+    "U5.TD---.W.TOFS.s--2.fc",   # doc-side, per-seed rankings
+    "U5.T----.-.----.----.ve",   # ALLFL, folder text from the sample: has AP^u
+    "U5.T----.-.----.----.gb",   # ALLFL, sample-blind: one ranking, AP^u against each sample
+    "K5.TD---.-.----.----.vb",   # uneven sample
 ]
 needs_data = pytest.mark.skipif(not (os.path.isdir(RUNS) and os.path.exists(PAPER)),
                                 reason="luna runs or paper per-topic file not on disk")
@@ -113,15 +113,15 @@ def test_stored_summary_is_current(name):
 
 @needs_data
 def test_sample_blind_allfl_run_has_one_map_and_a_mapu_per_seed():
-    path = os.path.join(RUNS, "U5.T--.-.----.-.b.p-.-----.-")
+    path = os.path.join(RUNS, "U5.T----.-.----.----.pb")
     assert list(us.ur.seed_metric_values(path, "map")) == [ua.SINGLE]
     assert len(us.ur.seed_metric_values(path, "mapu")) == 30
 
 
 @needs_data
 def test_test_matches_the_paper_for_g_minus_vs_no_llm():
-    """TD, W.TOFS.s---2.c: g- vs -- (paper_analysis/umap/umap.md)."""
-    a, b = "U5.TD-.W.TOFS.s---2.c.g-.-----.-", "U5.TD-.W.TOFS.s---2.c.--.-----.-"
+    """TD, W.TOFS.s--2.fc: g vs f (paper_analysis/umap/umap.md)."""
+    a, b = "U5.TD---.W.TOGS.s--2.gc", "U5.TD---.W.TOFS.s--2.fc"
     rel, seen = um.load_qrels(), {}
     seeds = um.seeds_of(os.path.join(RUNS, b))
     ra, rb = um.compute_run(a, rel, seen, seeds), um.compute_run(b, rel, seen, seeds)

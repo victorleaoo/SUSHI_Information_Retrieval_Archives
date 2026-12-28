@@ -34,8 +34,8 @@ def test_folders_are_placed_on_the_decoded_ranks(monkeypatch):
 
 
 @pytest.mark.skipif(not os.path.isdir(LUNA), reason="luna runs not on disk")
-@pytest.mark.parametrize("name", ["U5.TD-.W.TOFS.s---2.c.--.-----.-", "U5.T--.C.TOFS.-.-.--.-----.-",
-                                  "U5.TDN.B.TOFS.-.-.--.-----.-"])
+@pytest.mark.parametrize("name", ["U5.TD---.W.TOFS.s--2.fc", "U5.T----.C.TOFS.----.--",
+                                  "U5.TDN--.B.TOFS.----.--"])
 def test_decoded_grades_are_those_of_the_saved_ranking(name):
     """Luna runs saved both the metrics and the ranking, so the decoding can be checked against the truth."""
     for seed in (1, 42, 777):

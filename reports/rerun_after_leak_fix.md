@@ -4,6 +4,10 @@ The fixes (`reports/leak_fix_commands.md`, results in `reports/leak_fix.md`) cov
 $16 cap, and rebuilt no table. Everything below still holds text or numbers from before the fixes: the web notes
 that used NARA, Brown or UEM sources, and/or FL with the 320-code list. Costs are at standard prices.
 
+> **2026-12-12: second web leak (FRUS mirrors).** `reports/frus_fix_commands.md` re-searches the notes that used
+> FRUS copies or the National Security Archive and reruns `i-`, `iv` and `--GI-` (U5, T and TD). Items 1, 2 and 3
+> below also cover that fix: TDN's notes, K5 `iv` and the reranks still hold notes from before it.
+
 ## 1. TDN (all of it)
 
 TDN is not analyzed for now, so nothing with TDN was generated or run again.

@@ -384,16 +384,16 @@ nohup python run_new_experiments.py > ../new_experiments.log 2>&1 &
 
 **What it runs:**
 
-- **15 core configurations x 3 query fields (T / TD / TDN) = 45 experiments**, each under the `'random'` protocol (30 seeds). The 15 configurations are defined in the `CONFIGS` table at the top of the file and span: tuned/untuned BM25F alone (`L`/`B`), BM25F on a single field at a time (OCR-only, Summary-only, Title-only, FolderLabel-only), ColBERT-only (`C`), Embeddings-only (`E`), untuned/tuned 3-model RRF (`Z`/`W`), the ALLFL ColBERT baseline, and several **hybrid** configurations that RRF-fuse a document-level ranker with an ALLFL (folder-label-only) ranker (`V`, `X`, `W.-.c`, `W.s---2.c`) using `hybrid_models.perform_hybrid_fusion`.
+- **15 core configurations x 3 query fields (T / TD / TDN) = 45 experiments**, each under the `'random'` protocol (30 seeds). The 15 configurations are defined in the `CONFIGS` table at the top of the file and span: tuned/untuned BM25F alone (`L`/`B`), BM25F on a single field at a time (OCR-only, Summary-only, Title-only, FolderLabel-only), ColBERT-only (`C`), Embeddings-only (`E`), untuned/tuned 3-model RRF (`Z`/`W`), the ALLFL ColBERT baseline, and several **hybrid** configurations that RRF-fuse a document-level ranker with an ALLFL (folder-label-only) ranker (`V`, `X`, `W.----.c`, `W.s--2.c`) using `hybrid_models.perform_hybrid_fusion`.
 - **A docs-per-box sweep (6 variants x 3 query fields = 18 experiments)**, all using the tuned 3-model RRF (`W`) configuration on TOFS fields, varying only how the training ECF is sampled: `U1`-`U4` (uniform, 1-4 docs/box), `K5` (uneven sampling), and `A-` (the `'all_documents'` oracle run, single pass).
 - **Official-ECF re-runs of the offset-1..8 configurations (8 x 3 query fields = 24 experiments)**, using `run_type='official_ecf'` instead of the 30-seed random protocol (folders get an `.OfficialECF` suffix).
 
-Every produced run folder follows a **6-part, dot-separated name**: `<Sample>.<QueryField>.<Scoring>.<Fields>.<Expansion>.<LabelFusion>` — e.g. `U5.TD-.L.TOFS.mx--2.-` or `U5.T--.W.TOFS.-.c`. Roughly:
+Every produced run folder follows a **6-part, dot-separated name**: `<Sample>.<QueryField>.<Scoring>.<Fields>.<Expansion>.<LabelFusion>` — e.g. `U5.TD-.L.TOFS.mx-2.-` or `U5.T--.W.TOFS.----.c`. The LLM runs in `all_runs_luna/` extend it with the LLM texts (`U5.TD-GP.W.TOVS.s--2.vc`): the full key is in the web app's documentation page and in `src/run_names.py`. `CONFIGS` in the script writes the expansion as in the former names (`mx--2`, `-`); the folder gets the four-character form. Roughly:
 - **Sample**: `U5`/`U1`-`U4` (uniform sampling, N docs/box), `K5` (uneven sampling), `A-` (all-documents oracle).
 - **QueryField**: `T--`, `TD-`, or `TDN`.
 - **Scoring**: the active ranker(s) — `B` (untuned BM25F), `L` (tuned BM25F), `C` (ColBERT), `E` (Embeddings), `W` (tuned BM25F+Embeddings+ColBERT RRF), `Z` (untuned version), `V`/`X` (BM25F+ColBERT hybrids), or `-` for the ALLFL-only baseline.
 - **Fields**: a 4-character `TOFS`-style mask (Title/OCR/FolderLabel/Summary), `----` when only folder labels are used.
-- **Expansion**: encodes which expansion technique(s) and `expansion_ceiling_k` were used, or `-` for none.
+- **Expansion**: four characters, `[m|s][x][d][k]`: exact or similar SNC, same box, close date, and `expansion_ceiling_k`; `----` for none.
 - **LabelFusion**: `-` if no ALLFL label ranker was fused in, `b`/`c` if the run was RRF-fused with an ALLFL BM25/ColBERT ranker.
 
 See the `CONFIGS` list and the module docstring in `run_new_experiments.py` for the exact mapping of every id/suffix combination — it is the authoritative reference for what each run folder in `all_runs/` represents. A run is considered already done (and skipped on re-invocation) if its output folder contains `model_overall_stats.json` or `all_documents_model_overall_stats.json`.

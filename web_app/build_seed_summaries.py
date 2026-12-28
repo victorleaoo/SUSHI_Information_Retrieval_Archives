@@ -10,6 +10,7 @@ Writes two summaries into every run folder, so a copy of the runs can leave the 
                    which saved no rankings, src/legacy_ap20.py writes it). Values rounded to 6 decimals.
 
     cd web_app && python3 build_seed_summaries.py           # write / refresh every summary
+    cd web_app && python3 build_seed_summaries.py --missing # only the runs that lack a summary (new runs)
     cd web_app && python3 build_seed_summaries.py --check   # verify summaries against the seed files / rankings
 
 Values are written with json's float repr, so they read back bit-identical (seed-independence compares them
@@ -60,12 +61,16 @@ def _sync(target, summary, check):
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--check", action="store_true", help="compare existing summaries with the seed files")
+    ap.add_argument("--missing", action="store_true", help="write only the summaries that do not exist yet")
     args = ap.parse_args()
 
     runs = ur.scan_runs()
     rel, seen = ua.load_qrels(), ua.SeenCache()
     counts = {"ndcg": 0, "ap": 0, "bad": 0}
     for name, info in sorted(runs.items()):
+        if args.missing and os.path.isfile(os.path.join(info.path, ua.AP_SUMMARY)) and (
+                os.path.isfile(os.path.join(info.path, ur.SEED_SUMMARY)) or not ur._seed_files(info.path)):
+            continue
         jobs = []
         if ur._seed_files(info.path):         # AllFolderLabel / OfficialECF runs have no seed files to summarize
             jobs.append(("ndcg", ur.SEED_SUMMARY, summary_of(info.path)))

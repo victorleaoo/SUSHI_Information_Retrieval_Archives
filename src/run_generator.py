@@ -662,12 +662,12 @@ class RunGenerator:
         folder_score = {}
         new_folder_scores = {}
         
-        for i, row in result.iterrows():
-            scores[row['docno']] = row['score']
-            if row['folder'] not in folder_score:
-                folder_score[row['folder']] = row['score']
-            elif row['score'] > folder_score[row['folder']]:
-                folder_score[row['folder']] = row['score']
+        for docno, folder, score in zip(result['docno'], result['folder'], result['score']):
+            scores[docno] = score
+            if folder not in folder_score:
+                folder_score[folder] = score
+            elif score > folder_score[folder]:
+                folder_score[folder] = score
 
         for folder in self.relations:
             if folder not in folder_score: 

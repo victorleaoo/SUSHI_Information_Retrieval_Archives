@@ -1,23 +1,32 @@
 """
 run_names.py
 ------------
-Codec for the LLM segments of a run name (RUN_NOTATION.md §5). The single source of truth shared by the
-runner, the rename script and the web app.
+Codec for run names. The single source of truth shared by the runner, the rename scripts and the web app.
 
-A luna run name is the six base segments plus three LLM segments, always present:
+The run folders use the six-element notation of the paper (Table tab:runkey, paper_analysis/sections/methodology.tex)
+since 2026-12-27; it is documented at the second half of this module:
+
+    U5.TD-GP.W.TOVS.s--2.vc
+
+The nine-segment names below are the former folder names. They stay in use as the internal key, because they keep the
+retrieval config apart from the LLM texts (nine_part: folder name -> key; folder_name: key -> folder name):
 
     U5 . TD- . W . TOFS . s---2 . c . gv . --G-P . R
                                       │    │       └ 9 reranker    (1 char)  `-` none · `R` LLM listwise rerank
                                       │    └ 8 query text          (5 chars) [H][F][G][I|M][P|A]
                                       └ 7 folder text              (2 chars) [generator][grounding]
 
-Lowercase = the technique applied to the folder side, uppercase = the same technique on the query side.
+Runs left out of the study (HyDE, handbook, two baselines, the ColBERT + embeddings fusion `n1`) and the `c1` fusions,
+whose name would collide, keep their former names in runs_not_covered/ (gitignored; NOT_COVERED.tsv lists them). A reranked run (all_runs_luna_rerank/) is its
+first stage's name plus `.R`: U5.TD---.W.TOGS.s--2.gc.R.
 
 Internally (info.json, data/llm_calls_luna paths, the web app's strategy registry) the factors keep their
 descriptive codes: table (PLAIN, FLAUG, ...), column (BASE, DOC, ...), query_set (hw, QCV, ...), reranker
 (None, RRN). This module translates between the two.
 """
 
+import os
+import re
 from typing import Dict, Optional, Tuple
 
 # Segment 7: folder-side table -> [generator][grounding]
@@ -92,8 +101,9 @@ def is_llm_name(name: str) -> bool:
 
 def run_name(sample: str, qf: str, config: str, table: str, column: str, query_set: str = "hw",
              reranker: Optional[str] = None) -> str:
-    """Full luna run name: run_name('U5', 'TD-', 'W.TOFS.s---2.c', 'FLEV', 'CT', 'QCV')."""
-    return f"{sample}.{qf}.{config}.{encode_llm(table, column, query_set, reranker)}"
+    """Folder name of a luna run: run_name('U5', 'TD-', 'W.TOFS.s---2.c', 'FLEV', 'CT', 'QCV') ->
+    'U5.TD-GP.W.TOVS.s--2.vc' (the former name for a run without a six-element one)."""
+    return folder_name(f"{sample}.{qf}.{config}.{encode_llm(table, column, query_set, reranker)}")
 
 
 # Old (descriptive) name -> new name, for the one-off rename and for reading old references.
@@ -112,3 +122,188 @@ def old_to_new(old: str) -> str:
     if query_set not in _OLD_QUERY_SETS + ("hw",) or len(tail) > 1:
         raise ValueError(f"unrecognized old run name: {old!r}")
     return ".".join(base) + "." + encode_llm(table, column, query_set, reranker)
+
+
+# ──────────────────────────────────────────────────────────────────────────────
+# Six-element names: the LLM text sits in the elements of the steps that use it
+#
+#     U5 . TD-GP . W . TOVS . s--2 . vc
+#          │  ││         │      │     │└ ranker over all folder labels (b c e, or a fusion: x y z)
+#          │  ││         │      │     └ folder text in the ALLFL index (lowercase)
+#          │  ││         │      └ [m|s][x][d][1|2|3], as in the EVIA paper (the old names had one dash too many)
+#          │  ││         └ folder text in the folder-label field of the sampled documents (uppercase)
+#          │  │└ prompt: `-` hand-written, `P` GEPA held-out, `A` GEPA on all topics
+#          │  └ LLM query text, appended to the user query: `F` Filing, `G` gist, `I` gist using internet notes
+#          └ user query
+#
+# HyDE and handbook runs have no six-element name and keep the old one. A reranked run ends in `.R`.
+#
+# Fusion weights are not in the name. The nine-segment key has them: `x1 y1 z1` (and `b1 e1` fused with the documents)
+# weigh every list 1.0, and are written without the `1` (2026-12-27). `c` fused with the documents weighs ColBERT 0.65; its
+# weight-1 version `c1` would get the same name, so it has none. Neither has `n1` (ColBERT + embeddings), left out.
+# ──────────────────────────────────────────────────────────────────────────────
+FOLDER_LETTER: Dict[str, str] = {
+    "PLAIN": "F", "FLAUG": "G", "FLEV": "V", "FLEVOWN": "D", "FW": "I", "FWEV": "J",
+    "FLOPTCV": "P", "FLOPTALL": "A", "FDQ": "H", "FDQK": "K", "FDQF": "L", "FDQKF": "Q",
+}
+QUERY_LETTERS: Dict[Tuple[str, str], str] = {
+    ("BASE", "hw"): "--",
+    ("FL", "hw"): "F-", ("FL", "QCV"): "FP", ("FL", "QALL"): "FA",
+    ("CT", "hw"): "G-", ("CT", "QCV"): "GP", ("CT", "QALL"): "GA",
+    ("CT", "QWEB"): "I-",
+}
+_FOLDER_LETTER_DECODE = {v: k for k, v in FOLDER_LETTER.items()}
+_QUERY_LETTERS_DECODE = {v: k for k, v in QUERY_LETTERS.items()}
+
+_SIX_NAME = re.compile(
+    r"(?P<sample>A-|[UK][1-5])\.(?P<qf>[T-][D-][N-])(?P<query>[FGI-][PA-])\.(?P<scoring>[BCEXYZLVW-])"
+    r"\.(?P<fields>[T-][O-][FGVDIJPAHKLQ-][S-])\.(?P<propagation>[ms-][x-][d-][123-])"
+    r"\.(?P<allfl>--|[fgvdijpahklq][bcexyz])")
+
+
+def four_char_propagation(old: str) -> str:
+    """'s---2' -> 's--2', '-' -> '----': element 5 as in the EVIA paper. ValueError for `ms--2`, which combines two
+    alternatives of the same character. A four-character form is returned unchanged."""
+    if old in ("-", "----"):
+        return "----"
+    letters, rank = old[:-1].replace("-", ""), old[-1]
+    snc = "".join(c for c in letters if c in "ms")
+    if len(snc) > 1 or set(letters) - set("msxd") or rank not in "123":
+        raise ValueError(f"no four-character form for {old!r}")
+    return (snc or "-") + ("x" if "x" in letters else "-") + ("d" if "d" in letters else "-") + rank
+
+
+def _ranker_letter(scoring: str, partner: str) -> str:
+    """Element 6's ranker for the key's partner code: 'x1' -> 'x'. ValueError for a weighting that has no name."""
+    equal_weight = partner.endswith("1")
+    if partner == "n1":
+        raise ValueError("n1 was left out: no code for ColBERT + embeddings")
+    if equal_weight != (partner[0] in "xyz" or (scoring != "-" and partner[0] in "be")):
+        raise ValueError(f"{partner} on {scoring}: another weighting has this name")
+    return partner[0]
+
+
+def six_name(sample: str, qf: str, config: str, table: str, column: str, query_set: str = "hw") -> str:
+    """six_name('U5', 'TD-', 'W.TOFS.s---2.c', 'FLEV', 'CT', 'QCV') -> 'U5.TD-GP.W.TOVS.s--2.vc'. `config` is the
+    runner's (old elements 3-6). ValueError when the run has no six-element name."""
+    column = "BASE" if column == "BASENQ" else column
+    letters = QUERY_LETTERS.get((column, query_set or "hw"))
+    if letters is None:
+        raise ValueError(f"no six-element code for the query text {column}/{query_set}")
+    scoring, fields, propagation, partner = config.split(".")
+    text = FOLDER_LETTER[table]
+    if fields[2] == "F":
+        fields = fields[:2] + text + fields[3]
+    elif partner == "-" and table != "PLAIN":
+        raise ValueError(f"{config} uses no folder text, so {table} cannot be named")
+    allfl = "--" if partner == "-" else text.lower() + _ranker_letter(scoring, partner)
+    return f"{sample}.{qf}{letters}.{scoring}.{fields}.{four_char_propagation(propagation)}.{allfl}"
+
+
+def parse_six(name: str) -> Optional[Dict[str, Optional[str]]]:
+    """The parts of a six-element name, or None for any other name. doc_table / allfl_table: the folder text of
+    element 4 / element 6 (None when that place is not used)."""
+    m = _SIX_NAME.fullmatch(name)
+    if not m or m["query"] not in _QUERY_LETTERS_DECODE:
+        return None
+    column, query_set = _QUERY_LETTERS_DECODE[m["query"]]
+    return {"sample": m["sample"], "qf": m["qf"], "column": column, "query_set": query_set,
+            "scoring": m["scoring"], "fields": m["fields"], "propagation": m["propagation"],
+            "doc_table": _FOLDER_LETTER_DECODE.get(m["fields"][2]),
+            "allfl_table": _FOLDER_LETTER_DECODE.get(m["allfl"][0].upper()),
+            "allfl_ranker": None if m["allfl"] == "--" else m["allfl"][1:]}
+
+
+def llm_to_six(name: str) -> str:
+    """Nine-segment name -> six-element name. ValueError for HyDE and handbook runs and for `c1` and `n1`."""
+    parts = name.split(".")
+    table, column, query_set, reranker = decode_llm(*parts[N_BASE_SEGMENTS:])
+    name = six_name(parts[0], parts[1], ".".join(parts[2:N_BASE_SEGMENTS]), table, column, query_set)
+    return name if reranker is None else f"{name}.{RERANK_CODE[reranker]}"
+
+
+def legacy_to_evia(name: str) -> str:
+    """all_runs/ name -> the form printed in the EVIA paper: only element 5 changes (an `.OfficialECF` ending stays)."""
+    parts = name.split(".")
+    parts[4] = four_char_propagation(parts[4])
+    return ".".join(parts)
+
+
+# ──────────────────────────────────────────────────────────────────────────────
+# Folder name <-> nine-segment key, and the runs the notation does not cover
+# ──────────────────────────────────────────────────────────────────────────────
+PROJECT_ROOT = os.path.abspath(os.path.join(os.path.dirname(os.path.abspath(__file__)), ".."))
+NOT_COVERED_ROOT = os.path.join(PROJECT_ROOT, "runs_not_covered")
+
+
+def evia_config(config: str) -> str:
+    """Retrieval config with element 5 in four characters: 'W.TOFS.s---2.c' -> 'W.TOFS.s--2.c'."""
+    scoring, fields, propagation, partner = config.split(".")
+    try:
+        propagation = four_char_propagation(propagation)
+    except ValueError:                                 # ms--2
+        pass
+    return f"{scoring}.{fields}.{propagation}.{partner}"
+
+
+def nine_part(name: str) -> Optional[str]:
+    """The nine-segment key of an LLM run, from its folder name in either notation; None for any other name.
+    'U5.TD-GP.W.TOVS.s--2.vc' -> 'U5.TD-.W.TOFS.s---2.c.gv.--G-P.-'."""
+    if is_llm_name(name):
+        return name
+    reranker = "RRN" if name.endswith("." + RERANK_CODE["RRN"]) else None
+    p = parse_six(name[:-2] if reranker else name)
+    if p is None:
+        return None
+    tables = {t for t in (p["doc_table"], p["allfl_table"]) if t}
+    if len(tables) > 1:
+        raise ValueError(f"{name}: two different folder texts have no nine-segment key")
+    fields = p["fields"][:2] + ("F" if p["doc_table"] else "-") + p["fields"][3]
+    prop = p["propagation"]
+    prop = "-" if prop == "----" else f"{prop[:3]}-{prop[3]}"
+    ranker = p["allfl_ranker"] or "-"
+    if ranker in "xyz" or (ranker in "be" and p["scoring"] != "-"):
+        ranker += "1"                                  # equal weights (see _ranker_letter)
+    config = f"{p['scoring']}.{fields}.{prop}.{ranker}"
+    return f"{p['sample']}.{p['qf']}.{config}." + encode_llm(tables.pop() if tables else "PLAIN", p["column"],
+                                                            p["query_set"], reranker)
+
+
+def folder_name(name: str) -> str:
+    """The six-element folder name of a run given by its nine-segment key; a name with no six-element form is
+    returned unchanged."""
+    if not is_llm_name(name):
+        return name
+    try:
+        return llm_to_six(name)
+    except ValueError:
+        return name
+
+
+def not_covered_group(name: str) -> Optional[str]:
+    """The subfolder of runs_not_covered/ an LLM run belongs in, or None for a run of the study."""
+    key = nine_part(name)
+    if key is None:
+        return None
+    parts = key.split(".")
+    _, column, query_set, _ = decode_llm(*parts[N_BASE_SEGMENTS:])
+    if query_set == "QHB":
+        return "handbook"
+    if column in ("DOC", "DOCFL"):
+        return "hyde"
+    if parts[5] == "c1":
+        return "equal_weight_fusion"
+    if parts[5] == "n1":
+        return "colbert_embeddings_fusion"
+    return None
+
+
+def run_dir(root: str, name: str) -> str:
+    """Folder of an LLM run given in either notation: in `root`, or in runs_not_covered/ when it was set aside."""
+    path = os.path.join(root, folder_name(name))
+    group = not_covered_group(name)
+    if group and not os.path.isdir(path):
+        aside = os.path.join(NOT_COVERED_ROOT, group, nine_part(name))
+        if os.path.isdir(aside):
+            return aside
+    return path

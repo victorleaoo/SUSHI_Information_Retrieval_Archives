@@ -618,7 +618,7 @@ def run_single_experiment_ui():
     st.caption("Select an experiment folder to see its nDCG@5, MAP@20 and MAP^u, per-topic results with seed "
                "variance for each metric, and detailed retrieval rankings.")
 
-    selected_run = rp.run_picker("single", default="U5.TD-.W.TOFS.s---2.c.--.-----.-")
+    selected_run = rp.run_picker("single", default="U5.TD---.W.TOFS.s--2.fc")
     rp.render_run_card(selected_run)
 
     if selected_run:
@@ -781,11 +781,11 @@ def run_two_experiment_ui():
                "and topic separation analysis.")
 
     st.subheader("🟦 Experiment A Selection")
-    sel_run_a = rp.run_picker("cmp_a", default="U5.TD-.W.TOFS.s---2.c.g-.-----.-")
+    sel_run_a = rp.run_picker("cmp_a", default="U5.TD---.W.TOGS.s--2.gc")
     rp.render_run_card(sel_run_a)
 
     st.subheader("🟧 Experiment B Selection")
-    sel_run_b = rp.run_picker("cmp_b", default="U5.TD-.W.TOFS.s---2.c.--.-----.-")
+    sel_run_b = rp.run_picker("cmp_b", default="U5.TD---.W.TOFS.s--2.fc")
     rp.render_run_card(sel_run_b)
 
     if sel_run_a and sel_run_b:
@@ -1112,6 +1112,8 @@ def _render_query_example(strat, key):
     else:
         qset = data["set"]
         cols = {"web": ["CT"], "handbook": ["FL", "DOCFL"]}.get(qset, ["DOC", "FL", "DOCFL", "CT"])
+        used = reg.used_values("column", ur.scan_runs())
+        cols = [c for c in cols if c in used] or cols
         column = st.radio("Query text", cols, horizontal=True, key=f"llm_col_{key}",
                           index=len(cols) - 1, format_func=lambda c: f"{reg.COLUMN[c]} ({reg.name_code('column', c)})")
     hip_file, ct_file = ul.query_files(qset, qt)
@@ -1241,7 +1243,7 @@ def _render_rerank_example(key):
              for n, (_, f, _) in enumerate(before, 1)]
     st.markdown("**What the model saw**")
     st.code("information_need:\n" + "\n".join(topics[tid].get(f, "") for f in
-            ul.QUERY_TYPE_FIELDS[ul.QT_FILE[first.split('.')[1]]] if topics[tid].get(f)), language=None, wrap_lines=True)
+            ul.QUERY_TYPE_FIELDS[ul.QT_FILE[first.split('.')[1][:3]]] if topics[tid].get(f)), language=None, wrap_lines=True)
     if lines:
         shown = [f"{f}  {line}" for (_, f, _), line in zip(before, lines)]
         st.code(shown[0], language=None, wrap_lines=True)
@@ -1276,10 +1278,9 @@ def _render_strategy(strat, expanded):
 def run_llm_experiments_ui():
     st.title("🤖 LLM Experiments")
     st.markdown(
-        "Every LLM experiment changes one of three texts. On the **folder side**, the text indexed in the "
-        "folder-label field (of the sampled documents and of the ALLFL index) gets an LLM description of the "
-        "folder. On the **query side**, the query sent to the rankers gets LLM-written expansion text. With "
-        "**reranking**, the LLM reorders the first stage's top 20 folders.\n\n"
+        "Every LLM experiment adds LLM text in one of two places. The **folder text** is added to the folder label, "
+        "in the sampled documents and in the folder label search (ALLFL). The **query text** is added to the query "
+        "sent to the rankers. In the **reranked** runs, the LLM also reorders the first stage's top 20 folders.\n\n"
         "All text was written by GPT-6-luna through DSPy and is stored in `data/llm_calls_luna/`. The prompts "
         "and examples below are read from the code and those files when the page loads. A run name encodes "
         "which texts it used:")
@@ -1292,20 +1293,22 @@ def run_llm_experiments_ui():
     if missing:
         st.error(f"Slot values with no registry entry (llm_registry.py): {', '.join(missing)}")
 
-    # The query side covers all of segment 8: what text is added (positions 1-3) and who wrote it (4-5).
+    # Query text: what is added (4th character of element 2) and who wrote the prompt (5th).
+    runs = ur.scan_runs()
     tab_sections = [
-        ("📁 Folder side", [(None, "table")]),
-        ("🔎 Query side", [("What the LLM adds to the query", "column"),
-                           ("Who wrote the query text (prompts)", "query_set")]),
-        ("🔁 Reranking", [(None, "reranker")]),
+        ("📁 Folder texts", [(None, "table")]),
+        ("🔎 Query texts", [("What the LLM adds to the query", "column"),
+                            ("Who wrote the query text (prompts)", "query_set")]),
     ]
+    if reg.strategies_for("reranker", runs):
+        tab_sections.append(("🔁 Reranking", [(None, "reranker")]))
     tabs = st.tabs([title for title, _ in tab_sections])
     for tab, (_, sections) in zip(tabs, tab_sections):
         with tab:
             for j, (heading, slot) in enumerate(sections):
                 if heading:
                     st.markdown(f"### {heading}")
-                for i, strat in enumerate(reg.strategies_for(slot)):
+                for i, strat in enumerate(reg.strategies_for(slot, runs)):
                     _render_strategy(strat, expanded=(i == 0 and j == 0))
 
 
@@ -1864,7 +1867,7 @@ Two further metrics, computed from the 20 first folders of each ranking:
   The seen relevant folders are removed from the ranking; every other folder keeps its place. It is undefined for a
   seed whose sample covers every relevant folder of the topic (in U5, 2 topics are never defined, so MAP^u covers
   43). It asks whether a run reaches relevant folders that have no digitized document. Sample-blind ALLFL runs
-  (`--`, `g-`, `i-`, …) have one ranking, scored against each seed's sample. Only the `A-` runs have no MAP^u:
+  (`f`, `g`, `i`, …) have one ranking, scored against each seed's sample. Only the `A-` runs have no MAP^u:
   every document is in their sample.
 
 Each run's values come from `seed_ap20.json`, written by `web_app/build_seed_summaries.py` from the saved rankings
@@ -1923,7 +1926,7 @@ Direct side-by-side comparison of any two experiment runs across any sets of exp
   - **Topic Separation Analysis**: topics where A is better by ≥ 10%, within ±10%, or worse by ≥ 10%.
 
 ### 🤖 LLM Experiments
-One section per LLM strategy (folder side, query side, query sets, reranking): how it works, the exact prompt (read from the code, with the GEPA-optimized instructions side by side), and a real example (the model's input and its output).
+One section per LLM strategy (folder texts, query texts, prompts): how it works, the exact prompt (read from the code, with the GEPA-optimized instructions side by side), and a real example (the model's input and its output).
 
 ---
 
@@ -1955,71 +1958,75 @@ One section per LLM strategy (folder side, query side, query sets, reranking): h
 
 ### 🧪 Run Names
 
-Every run directory is named by its slots, separated by dots. The base is six slots:
+Every run folder has the six-element name of the paper, separated by dots and in the order of processing. Every element
+has a fixed number of characters, and `-` marks an option that is not used:
 
 ```
-<Sample>.<QF>.<Scoring>.<Fields>.<Expansion>.<Partner>[.OfficialECF]
-  U5    . TD- .   W     .  TOFS  .   s---2   .    c
+<Sample>.<Query>.<Doc scoring>.<Doc fields>.<Propagation>.<All-labels scoring>
+   U5   . TD-GP .      W      .    TOVS    .    s--2     .        vc
 ```
 
-| Slot | Values | Meaning |
+| Element | Position | Values |
 |---|---|---|
-| **Sample** | `U5` | Uniform sample, 5 docs per box, 30 random seeds (the default) |
-| | `U1`–`U4` | Uniform sample, 1–4 docs per box (legacy sweep) |
-| | `K5` | Uneven sample (630 docs, from 44 in one box down to 1 in many) |
-| | `A-` | Every document indexed (an oracle with no sampling) |
-| **QF** | `T--`, `TD-`, `TDN` | Topic title / + description / + narrative |
-| **Scoring** | `B` / `L` | BM25(F), untuned / hand-tuned field weights |
-| | `C` / `E` | ColBERT / dense embeddings (`all-mpnet-base-v2`) |
-| | `W` / `Z` | Doc-level RRF of BM25F + Embeddings + ColBERT, tuned / untuned BM25F |
-| | `V` / `X` / `Y` | RRF of tuned BM25F + ColBERT / untuned BM25F + ColBERT / untuned BM25F + Embeddings |
-| | `-` | No document ranker (pure all-folder-label run) |
-| **Fields** | 4-char mask over **T**itle / **O**CR / **F**older label / **S**ummary | `TOFS` = all four, `--F-` = folder label only, `----` = none (ALLFL run) |
-| **Expansion** | `-` | None: a folder scores as the max of its docs' scores |
-| | letters + `k` | Label propagation to neighbouring folders, capped at `k`: `m` same SNC, `s` similar SNC, `x` same box, `d` close date (e.g. `s---2`) |
-| **Partner** | `-` | No fusion with a folder-level ranker |
-| | `b` / `c` / `e` | Fused with an **ALLFL** ranker (every folder's label indexed once, no sampled document): BM25 / ColBERT / Embeddings. In `-.----.-.<x>` runs the ALLFL ranker *is* the run. |
-| | `x` / `y` / `z` | ALLFL with a fused ranker (legacy only) |
+| **1 Training sample** | 1 | `A` all documents (`A-`, an oracle with no sampling) · `U` uniform · `K` skewed |
+| | 2 | documents per box: `1`–`5` (`K5`: 5 on average, 630 docs in all) |
+| **2 Query** | 1–3 | `T` title · `D` description · `N` narrative |
+| | 4 | LLM text added to the query: `F` Filing · `G` topic gist · `I` gist using internet notes |
+| | 5 | who wrote the prompt: `-` hand-written · `P` held-out GEPA · `A` GEPA on all topics |
+| **3 Training doc scoring** | 1 | `B` / `L` BM25F, unweighted / learned weights · `C` ColBERT · `E` embeddings (`all-mpnet-base-v2`) |
+| | | RRF: `X` B+C · `Y` B+E · `Z` B+C+E · `V` L+C · `W` L+C+E · `-` sampled documents not searched |
+| **4 Training doc fields** | 1, 2, 4 | `T` title · `O` OCR text · `S` GPT-4o summary |
+| | 3 | folder text, uppercase: `F` plain folder label, or an LLM text (next table) |
+| **5 Score propagation** | 1 | `m` exact SNC match · `s` similar SNC |
+| | 2, 3 | `x` same box · `d` close date |
+| | 4 | highest rank a propagated folder can take: `1` / `2` / `3` |
+| **6 All-labels scoring** | 1 | folder text, lowercase: `f` plain folder label, or an LLM text (next table) |
+| | 2 | ranker over every folder's text (ALLFL): `b` BM25 · `c` ColBERT · `e` embeddings · `x` b+c · `y` b+e · `z` b+c+e |
 
-The **LLM (luna)** runs add three segments after these six, always present (`-` = not used):
+The same letter names the same **folder text** in element 4 (uppercase) and element 6 (lowercase); every one except the
+first is the folder label followed by an LLM text:
 
-```
-<Sample>.<QF>.<config>.<Folder text>.<Query text>.<Reranker>
-  U5   . TD- . W.TOFS.s---2.c .  gv  .   --G-P   .   -
-```
+| Letter | Folder text |
+|---|---|
+| `F` / `f` | Folder label only |
+| `G` / `g` | Gist |
+| `V` / `v` | Gist using docs (eVidence): own sampled documents, else borrowed ones |
+| `D` / `d` | Gist using own Docs only |
+| `I` / `i` | Gist using Internet notes |
+| `J` / `j` | Gist using docs and notes (Joint) |
+| `P` / `p` · `A` / `a` | Gist from a held-out GEPA prompt · from a GEPA prompt on all topics |
+| `H` / `h` · `K` / `k` | Doc2Query headings · headings and keywords |
+| `L` / `l` · `Q` / `q` | Headings and facet list · headings, keywords and facets |
 
-| Segment | Position | Values |
-|---|---|---|
-| **Folder text** (2) | generator | `-` plain label · `g` gist (core themes + concepts) · `i` gist + internet notes · `p` / `a` gist from a GEPA prompt, held-out / all topics · `h` hypothetical queries (Doc2Query headings) · `k` + keywords · `f` + facets · `q` + keywords + facets |
-| | grounding | `-` none · `v` sampled docs (own, else borrowed) · `o` own docs only |
-| **Query text** (5) | 1 | `H` hypothetical documents (HyDE) |
-| | 2 | `F` predicted filing |
-| | 3 | `G` gist (core themes + related concepts) |
-| | 4 | `I` internet notes |
-| | 5 | `-` hand-written prompt · `P` GEPA prompt, held-out (2-fold CV) · `A` GEPA prompt, all topics |
-| **Reranker** (1) | | `-` none · `R` LLM listwise rerank of the top 20 |
+**Fusion weights** are not in the name. In element 3, BM25F weighs 1.0 and ColBERT and embeddings 0.65, in every run. In
+element 6 of the LLM runs every list weighs 1.0, with one exception: `c` fused with the document rankers weighs 0.65. In
+the baselines `x`, `y`, `z` weigh BM25 1.0 and the others 0.65, and a list fused with the document rankers weighs 0.65. The
+retrieval config filter shows the weights of element 6.
 
-Lowercase marks a technique applied to the folder side and the same letter in uppercase that technique on the
-query side (`g`/`G` gist, `h`/`H` hypothetical queries/documents, `i`/`I` internet notes, `p`/`P` and `a`/`A`
-GEPA prompts). The **🤖 LLM Experiments** page explains each value and shows its prompt and a real example.
-`RUN_NAME_MAPPING_LUNA.tsv` maps the former names (`….FLEV.CT.QCV`) to these.
+The **baselines (no LLM)** use the names of the earlier paper, which are shorter in two places: element 2 has only the
+three topic-field characters and element 6 only the ranker (`U5.TD-.W.TOFS.s--2.c`). An `.OfficialECF` ending marks the
+official NTCIR-18 protocol. The **🤖 LLM Experiments** page explains each LLM text and shows its prompt and a real
+example. `RUN_NAME_MAPPING_SIX.tsv` maps the former names (`….s---2.c.gv.--G-P.-`) to these.
 
 ### 🗂️ Run Families and Folders
 
 | Family | Folder | What it holds |
 |---|---|---|
-| Baselines (no LLM) | `all_runs/` | The NTCIR-18 replication runs: 6-slot names, plus `*.OfficialECF` (the official 3-set protocol) |
-| LLM experiments | `all_runs_luna/` | The DSPy / GPT-6-luna study: 9-segment names |
-| LLM experiments | `all_runs_luna_rerank/` | The 21 reranked runs (`….R`) |
+| Baselines (no LLM) | `all_runs/` | The NTCIR-18 replication runs: six elements without LLM text, plus `*.OfficialECF` (the official 3-set protocol) |
+| LLM experiments | `all_runs_luna/` | The DSPy / GPT-6-luna study: six-element names |
+| LLM experiments | `all_runs_luna_rerank/` | The 18 reranked runs: the first stage's name plus `.R` |
 
-**Picking a run:** both viewers use the same two rows of filters, in slot order: **Family → Sample → QF →
-Retrieval config → Folder text → Query text → Reranker** (baselines show **Protocol** instead of the last three). Each filter
+Runs left out of the study (hypothetical documents, handbook, ColBERT + embeddings over the folder labels) are not shown.
+
+**Picking a run:** both viewers use the same two rows of filters, in the order of the name: **Family → Sample → Query →
+Query text → Retrieval config → Folder text** (baselines: **Family → Sample → Query → Retrieval config → Protocol**). LLM runs end with a **Reranker** filter.
+The retrieval config is listed with the plain folder label (`F`, `f`); the Folder text filter sets its letter. Each filter
 only offers values that exist given the filters before it, so the last one always leaves exactly one run; its full
 name is shown under the filters. The **🔄 Reload runs** button in the sidebar rescans the folders.
 
 Legacy and luna runs with ColBERT or Embeddings differ in implementation: legacy ColBERT used the PLAID index and
 luna uses exact MaxSim, so the same configuration does not give the same numbers. When the question is the LLM's
-effect, compare luna runs with luna runs (e.g. `….g-.-----.-` vs `….--.-----.-`).
+effect, compare luna runs with luna runs (e.g. `U5.TD---.W.TOGS.s--2.gc` vs `U5.TD---.W.TOFS.s--2.fc`).
 
 ### 📐 Significance Test (Two-Experiment Viewer)
 
