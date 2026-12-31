@@ -13,7 +13,7 @@ One file must be downloaded first: `data/items_metadata/itemsV1.2.json` (207 MB,
   `topics_relevant_count_stats.json`), plus `seed_ndcg5.json`, the per-topic nDCG@5 of each
   seed. That file replaces the per-seed `Random<s>_TopicsFolderMetrics.json` files: the significance test, the
   charts and the seed-variance plot give the same numbers with either. Every run also holds
-  `seed_ap20.json`, the per-topic AP@20 and AP^u of each seed (MAP@20 and MAP^u in the experiment viewers), computed
+  `seed_ap20.json`, the per-topic AP@20 and AP^u of each seed (the experiment viewers show MAP^u), computed
   from the 20-folder rankings `runs/*.tsv`, which are not in the repository
   (baselines: `src/legacy_ap20.py`, from their stored metrics). The Single and Two-Experiment Viewers need nothing else.
 - `all_runs_luna/summary.tsv`: nDCG@5, MAP@20 and MAP^u of every run in one table. `all_runs_luna/weights.json`: the

@@ -548,10 +548,8 @@ def render_retrieval_analysis(run_name: str, run_dir: str, all_topics: dict, fol
 
 
 METRIC_DEFINITION = {
-    "map": ("**AP@20**: average precision of the 20 folders saved per topic, with binary relevance (qrel grade > 0), "
-            "over all of the topic's relevant folders. **MAP@20** is its mean over the topics."),
-    "mapu": ("**AP^u**: AP@20 over the topic's *unseen* relevant folders, those with no document in the seed's sample "
-             "(U5: uniform sample, K5: uneven sample). The seen relevant folders are removed from the ranking; every "
+    "mapu": ("**AP^u**: average precision of the 20 folders saved per topic, with binary relevance (qrel grade > 0), "
+             "over the topic's *unseen* relevant folders, those with no document in the seed's sample. The seen relevant folders are removed from the ranking; every "
              "other folder keeps its place. Undefined for a seed whose sample covers every relevant folder of the "
              "topic. **MAP^u** is its mean over the topics, each averaged over the seeds where it is defined. "
              "It shows whether a run reaches relevant folders that have no digitized document."),
@@ -615,7 +613,7 @@ def _render_seed_variance(run_name, metric):
 def run_single_experiment_ui():
     """Screen 1: Single Experiment Analysis & Retrieval Analysis"""
     st.title("🔬 Single Experiment Viewer")
-    st.caption("Select an experiment folder to see its nDCG@5, MAP@20 and MAP^u, per-topic results with seed "
+    st.caption("Select an experiment folder to see its nDCG@5 and MAP^u, per-topic results with seed "
                "variance for each metric, and detailed retrieval rankings.")
 
     selected_run = rp.run_picker("single", default="U5.TD-G.W.TONS.s--2.ne")
@@ -777,7 +775,7 @@ def _render_topic_separation(df_run_a, df_run_b, value_col, label):
 def run_two_experiment_ui():
     """Screen 2: Direct Two-Experiment Overlay Comparison"""
     st.title("⚔️ Two-Experiment Viewer")
-    st.caption("Directly compare two experiments on nDCG@5, MAP@20 and MAP^u, with a significance test per metric "
+    st.caption("Directly compare two experiments on nDCG@5 and MAP^u, with a significance test per metric "
                "and topic separation analysis.")
 
     st.subheader("🟦 Experiment A Selection")
@@ -1645,22 +1643,22 @@ The primary evaluation metric used across all experiments. It measures how effec
   - **1.0** = Perfect ranking (the top-5 positions contain folders with relevant documents in optimal order).
   - **0.0** = No folders with relevant documents appear within the top-5 retrieved positions.
 
-### 📐 MAP@20 and MAP^u
+### 📐 MAP^u
 
-Two further metrics, computed from the 20 first folders of each ranking:
+A second metric, computed from the 20 first folders of each ranking. It asks whether a run reaches relevant folders
+that have no digitized document.
 
-- **AP@20 / MAP@20:** average precision of the 20 folders, binary relevance (grade > 0), over all of the topic's
-  relevant folders. Unlike nDCG@5 it also credits relevant folders moved to ranks 6–20.
-- **AP^u / MAP^u:** AP@20 over the topic's *unseen* relevant folders, those with no document in the seed's sample.
-  The seen relevant folders are removed from the ranking; every other folder keeps its place. It is undefined for a
-  seed whose sample covers every relevant folder of the topic (in U5, 2 topics are never defined, so MAP^u covers
-  43). It asks whether a run reaches relevant folders that have no digitized document. Sample-blind ALLFL runs
-  (`f`, `g`, `i`, …) have one ranking, scored against each seed's sample. Only the `A-` runs have no MAP^u:
-  every document is in their sample.
+- **AP^u** is the average precision of the 20 folders, binary relevance (grade > 0), over the topic's *unseen* relevant
+  folders, those with no document in the seed's sample. **MAP^u** is its mean over the topics.
+- The seen relevant folders are removed from the ranking; every other folder keeps its place.
+- It is undefined for a seed whose sample covers every relevant folder of the topic (in U5, 2 topics are never defined,
+  so MAP^u covers 43).
+- Folder label search with a text that reads no documents (`f`, `g`, `w`) has one ranking, scored against each seed's
+  sample. Only the `A-` runs have no MAP^u: every document is in their sample.
 
 Each run's values come from `seed_ap20.json`, written by `web_app/build_seed_summaries.py` from the saved rankings
-(`runs/*.tsv`). Legacy runs did not save theirs, so `src/legacy_ap20.py` writes the file: AP@20 is exact, recovered
-from the stored nDCG values at 5, 10, 15 and 20; for AP^u, which relevant folder is at each rank comes from
+(`runs/*.tsv`). Legacy runs did not save theirs, so `src/legacy_ap20.py` writes the file: the ranks of the relevant
+folders come from the stored nDCG values at 5, 10, 15 and 20, and which relevant folder is at each rank comes from
 rebuilt rankings, which can differ slightly from the original ones in runs with ColBERT.
 
 ### ⭐ Relevance Grades
@@ -1697,19 +1695,19 @@ Analyze what the Training Set includes:
 
 ### 🔬 Single Experiment Viewer
 Pick a run with the slot filters (see *Run Names* below); a card under the filters decodes its name:
-- **Scoreboard**: one row per metric (nDCG@5, MAP@20, MAP^u): mean ± 95% interval, topics and seeds it covers, or
+- **Scoreboard**: one row per metric (nDCG@5, MAP^u): mean ± 95% interval, topics and seeds it covers, or
   why the metric is n/a for this run.
-- **Tabs nDCG@5 / AP@20 / AP^u**, each with:
+- **Tabs nDCG@5 / AP^u**, each with:
   - **Topic Performance Chart**: per-topic mean and its 95% interval over the seeds.
   - **Seed Variance**: horizontal box plot of the metric's distribution across seeds per topic.
 - **Retrieval Analysis**: the retrieved folders per topic with their qrels grades (the same under every metric).
 
 ### ⚔️ Two-Experiment Viewer
 Direct side-by-side comparison of any two experiment runs across any sets of experiments:
-- **Scoreboard**: one row per metric (nDCG@5, MAP@20, MAP^u): A and B mean ± 95% interval, difference (A − B),
+- **Scoreboard**: one row per metric (nDCG@5, MAP^u): A and B mean ± 95% interval, difference (A − B),
   p-value and verdict of a paired randomization test, topic counts and a descriptive seed count (see *Significance
   Test* below).
-- **Tabs nDCG@5 / AP@20 / AP^u**, each with:
+- **Tabs nDCG@5 / AP^u**, each with:
   - **Overlay Comparison Chart**: per-topic means with their intervals, Run A (Blue) vs Run B (Orange).
   - **Topic Separation Analysis**: topics where A is better by ≥ 10%, within ±10%, or worse by ≥ 10%.
 
@@ -1821,7 +1819,7 @@ effect, compare runs of the LLM family (e.g. `U5.TD--.W.TOGS.s--2.ge` vs `U5.TD-
 A paired, two-sided **randomization (permutation) test over the topics** (`utils_stats.py`), as recommended
 by Smucker, Allan & Carterette (CIKM 2007); Wilcoxon is no longer used (Urbano, SIGIR 2026).
 
-The test runs separately on each metric of the scoreboard (nDCG@5, MAP@20, MAP^u).
+The test runs separately on each metric of the scoreboard (nDCG@5, MAP^u).
 
 1. One value per topic and run: a run that varies by seed gives the topic's value averaged over the seeds both runs
    share; a seed-independent run gives its single value. nDCG@5: a topic with nothing retrieved counts as 0, as in

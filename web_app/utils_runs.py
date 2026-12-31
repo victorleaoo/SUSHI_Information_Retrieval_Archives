@@ -55,8 +55,8 @@ SEED_INDEPENDENCE_RULE = (
     "The significance test itself always pairs the topics."
 )
 
-# metric key -> (run-level name, per-topic name)
-METRICS = {"ndcg": ("nDCG@5", "nDCG@5"), "map": ("MAP@20", "AP@20"), "mapu": ("MAP^u", "AP^u")}
+# The metrics the viewers show: key -> (run-level name, per-topic name). seed_metric_values also reads "map" (MAP@20).
+METRICS = {"ndcg": ("nDCG@5", "nDCG@5"), "mapu": ("MAP^u", "AP^u")}
 
 
 @dataclass(frozen=True)
@@ -137,7 +137,7 @@ def seed_topic_values(path: str) -> Dict[str, np.ndarray]:
 
 
 def seed_metric_values(path: str, metric: str = "ndcg") -> Dict[str, np.ndarray]:
-    """{seed name: per-topic values in T1..T45 order} of one metric (METRICS). nan = missing (nDCG@5: nothing
+    """{seed name: per-topic values in T1..T45 order} of one metric (METRICS, or "map"). nan = missing (nDCG@5: nothing
     retrieved) or undefined (AP^u: no unseen relevant folder in that seed's sample). {} when the run has no data
     for the metric (see metric_na_reason). AP@20 of a run with one ranking for every sample has the single key
     "AllFolderLabel"; its AP^u has one key per sample seed."""""

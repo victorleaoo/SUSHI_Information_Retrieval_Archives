@@ -5,7 +5,7 @@ Why this test (Smucker, Allan & Carterette, CIKM 2007; Urbano, SIGIR 2026): it t
 (the difference in mean nDCG@5), it assumes neither normal scores nor that the topics are a random sample from a
 population, and on IR data it agrees with the paired t-test. Wilcoxon is not used.
 
-The same test runs on each metric of the viewers (utils_runs.METRICS): nDCG@5, MAP@20 and MAP^u.
+The same test runs on each metric of the viewers (utils_runs.METRICS): nDCG@5 and MAP^u.
 
 How it is computed:
   1. One value per topic and run (45 topics). A run that varies by seed gives each topic's nDCG@5 averaged over
