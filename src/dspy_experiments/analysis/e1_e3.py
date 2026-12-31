@@ -6,7 +6,7 @@ Wilcoxon and Holm within the family named in its section. A family passes by the
 +0.01 over its cells and no Holm-significant loss. Cells whose two runs give the same ranking on every topic (a fix
 that cannot reach that ranker) count in the mean but are not tested.
 
-Reads all_runs_luna/ (original retrieval) and all_runs_luna_fix/<fixes>/ (running_experiments --fixes). Writes
+Reads all_runs_luna_untuned/ (original retrieval) and all_runs_luna_fix/<fixes>/ (running_experiments --fixes). Writes
 reports/analysis/e1_e3.md.
 
 Usage (project root): python3 -m src.dspy_experiments.analysis.e1_e3
@@ -20,7 +20,7 @@ from src.dspy_experiments.build_luna_tables import QT_TAGS, TOPIC_IDS
 from src.dspy_experiments.common import PROJECT_ROOT
 from src.dspy_experiments.stats import EPS, holm, paired, topic_means
 
-MAIN = os.path.join(PROJECT_ROOT, "all_runs_luna")
+MAIN = os.path.join(PROJECT_ROOT, "all_runs_luna_untuned")
 FIX = os.path.join(PROJECT_ROOT, "all_runs_luna_fix")
 OUT = os.path.join(PROJECT_ROOT, "reports", "analysis", "e1_e3.md")
 ALL = "clean+order+qlen"
@@ -229,10 +229,10 @@ def c4_w(md):
 
 def c6(md, seeds):
     """FL-ev+web (FWEV) vs FL-ev: E3 pilot on PILOT, E3b on all 30 seeds (seeds None: a cell waits until both runs
-    have the same seed count). ALLFL from all_runs_luna, W from the fix dirs."""
+    have the same seed count). ALLFL from all_runs_luna_untuned, W from the fix dirs."""
     md += [f"## C6: FL-ev+web vs FL-ev, {'5 seeds (E3 pilot)' if seeds else '30 seeds (E3b)'}", "",
            (f"Seeds {seeds}, both sides restricted to them." if seeds else "All 30 seeds.")
-           + " b / e: original retrieval (all_runs_luna); W: with the fixes, the only W FL-ev rows there are. Holm "
+           + " b / e: original retrieval (all_runs_luna_untuned); W: with the fixes, the only W FL-ev rows there are. Holm "
            "within each family. Both sides are grounded in the same searched draw per seed (after E2b).", ""]
     summary, details = [], []
     for name, root, cfgs in (("b, e (original)", MAIN, [B, E]), ("W, order", fix_root("order"), [W]),

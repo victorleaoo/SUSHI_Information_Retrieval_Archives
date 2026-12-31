@@ -1,10 +1,10 @@
 """Step 10: listwise LLM reranking of the top 20, on seven first stages chosen by a fixed rule.
 
-Reads the runs running_experiments.py writes to all_runs_luna/: one folder per run with info.json, one
+Reads the runs running_experiments.py writes to all_runs_luna_untuned/: one folder per run with info.json, one
 <name>_TopicsFolderMetrics.json per seed (<name> is Random<seed>, or AllFolderLabel for a seed-independent
 run) and that seed's top-20 ranking in runs/<name>.tsv. Writes each reranked run, in the same layout, to
-all_runs_luna_rerank/<name>, the first stage's name with its reranker segment (the last) set to the reranker's
-code (run_names.RERANK_CODE: RRN -> R), and the before/after report to all_runs_luna_rerank/rerank_results.md.
+runs_not_covered/all_runs_luna_rerank/<name>, the first stage's name with its reranker segment (the last) set to the reranker's
+code (run_names.RERANK_CODE: RRN -> R), and the before/after report to runs_not_covered/all_runs_luna_rerank/rerank_results.md.
 The model's answers are cached under data/llm_calls_luna/rerank/<the same name>/.
 
 Rule (fixed 17 October, before any reranking). A family is table x configuration x query column x query
@@ -29,11 +29,11 @@ Usage (project root):
   python3 -m src.dspy_experiments.rerank --dry-run     calls still to make per pick, and an estimated cost
   nohup python3 -m src.dspy_experiments.rerank --run > data/llm_calls_luna/logs/rerank.out 2>&1 &
   python3 -m src.dspy_experiments.rerank --status      which reranked runs are finished, tokens spent
-  python3 -m src.dspy_experiments.rerank --report      before and after, per run -> all_runs_luna_rerank/rerank_results.md
+  python3 -m src.dspy_experiments.rerank --report      before and after, per run -> runs_not_covered/all_runs_luna_rerank/rerank_results.md
 
 Plan stages (PLAN_STAGES): first stages reports/dissertation_plan.md §4 names beyond the rule's seven, numbered
 from 8. A stage run with retrieval fixes is read from all_runs_luna_fix/<fixes>/ and reranked into the same
-subfolder of all_runs_luna_rerank/ (and of the answer cache).
+subfolder of runs_not_covered/all_runs_luna_rerank/ (and of the answer cache).
 """
 import argparse
 import contextlib
@@ -57,9 +57,9 @@ from src.dspy_experiments.signatures import (RerankFolders, RerankFoldersByLabel
 from src.run_names import RERANK_CODE, decode_llm, folder_name, nine_part, old_to_new, run_name
 
 SRC_DIR = os.path.join(PROJECT_ROOT, "src")
-RUNS_ROOT = os.path.join(PROJECT_ROOT, "all_runs_luna")
+RUNS_ROOT = os.path.join(PROJECT_ROOT, "all_runs_luna_untuned")
 FIX_ROOT = os.path.join(PROJECT_ROOT, "all_runs_luna_fix")
-OUT_ROOT = os.path.join(PROJECT_ROOT, "all_runs_luna_rerank")
+OUT_ROOT = os.path.join(PROJECT_ROOT, "runs_not_covered/all_runs_luna_rerank")
 PICKS_PATH = os.path.join(LUNA_ROOT, "rerank_picks.json")
 CACHE_DIR = os.path.join(LUNA_ROOT, "rerank")
 QRELS_PATH = os.path.join(PROJECT_ROOT, "qrels", "formal-folder-qrel.txt")  # run_generator.FOLDER_QRELS_PATH
@@ -584,7 +584,7 @@ def md_table(header, rows):
 
 
 def report(metric):
-    """Before and after for every reranked run -> all_runs_luna_rerank/rerank_results[_<metric>].md."""
+    """Before and after for every reranked run -> runs_not_covered/all_runs_luna_rerank/rerank_results[_<metric>].md."""
     decision = load_json(PICKS_PATH, None)
     if decision is None:
         raise SystemExit("Run --select first")

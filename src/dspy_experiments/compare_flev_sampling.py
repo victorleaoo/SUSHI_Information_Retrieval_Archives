@@ -94,7 +94,7 @@ def gain_by_qt(u5_rows, k5_rows):
 
 def main():
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
-    ap.add_argument("--runs", default=os.path.join(PROJECT_ROOT, "all_runs_luna"))
+    ap.add_argument("--runs", default=os.path.join(PROJECT_ROOT, "all_runs_luna_untuned"))
     ap.add_argument("--metric", default="ndcg_cut_5")
     args = ap.parse_args()
     runs, metric = args.runs, args.metric

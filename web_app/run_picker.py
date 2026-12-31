@@ -1,11 +1,11 @@
 """
 run_picker.py
 -------------
-The run picker (a row of filters following the run-name slots) and the run card.
+The run picker (two rows of filters in the order of the run name) and the run card.
 
-Family → Sample → Query fields → (legacy) Retrieval config → Protocol | (luna) Query text → Retrieval config →
-Folder text (the order of the run name: elements 1, 2 and 3-6; the folder text is the letter in elements 4 and 6).
-Reranker is offered only when reranked runs are on disk.
+Baselines: Family → Sample → Query → Retrieval config → Protocol. LLM runs: Family → Sample → Query → Query text →
+Training document search → Score propagation → Folder label search → Folder text (elements 1, 2, 3-4, 5 and 6; the folder
+text is the letter in elements 4 and 6).
 Each filter offers the values present among the runs that match every filter before it, so the last filter
 always leaves exactly one run.
 """
@@ -16,68 +16,57 @@ from typing import Dict, List, Optional, Tuple
 import streamlit as st
 
 import llm_registry as reg
-import run_names as rn
 import utils_runs as ur
 
 LEGACY_SLOTS = ["family", "sample", "qf", "config", "protocol"]
-LUNA_SLOTS = ["family", "sample", "qf", "query", "config", "table", "reranker"]
+LUNA_SLOTS = ["family", "sample", "qf", "query", "docs", "propagation", "ranker", "text"]
 
 SLOT_TITLES = {"family": "Family", "sample": "Sample", "qf": "Query", "config": "Retrieval config",
-               "protocol": "Protocol", "table": "Folder text", "query": "Query text", "reranker": "Reranker"}
+               "protocol": "Protocol", "query": "Query text", "docs": "Training document search",
+               "propagation": "Score propagation", "ranker": "Folder label search", "text": "Folder text"}
 
 _ORDER = {
     "family": list(reg.FAMILY),
     "qf": list(reg.QF),
     "sample": ["U5", "K5", "U1", "U2", "U3", "U4", "A-"],
-    "config": [rn.evia_config(c) for c in reg.CONFIG_ORDER],
-    "table": list(reg.TABLE),
-    "reranker": list(reg.RERANKER),
+    "config": reg.CONFIG_ORDER,
     "protocol": list(reg.PROTOCOL),
+    "query": list(reg.QUERY),
+    "docs": ["W.TO*S", "-"],
+    "propagation": reg.PROPAGATION,
+    "ranker": list(reg.RANKER),
+    "text": list(reg.TEXT),
 }
-_COLUMN_ORDER = list(reg.COLUMN)
-_QUERY_SET_ORDER = list(reg.QUERY_SET)
 
 
 def slot_value(info: ur.RunInfo, slot: str):
-    if slot == "family":
-        return info.family
-    if slot == "query":                           # the LLM query text as one choice: (column, query_set)
-        return (info.slots.get("column"), info.slots.get("query_set"))
-    return info.slots.get(slot)
+    return info.family if slot == "family" else info.slots.get(slot)
 
 
 def _sort_key(slot: str, value):
-    if slot == "query":
-        col, qs = value
-        return (_COLUMN_ORDER.index(col) if col in _COLUMN_ORDER else 99,
-                _QUERY_SET_ORDER.index(qs) if qs in _QUERY_SET_ORDER else 99, "")
-    if slot == "config":                          # legacy configs are written s--2, luna's internal ones s---2
-        value = rn.evia_config(value) if value and value.count(".") == 3 else value
     order = _ORDER.get(slot, [])
     return (0, order.index(value), "") if value in order else (1, 0, str(value))
 
 
-def format_value(slot: str, value, family: str = "luna") -> str:
+def format_value(slot: str, value) -> str:
+    """A slot value as the filters and the card show it: its label, then its code in the run name."""
     if slot == "family":
-        return f"{reg.FAMILY.get(value, value)}"
+        return reg.FAMILY.get(value, value)
     if slot in ("sample", "qf"):
         return str(value)
     if slot == "config":
-        return f"{reg.describe_config(value)} ({reg.config_code(value, family)})"
-    if slot == "query":
-        return f"{reg.describe_query_text(*value)} ({reg.query_text_code(*value)})"
+        return f"{reg.describe_config(value)} ({value})"
     if slot == "protocol":
         return reg.PROTOCOL.get(value, value)
-    label = reg.SLOT_LABELS.get(slot, {}).get(value, value)
-    code = reg.name_code(slot, value)
-    return label if code is None else f"{label} ({code})"
+    if slot == "docs":
+        return f"{reg.describe_docs(value)} ({'-.----' if value == '-' else value})"
+    if slot == "propagation":
+        return f"{reg.describe_propagation(value)} ({value})"
+    return f"{reg.SLOT_LABELS[slot].get(value, value)} ({'--' if slot == 'ranker' and value == '-' else value})"
 
 
-def slots_for(family: str, runs: Dict[str, ur.RunInfo]) -> List[str]:
-    if family == "legacy":
-        return LEGACY_SLOTS
-    reranked = any(r.slots.get("reranker") for r in runs.values())
-    return [s for s in LUNA_SLOTS if s != "reranker" or reranked]
+def slots_for(family: str) -> List[str]:
+    return LEGACY_SLOTS if family == "legacy" else LUNA_SLOTS
 
 
 def filter_chain(runs: Dict[str, ur.RunInfo], selections: Dict) -> Tuple[List[Tuple[str, list, object]], List[str]]:
@@ -98,7 +87,7 @@ def filter_chain(runs: Dict[str, ur.RunInfo], selections: Dict) -> Tuple[List[Tu
         steps.append((slot, options, chosen))
         candidates = [r for r in candidates if slot_value(r, slot) == chosen]
         if slot == "family":
-            slot_list = slots_for(chosen, runs)
+            slot_list = slots_for(chosen)
         i += 1
     return steps, [r.name for r in candidates]
 
@@ -109,7 +98,7 @@ def _selections(key: str, default: Optional[str], runs: Dict[str, ur.RunInfo]) -
     state_key = f"{key}__sel"
     if state_key not in st.session_state:
         info = runs.get(default) if default else None
-        st.session_state[state_key] = ({s: slot_value(info, s) for s in slots_for(info.family, runs)} if info else {})
+        st.session_state[state_key] = ({s: slot_value(info, s) for s in slots_for(info.family)} if info else {})
     return st.session_state[state_key]
 
 
@@ -133,9 +122,9 @@ def run_picker(key: str, default: Optional[str] = None) -> Optional[str]:
     family_options = sorted({slot_value(r, "family") for r in candidates}, key=lambda v: _sort_key("family", v))
     if sel.get("family") not in family_options:
         sel["family"] = family_options[0]
-    slot_list = slots_for(sel["family"], runs)
-    row1 = st.columns([1.6, 0.6, 0.6, 3])               # legacy: config in the wide cell, protocol below
-    row2 = st.columns([3, 2, 1] if len(slot_list) > 6 else [3, 2]) if len(slot_list) > 4 else []
+    slot_list = slots_for(sel["family"])
+    row1 = st.columns([1.6, 0.6, 0.6, 3])               # the baselines have their config in the wide cell
+    row2 = st.columns([3, 2] if sel["family"] == "legacy" else [2, 2.4, 1.6, 2])
     cells = list(row1) + list(row2)
     for i, slot in enumerate(slot_list):
         options = sorted({slot_value(r, slot) for r in candidates}, key=lambda v: _sort_key(slot, v))
@@ -144,7 +133,7 @@ def run_picker(key: str, default: Optional[str] = None) -> Optional[str]:
         with cells[i]:
             value = st.selectbox(SLOT_TITLES[slot], options, index=options.index(sel[slot]),
                                  key=_widget_key(key, slot, options),
-                                 format_func=lambda v, s=slot, f=sel["family"]: format_value(s, v, f))
+                                 format_func=lambda v, s=slot: format_value(s, v))
         if value != sel[slot]:
             sel[slot] = value
             if slot == "family":                      # the slot list changes: draw again
@@ -162,8 +151,20 @@ def run_picker(key: str, default: Optional[str] = None) -> Optional[str]:
 # ──────────────────────────────────────────────────────────────────────────────
 # Run card
 # ──────────────────────────────────────────────────────────────────────────────
+def _weights(settings: Dict) -> str:
+    """The weights of an LLM run, from its info.json: BM25F's (weight, normalization) per field, and folder label search's."""
+    parts = []
+    if settings.get("bm25f_w_c"):
+        names = {"title": "title", "ocr": "OCR", "folderlabel": "folder text", "summary": "summary"}
+        parts.append("BM25F (weight, normalization): " + ", ".join(
+            f"{names.get(f, f)} ({w:g}, {c:g})" for f, (w, c) in settings["bm25f_w_c"].items()))
+    if settings.get("final_weight") is not None:
+        parts.append(f"folder label search: {settings['final_weight']:g} (training document search: 1)")
+    return " · ".join(parts)
+
+
 def render_run_card(name: Optional[str]):
-    """Decoded slots of the run, with the registry's one-line aim for each LLM slot."""
+    """The run's slots and weights in plain language."""
     if not name:
         return
     info = ur.run_info(name)
@@ -171,21 +172,17 @@ def render_run_card(name: Optional[str]):
         return
     s = info.slots
     with st.container(border=True):
-        cfg = s.get("config")
-        lines = [f"**Sample:** `{s.get('sample')}` · **Query:** `{s.get('qf')}`",
-                 f"**Retrieval config:** {reg.describe_config(cfg)} "
-                 f"(`{reg.config_code(cfg, info.family, s.get('table'))}`)"]
-        if info.family == "legacy":
-            lines.append(f"**Protocol:** {reg.PROTOCOL.get(s.get('protocol'), s.get('protocol'))}")
-        else:
-            for slot in ("query", "table") + (("reranker",) if s.get("reranker") else ()):
-                lines.append(f"**{SLOT_TITLES[slot]}:** {format_value(slot, slot_value(info, slot))}")
-            if s.get("sample") == "K5":
-                lines.append(f"**Note:** {reg.SAMPLE['K5']}: FL-ev evidence drawn from the uneven sample")
-            if s.get("reranker"):
-                first = ur.load_info_json(name).get("first_stage")
-                if first:
-                    lines.append(f"**First stage:** `{first}`")
+        lines = [f"**Sample:** {reg.SAMPLE.get(s['sample'], '')} (`{s['sample']}`) · "
+                 f"**Query:** {reg.QF.get(s['qf'], '')} (`{s['qf']}`)"]
+        for slot in slots_for(info.family)[3:]:
+            lines.append(f"**{SLOT_TITLES[slot]}:** {format_value(slot, s[slot])}")
+        if info.family == "luna":
+            weights = _weights(ur.load_info_json(name))
+            if weights:
+                lines.append(f"**Weights:** {weights}")
+            if s["text"] == "d" and s["ranker"] == "-":
+                lines.append("**Note:** the texts `m`, `s` and `n` would give this same run, because folders with sampled "
+                             "documents never borrow.")
         if info.seed_independent:
             lines.append("**Seeds:** seed-independent (paired by topic in the significance test)")
         st.markdown("  \n".join(lines))

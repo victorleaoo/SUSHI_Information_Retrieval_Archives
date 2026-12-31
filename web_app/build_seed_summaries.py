@@ -6,8 +6,8 @@ Writes two summaries into every run folder, so a copy of the runs can leave the 
   seed_ndcg5.json  the per-topic nDCG@5 of each seed, the only part of Random*_TopicsFolderMetrics.json the
                    web app reads (1.25 GB over all runs; the summaries are ~22 KB per run).
   seed_ap20.json   the per-topic AP@20 and AP^u of each seed (utils_ap.py), from the saved rankings runs/*.tsv
-                   (luna and rerank runs; for the legacy runs,
-                   which saved no rankings, src/legacy_ap20.py writes it). Values rounded to 6 decimals.
+                   (LLM runs; for the baselines, which saved no rankings, src/legacy_ap20.py writes it).
+                   Values rounded to 6 decimals.
 
     cd web_app && python3 build_seed_summaries.py           # write / refresh every summary
     cd web_app && python3 build_seed_summaries.py --missing # only the runs that lack a summary (new runs)
@@ -19,6 +19,7 @@ exactly).
 
 import argparse
 import json
+import multiprocessing
 import os
 import sys
 
@@ -58,35 +59,52 @@ def _sync(target, summary, check):
     return "ok"
 
 
+def _summarize(job):
+    """Write or check the summaries of one run: {"ndcg": n, "ap": n, "bad": n} and the lines to print."""
+    info, check = job
+    counts, lines, jobs = {"ndcg": 0, "ap": 0, "bad": 0}, [], []
+    if ur._seed_files(info.path):             # AllFolderLabel / OfficialECF runs have no seed files to summarize
+        jobs.append(("ndcg", ur.SEED_SUMMARY, summary_of(info.path)))
+    n_rankings = len(ua.run_seeds(info.path))
+    if n_rankings and n_rankings < info.n_seed_files:
+        # a copy that keeps only some rankings: never overwrite the full summary
+        lines.append(f"SKIP {info.name}: {n_rankings} saved rankings for {info.n_seed_files} seeds")
+    else:
+        ap_sum = ap_summary_of(info, REL, SEEN)
+        if ap_sum is not None:                # LLM runs with saved rankings
+            jobs.append(("ap", ua.AP_SUMMARY, ap_sum))
+    for kind, fname, summary in jobs:
+        if _sync(os.path.join(info.path, fname), summary, check) == "bad":
+            counts["bad"] += 1
+            lines.append(f"MISSING or STALE {info.name}/{fname}")
+        counts[kind] += 1
+    return counts, lines
+
+
+REL, SEEN = None, None                        # qrels and sample files, loaded before the workers start
+
+
 def main():
+    global REL, SEEN
     ap = argparse.ArgumentParser()
     ap.add_argument("--check", action="store_true", help="compare existing summaries with the seed files")
     ap.add_argument("--missing", action="store_true", help="write only the summaries that do not exist yet")
+    ap.add_argument("--workers", type=int, default=6)
     args = ap.parse_args()
 
-    runs = ur.scan_runs()
-    rel, seen = ua.load_qrels(), ua.SeenCache()
+    REL, SEEN = ua.load_qrels(), ua.SeenCache()
+    infos = [info for _, info in sorted(ur.scan_runs().items())]
+    if args.missing:
+        infos = [i for i in infos if not (
+            os.path.isfile(os.path.join(i.path, ua.AP_SUMMARY))
+            and (os.path.isfile(os.path.join(i.path, ur.SEED_SUMMARY)) or not ur._seed_files(i.path)))]
     counts = {"ndcg": 0, "ap": 0, "bad": 0}
-    for name, info in sorted(runs.items()):
-        if args.missing and os.path.isfile(os.path.join(info.path, ua.AP_SUMMARY)) and (
-                os.path.isfile(os.path.join(info.path, ur.SEED_SUMMARY)) or not ur._seed_files(info.path)):
-            continue
-        jobs = []
-        if ur._seed_files(info.path):         # AllFolderLabel / OfficialECF runs have no seed files to summarize
-            jobs.append(("ndcg", ur.SEED_SUMMARY, summary_of(info.path)))
-        n_rankings = len(ua.run_seeds(info.path))
-        if n_rankings and n_rankings < info.n_seed_files:
-            # a copy that keeps only some rankings (upload manifest: seed 42): never overwrite the full summary
-            print(f"SKIP {name}: {n_rankings} saved rankings for {info.n_seed_files} seeds")
-        else:
-            ap_sum = ap_summary_of(info, rel, seen)
-            if ap_sum is not None:            # luna / rerank runs with saved rankings
-                jobs.append(("ap", ua.AP_SUMMARY, ap_sum))
-        for kind, fname, summary in jobs:
-            if _sync(os.path.join(info.path, fname), summary, args.check) == "bad":
-                counts["bad"] += 1
-                print(f"MISSING or STALE {name}/{fname}")
-            counts[kind] += 1
+    with multiprocessing.get_context("fork").Pool(args.workers) as pool:
+        for one, lines in pool.imap(_summarize, [(i, args.check) for i in infos], chunksize=8):
+            for k in counts:
+                counts[k] += one[k]
+            if lines:
+                print("\n".join(lines))
     verb = "checked" if args.check else "written"
     print(f"{counts['ndcg']} {ur.SEED_SUMMARY} and {counts['ap']} {ua.AP_SUMMARY} {verb}"
           + (f"; {counts['bad']} missing or stale" if args.check else ""))

@@ -1,11 +1,11 @@
 """Checks for the equal-weight ALLFL fusion runs (reports/allfl_fusion_runs.md). No GPU, no LLM.
 
   parity <dir>   every ranking and metrics file in <dir> (existing runs recomputed by the current code) equals the
-                 one saved in all_runs_luna/
-  complete       every expected run folder exists in all_runs_luna/ with all its seeds, rankings and aggregates;
+                 one saved in all_runs_luna_untuned/
+  complete       every expected run folder exists in all_runs_luna_untuned/ with all its seeds, rankings and aggregates;
                  with --summaries also the web app's seed_ndcg5.json / seed_ap20.json
 
-The expected texts are the ones ALLFL BM25 (-.----.-.b) has in all_runs_luna/, per query type. Exit code 1 on any
+The expected texts are the ones ALLFL BM25 (-.----.-.b) has in all_runs_luna_untuned/, per query type. Exit code 1 on any
 problem.
 
   python3 -m src.dspy_experiments.allfl_fusion_check complete --summaries
@@ -19,7 +19,7 @@ import sys
 from src.dspy_experiments.common import PROJECT_ROOT
 from src.run_names import nine_part, run_dir
 
-RUNS = os.path.join(PROJECT_ROOT, "all_runs_luna")
+RUNS = os.path.join(PROJECT_ROOT, "all_runs_luna_untuned")
 ALLFL = [f"-.----.-.{k}" for k in ("x1", "y1", "z1", "n1")]
 HYBRID = [f"W.TOFS.s---2.{k}" for k in ("x1", "y1", "z1", "n1", "b1", "c1", "e1")]
 QUERY_TYPES = ("T--", "TD-")
@@ -53,7 +53,7 @@ def parity(root):
             problems.append(f"{name} {seed}: same top 20, other metrics")
     if n < 850:  # every existing b, c, e, W.TOFS.s---2.- and W.TOFS.s---2.c run, on one seed
         problems.append(f"only {n} rankings compared, expected 850")
-    return f"{n} recomputed rankings equal to all_runs_luna/ were expected ({unsaved} more have no saved run)", problems
+    return f"{n} recomputed rankings equal to all_runs_luna_untuned/ were expected ({unsaved} more have no saved run)", problems
 
 
 def complete(summaries):

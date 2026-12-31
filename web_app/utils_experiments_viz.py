@@ -201,7 +201,7 @@ def get_topic_title_map() -> Dict[str, str]:
 
 def get_run_folder_info_map() -> Dict[str, Dict[str, str]]:
     """{run name: {'path', 'subfolder', 'name'}} over all roots (utils_runs.scan_runs). 'subfolder' is the root."""
-    return {name: {"path": info.path, "subfolder": ur.ROOTS[info.root], "name": name}
+    return {name: {"path": info.path, "subfolder": ur.ROOTS[info.family], "name": name}
             for name, info in ur.scan_runs().items()}
 
 def get_run_folder_map() -> Dict[str, str]:
@@ -495,8 +495,8 @@ def get_configuration_ndcg_map(grouped_runs: Dict[str, List[str]]) -> Dict[str, 
 @st.cache_data(show_spinner="Loading run statistics…")
 def get_all_runs_statistics(subfolder: Optional[str] = None) -> pd.DataFrame:
     """
-    One row per run over all roots (utils_runs.scan_runs): overall mean/margin, family, seed count,
-    in-sample and seed-independent flags. `subfolder` is kept for old call sites and ignored.
+    One row per run over all roots (utils_runs.scan_runs): overall mean/margin, family, seed count
+    and seed-independent flag. `subfolder` is kept for old call sites and ignored.
     """
     rows = []
     for name, info in ur.scan_runs().items():
@@ -508,11 +508,10 @@ def get_all_runs_statistics(subfolder: Optional[str] = None) -> pd.DataFrame:
         rows.append({
             "Run Name": name,
             "Family": info.family,
-            "Set of Experiments": ur.ROOTS[info.root],
+            "Set of Experiments": ur.ROOTS[info.family],
             "Mean": global_metrics.get("mean", 0.0),
             "Margin": global_metrics.get("margin", 0.0),
             "Random Runs Count": seeds,
-            "In-sample": info.in_sample,
             "Seed-independent": info.seed_independent,
         })
 

@@ -141,7 +141,7 @@ def render(rows, a, b, metric):
 
 def main():
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
-    ap.add_argument("--runs", default=os.path.join(PROJECT_ROOT, "all_runs_luna"))
+    ap.add_argument("--runs", default=os.path.join(PROJECT_ROOT, "all_runs_luna_untuned"))
     ap.add_argument("--metric", default="ndcg_cut_5")
     ap.add_argument("--a", default="opt_cv", choices=list(QUERY_SETS))
     ap.add_argument("--b", default="hw", choices=list(QUERY_SETS))

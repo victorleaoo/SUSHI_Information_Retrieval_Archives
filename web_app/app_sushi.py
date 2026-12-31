@@ -618,7 +618,7 @@ def run_single_experiment_ui():
     st.caption("Select an experiment folder to see its nDCG@5, MAP@20 and MAP^u, per-topic results with seed "
                "variance for each metric, and detailed retrieval rankings.")
 
-    selected_run = rp.run_picker("single", default="U5.TD---.W.TOFS.s--2.fc")
+    selected_run = rp.run_picker("single", default="U5.TD-G.W.TONS.s--2.ne")
     rp.render_run_card(selected_run)
 
     if selected_run:
@@ -781,11 +781,11 @@ def run_two_experiment_ui():
                "and topic separation analysis.")
 
     st.subheader("🟦 Experiment A Selection")
-    sel_run_a = rp.run_picker("cmp_a", default="U5.TD---.W.TOGS.s--2.gc")
+    sel_run_a = rp.run_picker("cmp_a", default="U5.TD--.W.TOGS.s--2.ge")
     rp.render_run_card(sel_run_a)
 
     st.subheader("🟧 Experiment B Selection")
-    sel_run_b = rp.run_picker("cmp_b", default="U5.TD---.W.TOFS.s--2.fc")
+    sel_run_b = rp.run_picker("cmp_b", default="U5.TD--.W.TOFS.s--2.fe")
     rp.render_run_card(sel_run_b)
 
     if sel_run_a and sel_run_b:
@@ -838,7 +838,7 @@ def _items_lookup():
 
 
 def _doc_text(doc_id):
-    """'title - summary', the evidence / rerank document text."""
+    """'title - summary', the text of a document as the LLM read it."""
     title, summary, _ = _items_lookup().get(doc_id, ("", "", ""))
     parts = [p.strip() for p in (title, summary) if isinstance(p, str) and p.strip() and p.strip().lower() != "nan"]
     return " - ".join(parts)
@@ -857,29 +857,12 @@ def _render_signature(sig, name):
         codes = ul.code_list()
         with st.expander(f"code_list input: {len(codes)} codes"):
             st.code("\n".join(codes), language=None)
-    elif name == "PredictFilingHandbook":
-        lines = ul.handbook_code_list()
-        n_entry = sum("]: " in l for l in lines)
-        with st.expander(f"code_list input: {len(lines)} lines, {n_entry} with a handbook entry"):
-            st.code("\n".join(lines), language=None, wrap_lines=True)
 
 
 def _render_prompt_spec(spec):
     kind, _, arg = spec.partition(":")
     if kind == "sig":
         _render_signature(ul.load_signature(arg), arg)
-    elif kind == "d2q" or spec == "d2q":
-        n = ul.load_luna_json("d2q/folder_label_augmentation/2_folder_context/folders.json").get("n_topics")
-        st.caption(f"`search_topics` asks for exactly N = {n} topics (`d2q/…/folders.json` → `n_topics`).")
-        _render_signature(ul.load_signature("Doc2QueryFolder", n), "Doc2QueryFolder")
-    elif kind == "program":
-        arm, _, split = arg.rpartition("_")
-        st.markdown(_blockquote(ul.load_program_instruction(arm, split)))
-        sig = ul.PROGRAM_SIGNATURE.get(arm, "")
-        if split == "hw":
-            st.caption(f"`programs/{arg}.txt`: the hand-written instruction (the docstring of `{sig}`).")
-        else:
-            st.caption(f"`programs/{arg}.txt`. Input and output fields are those of `{sig}`.")
     elif kind == "web":
         st.code(ul.web_prompt(arg), language=None, wrap_lines=True)
         st.caption(f"`generation/web_notes.py` → `{arg}`; `{{ctx}}` is the collection context.")
@@ -912,9 +895,9 @@ def _render_parsed_folder(parsed):
         st.markdown(f"**related_concepts:** {', '.join(parsed['related_concepts'])}")
 
 
-def _invalid_warning(entry, what="label"):
+def _invalid_warning(entry, what="folder label"):
     if entry is not None and not entry.get("valid"):
-        st.warning(f"Invalid generation: the runner used the plain {what} for this item.")
+        st.warning(f"Invalid generation: the runner used the {what} alone for this item.")
 
 
 def _render_folder_fields(fields):
@@ -934,21 +917,18 @@ def _relevant_folders():
     return {f for grades in u3.load_folder_qrels().values() for f, g in grades.items() if g >= 1}
 
 
-def _default_folders(seed_file):
-    """(own-evidence folder, borrowed-evidence folder), both with a qrel ≥ 1, from a FLEV seed file."""
-    folders = ul.load_luna_json(seed_file).get("folders", {})
-    rel = _relevant_folders()
-    own = [f for f, e in sorted(folders.items()) if f in rel and e.get("evidence_source") == "own"]
-    borrowed = [f for f, e in sorted(folders.items()) if f in rel and e.get("evidence_source") not in (None, "own")]
-    return (own[0] if own else None), (borrowed[0] if borrowed else None)
+def _default_folder():
+    """A folder with sampled documents and a qrel ≥ 1."""
+    folders = ul.load_luna_json("hw/folder_label_augmentation_with_evidence/2_folder_context/seed_42.json").get("folders", {})
+    return next((f for f, e in sorted(folders.items())
+                 if f in _relevant_folders() and e.get("evidence_source") == "own"), None)
 
 
 def _folder_picker(key):
     ids, meta = _folder_options()
     k = f"llm_folder_{key}"
     if k not in st.session_state:
-        own, _ = _default_folders("hw/folder_label_augmentation_with_evidence/2_folder_context/seed_42.json")
-        st.session_state[k] = own or ids[0]
+        st.session_state[k] = _default_folder() or ids[0]
     return st.selectbox("Folder", ids, key=k, format_func=lambda f: f"{f} — {meta.get(f, {}).get('label', '')}")
 
 
@@ -960,30 +940,25 @@ def _topic_picker(key, qt_default="TD-"):
         tid = st.selectbox("Topic", ids, key=f"llm_topic_{key}",
                            format_func=lambda t: f"T{int(t[-5:])}: {topics[t].get('TITLE', '')}")
     with c2:
-        qf = st.radio("QF", list(ul.QT_FILE), index=list(ul.QT_FILE).index(qt_default), horizontal=True,
+        used = reg.used_values("qf", ur.scan_runs())
+        qfs = [q for q in ul.QT_FILE if q in used]
+        qf = st.radio("Query", qfs, index=qfs.index(qt_default) if qt_default in qfs else 0, horizontal=True,
                       key=f"llm_qf_{key}")
     return tid, ul.QT_FILE[qf]
 
 
 def _seed_picker(key, data):
-    """(seed, sampling, file) for a per-seed strategy. Only seeds whose description file is present are offered
-    (a copy of the repo may ship some seeds only). seed is None when no file is present."""
-    c1, c2 = st.columns([2, 2])
-    sampling = "uniform"
-    if "template_uneven" in data:
-        with c2:
-            sampling = st.radio("Sampling", ["uniform", "uneven"], horizontal=True, key=f"llm_sampling_{key}",
-                                help="uneven = evidence drawn from the uneven sample (2_folder_context_uneven/)")
-    tmpl = data["template_uneven"] if sampling == "uneven" else data["template"]
+    """(seed, file) for a per-seed text. Only seeds whose description file is present are offered (a copy of the repo may
+    ship some seeds only). seed is None when no file is present."""
+    tmpl = data["template"]
     seeds = [s for s in ul.SEEDS if ul.luna_exists(tmpl.format(seed=s))]
     if not seeds:
-        st.info(f"No {sampling}-sample description files in this copy (`data/llm_calls_luna/{tmpl.format(seed='<s>')}`). "
+        st.info(f"No description files in this copy (`data/llm_calls_luna/{tmpl.format(seed='<s>')}`). "
                 "See README_DATA.md to download them.")
-        return None, sampling, None
-    with c1:
-        seed = st.selectbox(f"Seed ({len(seeds)} of {len(ul.SEEDS)} available)", seeds,
-                            index=seeds.index(42) if 42 in seeds else 0, key=f"llm_seed_{key}_{sampling}")
-    return seed, sampling, tmpl.format(seed=seed)
+        return None, None
+    seed = st.selectbox(f"Seed ({len(seeds)} of {len(ul.SEEDS)} available)", seeds,
+                        index=seeds.index(42) if 42 in seeds else 0, key=f"llm_seed_{key}")
+    return seed, tmpl.format(seed=seed)
 
 
 def _render_web_notes(notes_file, key):
@@ -1011,250 +986,75 @@ def _render_folder_example(strat, key):
         if data.get("notes") and entry:
             _render_web_notes(data["notes"], entry.get("web_label") or (entry.get("fields") or {}).get("folder_label"))
     elif strat.example == "folder_seed":
-        seed, sampling, path = _seed_picker(key, data)
+        seed, path = _seed_picker(key, data)
         if seed is None:
             return
         entry = ul.load_luna_json(path).get("folders", {}).get(fid)
-        if entry and entry.get("evidence_source"):
+        if entry and data.get("sources") and entry.get("evidence_source") not in data["sources"]:
+            path = data["else"]                              # nothing this text may borrow: the gist label
+            entry = ul.load_luna_json(path).get("folders", {}).get(fid)
+            st.markdown("**Documents:** none to borrow, so the folder keeps its gist label (`g`)")
+        elif entry and entry.get("evidence_source"):
             src = entry["evidence_source"]
-            st.markdown(f"**Evidence:** `{src}`" + ("" if src == "own" else " — borrowed: these documents are NOT in this folder"))
+            st.markdown(f"**Documents:** `{src}`" + ("" if src == "own" else " (borrowed: they are NOT in this folder)"))
             docs = entry.get("evidence_docnos") or []
             if docs:
-                with st.expander(f"Evidence documents ({len(docs)})", expanded=True):
+                with st.expander(f"Documents the LLM read ({len(docs)})", expanded=True):
                     for d in docs:
                         st.markdown(f"- `{d}` {_doc_text(d)}")
-        if entry and entry.get("own_only_source"):
-            st.markdown(f"**Text taken from:** `{entry['own_only_source']}`")
+        elif entry and entry.get("own_only_source") == "FL-aug":
+            st.markdown("**Documents:** none in this sample, so the folder keeps its gist label (`g`)")
         _folder_io(entry, fid)
         if data.get("notes") and entry:
             _render_web_notes(data["notes"], entry.get("web_label") or (entry.get("fields") or {}).get("folder_label"))
         st.caption(f"File: `data/llm_calls_luna/{path}`")
-    elif strat.example == "folder_cv":
-        cols = st.columns(2)
-        splits = ul.folds().get("splits", {})
-        for col, (split, path) in zip(cols, data["templates"].items()):
-            with col:
-                apply_to = splits.get(split, {}).get("apply_to", [])
-                st.markdown(f"**Program {split}** — searched by {len(apply_to)} topics: "
-                            + ", ".join(f"T{int(t[-5:])}" for t in apply_to))
-                entry = ul.load_luna_json(path).get("folders", {}).get(fid)
-                _folder_io(entry, fid, show_input=(split == "A"))
-    elif strat.example == "d2q":
-        raw = ul.load_luna_json(data["raw"]).get("folders", {}).get(fid)
-        if raw is None:
-            st.info("No Doc2Query answer for this folder.")
-            return
-        _invalid_warning(raw)
-        st.markdown("**Input**")
-        _render_folder_fields(raw.get("fields"))
-        st.markdown("**LLM output**")
-        d2q = raw.get("d2q") or {}
-        facets, topics, tf = d2q.get("facets", []), d2q.get("search_topics", []), d2q.get("topic_facets", [])
-        for i, facet in enumerate(facets, 1):
-            under = [t for t, f in zip(topics, tf) if f == i]
-            st.markdown(f"**{i}. {facet}** — " + "; ".join(under))
-        st.markdown(f"**keywords:** {', '.join(d2q.get('keywords', []))}")
 
 
-def _folder_io(entry, fid, show_input=True):
+def _folder_io(entry, fid):
     if entry is None:
         st.info("No description for this folder.")
         return
     _invalid_warning(entry)
-    if show_input:
-        st.markdown("**Input**")
-        _render_folder_fields(entry.get("fields"))
+    st.markdown("**Input**")
+    _render_folder_fields(entry.get("fields"))
     st.markdown("**LLM output**")
     _render_parsed_folder(entry.get("parsed"))
 
 
-def _render_query_arm_output(entry, column):
-    hip_docs = (entry.get("documents") or {}) if entry else {}
-    hip_fl = (entry.get("folder_label") or {}) if entry else {}
-    ct = (entry.get("core_themes") or {}) if entry else {}
-    if column in ("DOC", "DOCFL"):
-        st.markdown("**HypotheticalDocuments →** " + (f"`{hip_docs.get('program')}`" if hip_docs.get("program") else ""))
-        _invalid_warning(hip_docs, "query")
-        p = hip_docs.get("parsed") or {}
-        for i in (1, 2, 3):
-            if p.get(f"doc_{i}"):
-                st.markdown(f"{i}. {p[f'doc_{i}']}")
-    if column in ("FL", "DOCFL"):
-        st.markdown("**PredictFiling →** " + (f"`{hip_fl.get('program')}`" if hip_fl.get("program") else ""))
-        _invalid_warning(hip_fl, "query")
-        p = hip_fl.get("parsed") or {}
-        for code, label in zip(p.get("snc_codes", []), p.get("label_text", [])):
+def _render_query_output(entry, letter):
+    """What the LLM wrote for one topic: the codes and terms of `R`, or the gist of `G` and `W`."""
+    part = (entry or {}).get("folder_label" if letter == "R" else "core_themes") or {}
+    _invalid_warning(part, "user query")
+    parsed = part.get("parsed") or {}
+    if letter == "R":
+        for code, label in zip(parsed.get("snc_codes", []), parsed.get("label_text", [])):
             st.markdown(f"- `{code}` → {label}")
-        st.markdown(f"**subject_terms:** {', '.join(p.get('subject_terms', []))}")
-    if column == "CT":
-        st.markdown("**CoreThemes →** " + (f"`{ct.get('program')}`" if ct.get("program") else ""))
-        _invalid_warning(ct, "query")
-        _render_parsed_folder(ct.get("parsed"))
-
-
-def _program_note(program):
-    if not program or "_" not in program:
-        return ""
-    split = program.rsplit("_", 1)[1]
-    if split in ("A", "B"):
-        return f"written by `{program}`, trained on fold {split} topics (this topic is in the other fold)"
-    if split == "ALL":
-        return f"written by `{program}`, trained on all 45 topics"
-    return f"written by `{program}`"
+        st.markdown(f"**subject_terms:** {', '.join(parsed.get('subject_terms', []))}")
+    else:
+        _render_parsed_folder(parsed)
 
 
 def _render_query_example(strat, key):
     tid, qt = _topic_picker(key)
     topic = ul.load_topics()[tid]
-    data = strat.data
-    if strat.slot == "column":
-        column, qset = strat.code, "hw"
-    else:
-        qset = data["set"]
-        cols = {"web": ["CT"], "handbook": ["FL", "DOCFL"]}.get(qset, ["DOC", "FL", "DOCFL", "CT"])
-        used = reg.used_values("column", ur.scan_runs())
-        cols = [c for c in cols if c in used] or cols
-        column = st.radio("Query text", cols, horizontal=True, key=f"llm_col_{key}",
-                          index=len(cols) - 1, format_func=lambda c: f"{reg.COLUMN[c]} ({reg.name_code('column', c)})")
-    hip_file, ct_file = ul.query_files(qset, qt)
-    hip = ul.load_luna_json(hip_file).get("topics", {}).get(tid) if column in ("DOC", "FL", "DOCFL") else None
-    ct = ul.load_luna_json(ct_file).get("topics", {}).get(tid) if column == "CT" else None
-
     st.markdown("**Input** (information_need, one topic field per line)")
     st.code("\n".join(topic.get(f, "") for f in ul.QUERY_TYPE_FIELDS[qt] if topic.get(f)), language=None, wrap_lines=True)
-    if column != "BASE":
-        st.markdown("**LLM output**")
-        entry = hip if column in ("DOC", "FL", "DOCFL") else ct
-        if entry is None:
-            st.info(f"No `{qset}` entry for this topic.")
-        else:
-            if strat.example == "query_cv":
-                arm = entry.get("core_themes") if column == "CT" else entry.get("documents") or entry.get("folder_label")
-                note = _program_note((arm or {}).get("program"))
-                if note:
-                    st.caption(note + f"; folds.json applies program {ul.fold_of_topic(tid)} to this topic.")
-            _render_query_arm_output(entry, column)
-            if qset == "handbook" and column in ("FL", "DOCFL"):
-                _render_handbook_lines(entry, tid, qt)
-        if data.get("notes"):
-            _render_web_notes(data["notes"], f"{tid}|{qt}")
-
-
-def _render_handbook_lines(entry, tid, qt):
-    """QHB: the code lines the model read for the codes it chose, and what hw's FL chose for the same topic."""
-    chosen = ((entry.get("folder_label") or {}).get("parsed") or {}).get("snc_codes", [])
-    lines = {l.split(" | ")[0]: l for l in ul.handbook_code_list()}
-    with st.expander("Handbook lines of the chosen codes", expanded=True):
-        for code in chosen:
-            st.markdown(f"- {lines.get(code, code)}")
-    hw_file, _ = ul.query_files("hw", qt)
-    hw = (((ul.load_luna_json(hw_file).get("topics", {}).get(tid) or {}).get("folder_label") or {})
-          .get("parsed") or {}).get("snc_codes", [])
-    if hw:
-        same = set(hw) & set(chosen)
-        st.caption(f"FL (hw, catalogue meanings only) chose {', '.join(f'`{c}`' for c in hw)}: "
-                   f"{len(same)} of them in common.")
-
-
-def _render_rerank_example(key):
-    runs = ur.scan_runs()
-    rrn = sorted((n for n, i in runs.items() if i.slots.get("reranker") == "RRN"), key=lambda n: (
-        ur.load_info_json(n).get("pick", 99), n))
-    c1, c2 = st.columns([4, 1])
-    with c1:
-        name = st.selectbox("Reranked run", rrn, key=f"llm_rrn_{key}",
-                            format_func=lambda n: f"pick {ur.load_info_json(n).get('pick')} — {n}")
-    info = ur.load_info_json(name)
-    first = info.get("first_stage")
-    first_path = ur.run_path(first) if first else None
-    st.caption(f"First stage: `{first}` · prompt: `{info.get('signature')}` · documents per candidate: "
-               f"{info.get('documents_per_candidate')} · reasoning: {info.get('reasoning_effort')}")
-    if not first_path:
-        st.warning("First-stage run not found.")
+    if strat.code == "-":
         return
-    # Per-seed rankings present for both stages (a copy of the repo may ship some seeds only). A seed-independent
-    # run (ALLFL first stage) has a single AllFolderLabel ranking instead.
-    rr_runs = os.path.join(ur.run_path(name), "runs")
-    if os.path.isfile(os.path.join(rr_runs, "AllFolderLabel.tsv")):
-        stems = ["AllFolderLabel"]
+    filing_file, gist_file = ul.query_files(strat.data["set"], qt)
+    entry = ul.load_luna_json(filing_file if strat.code == "R" else gist_file).get("topics", {}).get(tid)
+    st.markdown("**LLM output**")
+    if entry is None:
+        st.info("No LLM text for this topic.")
     else:
-        stems = [f"Random{s}" for s in ul.SEEDS
-                 if os.path.isfile(os.path.join(first_path, "runs", f"Random{s}.tsv"))
-                 and os.path.isfile(os.path.join(rr_runs, f"Random{s}.tsv"))]
-    if not stems:
-        st.info("No per-seed rankings (`runs/Random<s>.tsv`) for this run in this copy. See README_DATA.md to "
-                "download them.")
-        return
-    with c2:
-        stem = st.selectbox(f"Seed ({len(stems)}/{len(ul.SEEDS)})" if stems[0] != "AllFolderLabel" else "Seed",
-                            stems, index=stems.index("Random42") if "Random42" in stems else 0,
-                            key=f"llm_rrn_seed_{key}",
-                            format_func=lambda x: "seed-independent (ALLFL)" if x == "AllFolderLabel" else x[6:])
-    seed = int(stem[6:]) if stem.startswith("Random") else None
-    topics = ul.load_topics()
-    tid = st.selectbox("Topic", list(topics), key=f"llm_rrn_topic_{key}",
-                       format_func=lambda t: f"T{int(t[-5:])}: {topics[t].get('TITLE', '')}")
-    first_file = os.path.join(first_path, "runs", f"{stem}.tsv")
-    if not os.path.isfile(first_file):                       # seed-independent first stage
-        first_file = os.path.join(first_path, "runs", "AllFolderLabel.tsv")
-    before = ul.read_ranking_tsv(first_file, tid)
-    after = ul.read_ranking_tsv(os.path.join(rr_runs, f"{stem}.tsv"), tid)
-    raw = ul.load_luna_json(f"rerank/{name}/{stem}.json").get(tid, {})
-    qrels = u3.load_folder_qrels().get(tid, {})
-    meta = ul.load_folders_meta()
-    first_rank = {f: r for r, f, _ in before}
-
-    def table(rows, with_change):
-        out = []
-        for r, f, _ in rows:
-            row = {"Rank": r, "Folder": f, "Label": meta.get(f, {}).get("label", ""),
-                   "Grade": u3.grade_badge(qrels.get(f, 0))}
-            if with_change:
-                old = first_rank.get(f)
-                row["Change"] = "new" if old is None else ("=" if old == r else (f"↑{old - r}" if old > r else f"↓{r - old}"))
-            out.append(row)
-        return pd.DataFrame(out)
-
-    ca, cb = st.columns(2)
-    with ca:
-        st.markdown("**First stage (top 20)**")
-        st.dataframe(table(before, False), hide_index=True, width="stretch")
-    with cb:
-        st.markdown("**After LLM rerank**")
-        st.dataframe(table(after, True), hide_index=True, width="stretch")
-    if raw:
-        st.caption(f"Model answer (candidate numbers, best first): {raw.get('order')} · valid: {raw.get('valid')} · "
-                   f"repaired: {raw.get('repaired')}")
-        if raw.get("repaired"):
-            st.warning("The model's order was not a permutation; it was repaired (repeats dropped, missing "
-                       "candidates appended in first-stage order).")
-
-    docs_by_folder = None
-    if info.get("documents_per_candidate") and seed is not None:
-        docs_by_folder = {}
-        lookup = _items_lookup()
-        for d in ul.sampled_doc_ids(seed):
-            text = _doc_text(d)
-            fid = lookup.get(d, ("", "", ""))[2]
-            if text and fid:
-                docs_by_folder.setdefault(fid, []).append(text)
-    lines = [ul.rerank_candidate_line(n, f, None if docs_by_folder is None else docs_by_folder.get(f, []),
-                                      docs_per_candidate=info.get("documents_per_candidate") or 3)
-             for n, (_, f, _) in enumerate(before, 1)]
-    st.markdown("**What the model saw**")
-    st.code("information_need:\n" + "\n".join(topics[tid].get(f, "") for f in
-            ul.QUERY_TYPE_FIELDS[ul.QT_FILE[first.split('.')[1][:3]]] if topics[tid].get(f)), language=None, wrap_lines=True)
-    if lines:
-        shown = [f"{f}  {line}" for (_, f, _), line in zip(before, lines)]
-        st.code(shown[0], language=None, wrap_lines=True)
-        with st.expander(f"All {len(shown)} candidates"):
-            st.code("\n".join(shown), language=None, wrap_lines=True)
-        st.caption("The folder id on the left matches the tables above; the model saw only the text after it.")
+        _render_query_output(entry, strat.code)
+    if strat.data.get("notes"):
+        _render_web_notes(strat.data["notes"], f"{tid}|{qt}")
 
 
 @st.fragment
 def _render_strategy(strat, expanded):
-    with st.expander(f"**`{reg.name_code(strat.slot, strat.code) or strat.code}`** — {strat.name}", expanded=expanded):
+    with st.expander(f"**`{strat.code}`** — {strat.name}", expanded=expanded):
         st.markdown("**How it works:**\n" + "\n".join(f"- {h}" for h in strat.how))
         for note in strat.notes:
             st.caption(note)
@@ -1263,14 +1063,10 @@ def _render_strategy(strat, expanded):
         st.markdown("#### Real example")
         key = f"{strat.slot}_{strat.code}"
         try:
-            if strat.example in ("folder", "folder_seed", "folder_cv", "d2q") or (strat.example == "none" and strat.slot == "table"):
+            if strat.slot == "text":
                 _render_folder_example(strat, key)
-            elif strat.example in ("query", "query_cv"):
-                _render_query_example(strat, key)
-            elif strat.example == "rerank":
-                _render_rerank_example(key)
             else:
-                st.info("No example: see the notes above.")
+                _render_query_example(strat, key)
         except Exception as exc:                                  # an example must never break the page
             st.error(f"Could not render the example: {exc}")
 
@@ -1279,8 +1075,8 @@ def run_llm_experiments_ui():
     st.title("🤖 LLM Experiments")
     st.markdown(
         "Every LLM experiment adds LLM text in one of two places. The **folder text** is added to the folder label, "
-        "in the sampled documents and in the folder label search (ALLFL). The **query text** is added to the query "
-        "sent to the rankers. In the **reranked** runs, the LLM also reorders the first stage's top 20 folders.\n\n"
+        "in the sampled documents and in folder label search. The **query text** is added to the query "
+        "sent to the rankers.\n\n"
         "All text was written by GPT-6-luna through DSPy and is stored in `data/llm_calls_luna/`. The prompts "
         "and examples below are read from the code and those files when the page loads. A run name encodes "
         "which texts it used:")
@@ -1289,27 +1085,15 @@ def run_llm_experiments_ui():
     with st.expander("Collection context (an input of every prompt)"):
         st.code(ul.collection_context(), language=None, wrap_lines=True)
 
-    missing = reg.check_registry(ur.scan_runs())
-    if missing:
-        st.error(f"Slot values with no registry entry (llm_registry.py): {', '.join(missing)}")
-
-    # Query text: what is added (4th character of element 2) and who wrote the prompt (5th).
     runs = ur.scan_runs()
-    tab_sections = [
-        ("📁 Folder texts", [(None, "table")]),
-        ("🔎 Query texts", [("What the LLM adds to the query", "column"),
-                            ("Who wrote the query text (prompts)", "query_set")]),
-    ]
-    if reg.strategies_for("reranker", runs):
-        tab_sections.append(("🔁 Reranking", [(None, "reranker")]))
-    tabs = st.tabs([title for title, _ in tab_sections])
-    for tab, (_, sections) in zip(tabs, tab_sections):
+    missing = reg.check_registry(runs)
+    if missing:
+        st.error(f"Texts with no registry entry (llm_registry.py): {', '.join(missing)}")
+
+    for tab, slot in zip(st.tabs(["📁 Folder texts", "🔎 Query texts"]), ("text", "query")):
         with tab:
-            for j, (heading, slot) in enumerate(sections):
-                if heading:
-                    st.markdown(f"### {heading}")
-                for i, strat in enumerate(reg.strategies_for(slot, runs)):
-                    _render_strategy(strat, expanded=(i == 0 and j == 0))
+            for i, strat in enumerate(reg.strategies_for(slot, runs)):
+                _render_strategy(strat, expanded=(i == 0))
 
 
 # ============================================================
@@ -1926,7 +1710,7 @@ Direct side-by-side comparison of any two experiment runs across any sets of exp
   - **Topic Separation Analysis**: topics where A is better by ≥ 10%, within ±10%, or worse by ≥ 10%.
 
 ### 🤖 LLM Experiments
-One section per LLM strategy (folder texts, query texts, prompts): how it works, the exact prompt (read from the code, with the GEPA-optimized instructions side by side), and a real example (the model's input and its output).
+One section per LLM text (folder texts, query texts): how it works, the exact prompt (read from the code), and a real example (the model's input and its output).
 
 ---
 
@@ -1958,12 +1742,12 @@ One section per LLM strategy (folder texts, query texts, prompts): how it works,
 
 ### 🧪 Run Names
 
-Every run folder has the six-element name of the paper, separated by dots and in the order of processing. Every element
-has a fixed number of characters, and `-` marks an option that is not used:
+Every LLM run folder has the six-element name of the paper, separated by dots and in the order of processing. Every
+element has a fixed number of characters, and `-` marks an option that is not used:
 
 ```
-<Sample>.<Query>.<Doc scoring>.<Doc fields>.<Propagation>.<All-labels scoring>
-   U5   . TD-GP .      W      .    TOVS    .    s--2     .        vc
+<Sample>.<Query>.<Doc scoring>.<Doc fields>.<Propagation>.<Folder scoring>
+   U5   . TD-G  .      W      .    TONS    .    s--2     .       ne
 ```
 
 | Element | Position | Values |
@@ -1971,62 +1755,62 @@ has a fixed number of characters, and `-` marks an option that is not used:
 | **1 Training sample** | 1 | `A` all documents (`A-`, an oracle with no sampling) · `U` uniform · `K` skewed |
 | | 2 | documents per box: `1`–`5` (`K5`: 5 on average, 630 docs in all) |
 | **2 Query** | 1–3 | `T` title · `D` description · `N` narrative |
-| | 4 | LLM text added to the query: `F` Filing · `G` topic gist · `I` gist using internet notes |
-| | 5 | who wrote the prompt: `-` hand-written · `P` held-out GEPA · `A` GEPA on all topics |
+| | 4 | LLM text added to the query: `R` related SNC · `G` gist query · `W` gist query + web |
 | **3 Training doc scoring** | 1 | `B` / `L` BM25F, unweighted / learned weights · `C` ColBERT · `E` embeddings (`all-mpnet-base-v2`) |
 | | | RRF: `X` B+C · `Y` B+E · `Z` B+C+E · `V` L+C · `W` L+C+E · `-` sampled documents not searched |
 | **4 Training doc fields** | 1, 2, 4 | `T` title · `O` OCR text · `S` GPT-4o summary |
-| | 3 | folder text, uppercase: `F` plain folder label, or an LLM text (next table) |
-| **5 Score propagation** | 1 | `m` exact SNC match · `s` similar SNC |
+| | 3 | folder text, uppercase: `F` folder label, or an LLM text (next table) |
+| **5 Score propagation** | 1 | `m` exact SNC match · `s` similar SNC · `n` near: `m`, else `s`, else `x` |
 | | 2, 3 | `x` same box · `d` close date |
 | | 4 | highest rank a propagated folder can take: `1` / `2` / `3` |
-| **6 All-labels scoring** | 1 | folder text, lowercase: `f` plain folder label, or an LLM text (next table) |
-| | 2 | ranker over every folder's text (ALLFL): `b` BM25 · `c` ColBERT · `e` embeddings · `x` b+c · `y` b+e · `z` b+c+e |
+| **6 Full-collection folder scoring** | 1 | folder text, lowercase: `f` folder label, or an LLM text (next table) |
+| | 2 | ranker over every folder's text (folder label search): `b` BM25 · `c` ColBERT · `e` embeddings · `x` b+c · `y` b+e · `z` b+c+e |
 
 The same letter names the same **folder text** in element 4 (uppercase) and element 6 (lowercase); every one except the
 first is the folder label followed by an LLM text:
 
-| Letter | Folder text |
+| Letters | Folder text |
 |---|---|
-| `F` / `f` | Folder label only |
-| `G` / `g` | Gist |
-| `V` / `v` | Gist using docs (eVidence): own sampled documents, else borrowed ones |
-| `D` / `d` | Gist using own Docs only |
-| `I` / `i` | Gist using Internet notes |
-| `J` / `j` | Gist using docs and notes (Joint) |
-| `P` / `p` · `A` / `a` | Gist from a held-out GEPA prompt · from a GEPA prompt on all topics |
-| `H` / `h` · `K` / `k` | Doc2Query headings · headings and keywords |
-| `L` / `l` · `Q` / `q` | Headings and facet list · headings, keywords and facets |
+| `F` / `f` | Folder label |
+| `G` / `g` | Gist label |
+| `D` / `d` | Gist label + own: the LLM reads the folder's own sampled documents |
+| `N` / `n` | Gist label + own + near: a folder without documents borrows them from related folders |
+| `W` / `w` | Gist label + web |
+| `J` / `j` | Gist label + own + near + web |
+| `D` / `m` · `D` / `s` | As `n`, but borrowing only from the same SNC (`m`), or from the same or a similar SNC (`s`). Not in the paper's table |
 
-**Fusion weights** are not in the name. In element 3, BM25F weighs 1.0 and ColBERT and embeddings 0.65, in every run. In
-element 6 of the LLM runs every list weighs 1.0, with one exception: `c` fused with the document rankers weighs 0.65. In
-the baselines `x`, `y`, `z` weigh BM25 1.0 and the others 0.65, and a list fused with the document rankers weighs 0.65. The
-retrieval config filter shows the weights of element 6.
+`d`, `m`, `s` and `n` give training document search the same text, because folders with sampled documents never borrow. So a
+run that uses training document search alone exists only as `TODS`.
+
+**Weights** are not in the name; the card under the filters shows them. In element 3, BM25F weighs 1.0 and ColBERT and
+embeddings 0.65, in every run. The BM25F field weights, and the weight of folder label search against training document
+search, are those of the earlier paper with the folder label (`F`, `f`), and were tuned for the runs with an LLM text. The
+rankers of `x`, `y`, `z` weigh the same.
 
 The **baselines (no LLM)** use the names of the earlier paper, which are shorter in two places: element 2 has only the
-three topic-field characters and element 6 only the ranker (`U5.TD-.W.TOFS.s--2.c`). An `.OfficialECF` ending marks the
-official NTCIR-18 protocol. The **🤖 LLM Experiments** page explains each LLM text and shows its prompt and a real
-example. `RUN_NAME_MAPPING_SIX.tsv` maps the former names (`….s---2.c.gv.--G-P.-`) to these.
+three topic-field characters and element 6 only the ranker (`U5.TD-.W.TOFS.s--2.c`). In them `x`, `y`, `z` weigh BM25 1.0
+and the others 0.65. An `.OfficialECF` ending marks the official NTCIR-18 protocol. The **🤖 LLM Experiments** page explains
+each LLM text and shows its prompt and a real example.
 
 ### 🗂️ Run Families and Folders
 
 | Family | Folder | What it holds |
 |---|---|---|
 | Baselines (no LLM) | `all_runs/` | The NTCIR-18 replication runs: six elements without LLM text, plus `*.OfficialECF` (the official 3-set protocol) |
-| LLM experiments | `all_runs_luna/` | The DSPy / GPT-6-luna study: six-element names |
-| LLM experiments | `all_runs_luna_rerank/` | The 18 reranked runs: the first stage's name plus `.R` |
+| LLM experiments | `all_runs_luna/` | The runs with GPT-6-luna text, and the same configurations without it |
 
-Runs left out of the study (hypothetical documents, handbook, ColBERT + embeddings over the folder labels) are not shown.
+The runs made before the weights were tuned for LLM text, with other texts and names, are in the repository under the git
+tag `runs-before-tuning`.
 
 **Picking a run:** both viewers use the same two rows of filters, in the order of the name: **Family → Sample → Query →
-Query text → Retrieval config → Folder text** (baselines: **Family → Sample → Query → Retrieval config → Protocol**). LLM runs end with a **Reranker** filter.
-The retrieval config is listed with the plain folder label (`F`, `f`); the Folder text filter sets its letter. Each filter
+Query text → Training document search → Score propagation → Folder label search → Folder text** (baselines: **Family → Sample
+→ Query → Retrieval config → Protocol**). `*` in a filter stands for the letter of the folder text. Each filter
 only offers values that exist given the filters before it, so the last one always leaves exactly one run; its full
 name is shown under the filters. The **🔄 Reload runs** button in the sidebar rescans the folders.
 
-Legacy and luna runs with ColBERT or Embeddings differ in implementation: legacy ColBERT used the PLAID index and
-luna uses exact MaxSim, so the same configuration does not give the same numbers. When the question is the LLM's
-effect, compare luna runs with luna runs (e.g. `U5.TD---.W.TOGS.s--2.gc` vs `U5.TD---.W.TOFS.s--2.fc`).
+Baselines and LLM runs with ColBERT or Embeddings differ in implementation: the baselines' ColBERT used the PLAID index and
+the LLM runs use exact MaxSim, so the same configuration does not give the same numbers. When the question is the LLM's
+effect, compare runs of the LLM family (e.g. `U5.TD--.W.TOGS.s--2.ge` vs `U5.TD--.W.TOFS.s--2.fe`).
 
 ### 📐 Significance Test (Two-Experiment Viewer)
 
@@ -2382,7 +2166,7 @@ def main():
             "📖 How-To Guide"
         ]
     )
-    if st.sidebar.button("🔄 Reload runs", help="Rescan all_runs/, all_runs_luna/ and all_runs_luna_rerank/."):
+    if st.sidebar.button("🔄 Reload runs", help="Rescan all_runs/ and all_runs_luna/."):
         st.cache_data.clear()
         st.rerun()
 

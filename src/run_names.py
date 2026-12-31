@@ -3,8 +3,14 @@ run_names.py
 ------------
 Codec for run names. The single source of truth shared by the runner, the rename scripts and the web app.
 
-The run folders use the six-element notation of the paper (Table tab:runkey, paper_analysis/sections/methodology.tex)
-since 2026-12-27; it is documented at the second half of this module:
+1. The current names (since 2026-12-30): Table tab:runkey of the paper, used in all_runs_luna/. See RUN_NAME, `parse_run`
+   and `doc_letter` at the end of this module.
+
+    U5.TD-G.W.TONS.s--2.ne
+
+2. The names before that, for the runs made before the weights were tuned for LLM text (all_runs_luna_untuned/, local only;
+   in git under the tag `runs-before-tuning`). Everything else in this module is about them. Their folders use six elements
+   since 2026-12-27, with a five-character element 2 and other letters (second half of this module):
 
     U5.TD-GP.W.TOVS.s--2.vc
 
@@ -16,9 +22,9 @@ retrieval config apart from the LLM texts (nine_part: folder name -> key; folder
                                       │    └ 8 query text          (5 chars) [H][F][G][I|M][P|A]
                                       └ 7 folder text              (2 chars) [generator][grounding]
 
-Runs left out of the study (HyDE, handbook, two baselines, the ColBERT + embeddings fusion `n1`) and the `c1` fusions,
-whose name would collide, keep their former names in runs_not_covered/ (gitignored; NOT_COVERED.tsv lists them). A reranked run (all_runs_luna_rerank/) is its
-first stage's name plus `.R`: U5.TD---.W.TOGS.s--2.gc.R.
+Runs left out at that time (HyDE, handbook, two baselines, the ColBERT + embeddings fusion `n1`) and the `c1` fusions,
+whose name would collide, keep their former names in runs_not_covered/ (gitignored; NOT_COVERED.tsv lists them). A reranked
+run (runs_not_covered/all_runs_luna_rerank/) is its first stage's name plus `.R`: U5.TD---.W.TOGS.s--2.gc.R.
 
 Internally (info.json, data/llm_calls_luna paths, the web app's strategy registry) the factors keep their
 descriptive codes: table (PLAIN, FLAUG, ...), column (BASE, DOC, ...), query_set (hw, QCV, ...), reranker
@@ -307,3 +313,44 @@ def run_dir(root: str, name: str) -> str:
         if os.path.isdir(aside):
             return aside
     return path
+
+
+# ──────────────────────────────────────────────────────────────────────────────
+# The current names (2026-12-30): Table tab:runkey of the paper, methodology.tex
+#
+#     U5 . TD-G . W . TONS . s--2 . ne
+#
+# Two things are not in the table: the folder texts `m` and `s`, which borrow from fewer folders than `n`, and that they are
+# written `D` in element 4. Sampled documents belong to folders with documents, which never borrow, so `d`, `m`, `s` and `n`
+# give training document search the same text. A run with `n` is written `N` there, so that the same letter in elements 4
+# and 6 means the same text; training document search alone is `D`.
+# ──────────────────────────────────────────────────────────────────────────────
+QUERY_TEXTS = "-RGW"          # element 2, 4th character
+FOLDER_TEXTS = "fgdnwjms"     # element 6, 1st character; uppercase in element 4 (doc_letter)
+
+RUN_NAME = re.compile(
+    r"(?P<sample>A-|[UK][1-5])\.(?P<qf>[T-][D-][N-])(?P<query>[RGW-])\.(?P<scoring>[BCEXYZLVW-])"
+    r"\.(?P<fields>[T-][O-][FGDNWJ-][S-])\.(?P<propagation>[ms-][x-][d-][123-]|n--[123])"
+    r"\.(?P<allfl>--|[fgdnwjms][bcexyz])")
+
+
+def doc_letter(text: str) -> str:
+    """Element 4's letter of a run whose folder text is `text`: 'n' -> 'N', 'm' -> 'D'."""
+    return "D" if text in "ms" else text.upper()
+
+
+def parse_run(name: str) -> Optional[Dict[str, str]]:
+    """The parts of a current run name, or None for any other name. `docs` is elements 3-4 without the folder text
+    ('W.TO*S'; '-' = the sampled documents are not searched), `text` the folder text by its element 6 letter ('-' = none)
+    and `ranker` the one of folder label search ('-' = none):
+    'U5.TD-G.W.TONS.s--2.ne' -> U5, TD-, G, W.TO*S, s--2, n, e."""
+    m = RUN_NAME.fullmatch(name)
+    if not m:
+        return None
+    letter, allfl = m["fields"][2], m["allfl"]
+    text = allfl[0] if allfl != "--" else letter.lower()
+    if allfl != "--" and letter != "-" and letter != doc_letter(text):
+        return None                                    # two different folder texts
+    docs = "-" if m["scoring"] == "-" else f"{m['scoring']}.{m['fields'][:2]}{'-' if letter == '-' else '*'}{m['fields'][3]}"
+    return {"sample": m["sample"], "qf": m["qf"], "query": m["query"], "docs": docs, "propagation": m["propagation"],
+            "text": text, "ranker": allfl[1]}

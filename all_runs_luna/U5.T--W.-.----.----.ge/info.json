@@ -1,0 +1,12 @@
+{
+  "name": "U5.T--W.-.----.----.ge",
+  "query_type": "T",
+  "query": "W",
+  "document_text": null,
+  "folder_text": "g",
+  "ranker": "e",
+  "propagation": "----",
+  "bm25f_w_c": null,
+  "final_weight": null,
+  "colbert": "exact MaxSim, top 100"
+}

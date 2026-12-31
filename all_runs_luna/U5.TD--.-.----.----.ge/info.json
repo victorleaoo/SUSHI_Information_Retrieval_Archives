@@ -1,0 +1,12 @@
+{
+  "name": "U5.TD--.-.----.----.ge",
+  "query_type": "TD",
+  "query": "-",
+  "document_text": null,
+  "folder_text": "g",
+  "ranker": "e",
+  "propagation": "----",
+  "bm25f_w_c": null,
+  "final_weight": null,
+  "colbert": "exact MaxSim, top 100"
+}

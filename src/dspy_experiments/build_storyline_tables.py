@@ -26,8 +26,8 @@ from src.dspy_experiments.common import CTX, LUNA_ROOT, PROJECT_ROOT
 from src.dspy_experiments.stats import ALPHA, holm, paired, topic_means
 
 METRIC = "ndcg_cut_5"
-RUNS_DIR = os.path.join(PROJECT_ROOT, "all_runs_luna")
-RERANK_DIR = os.path.join(PROJECT_ROOT, "all_runs_luna_rerank")
+RUNS_DIR = os.path.join(PROJECT_ROOT, "all_runs_luna_untuned")
+RERANK_DIR = os.path.join(PROJECT_ROOT, "runs_not_covered/all_runs_luna_rerank")
 OUT_DIR = os.path.join(PROJECT_ROOT, "reports", "llm_storyline")
 PROGRAMS_DIR = os.path.join(LUNA_ROOT, "programs")
 

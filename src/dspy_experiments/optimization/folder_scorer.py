@@ -229,7 +229,7 @@ def parity_check(llm_root=os.path.join(LUNA_ROOT, "hw")):
                                              for fid in side.folders}
     worst = 0.0
     for qf, run_qf in (("T", "T--"), ("TD", "TD-"), ("TDN", "TDN")):
-        metrics_path = os.path.join(PROJECT_ROOT, "all_runs_luna", run_name("U5", run_qf, "-.----.-.b", "FLAUG", "BASE"),
+        metrics_path = os.path.join(PROJECT_ROOT, "all_runs_luna_untuned", run_name("U5", run_qf, "-.----.-.b", "FLAUG", "BASE"),
                                     "AllFolderLabel_TopicsFolderMetrics.json")
         with open(metrics_path, encoding="utf-8") as f:
             reported = {t: m["ndcg_cut_10"] for t, m in json.load(f).items() if t in side.qrels}

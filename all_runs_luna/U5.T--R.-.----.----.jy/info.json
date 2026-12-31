@@ -1,0 +1,12 @@
+{
+  "name": "U5.T--R.-.----.----.jy",
+  "query_type": "T",
+  "query": "R",
+  "document_text": null,
+  "folder_text": "j",
+  "ranker": "y",
+  "propagation": "----",
+  "bm25f_w_c": null,
+  "final_weight": null,
+  "colbert": "exact MaxSim, top 100"
+}

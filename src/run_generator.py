@@ -676,7 +676,8 @@ class RunGenerator:
                     'same_box': 'same box',
                     'same_snc': 'same snc',
                     'close_date': 'same snc close date',
-                    'similar_snc': 'similar snc'
+                    'similar_snc': 'similar snc',
+                    'near': 'near'  # first non-empty of same snc, similar snc, same box (tuned/plan.py)
                 }
 
                 for tech_arg in self.expansion:

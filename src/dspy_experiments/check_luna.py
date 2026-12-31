@@ -58,7 +58,7 @@ from src.dspy_experiments.common import (EVIDENCE_RULE, LUNA_ROOT, PROJECT_ROOT,
                                          load_json, load_topics, training_docs_sha256, uneven_ecf_path,
                                          uniform_ecf_path)
 
-RUNS = os.path.join(PROJECT_ROOT, "all_runs_luna")
+RUNS = os.path.join(PROJECT_ROOT, "all_runs_luna_untuned")
 PROGRAMS = os.path.join(LUNA_ROOT, "programs")
 SECTIONS = ["gen", "runs", "sanity", "tables"]
 DEFAULT_TABLES = ["PLAIN", "FLAUG", "FLEV", "FLOPTCV", "FLOPTALL"]  # the evidence-free tables, plus FLEV (done)

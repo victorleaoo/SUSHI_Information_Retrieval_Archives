@@ -1123,7 +1123,7 @@ def main():
                     help="also run the evidence tables' doc-side configs: every seed's sampled documents carry "
                          "that seed's descriptions in folderlabel, and the hybrids that seed's ALLFL partner")
     ap.add_argument("--out", default=None,
-                    help="default: all_runs_luna/, or all_runs_luna_fix/<fixes joined by +>/ with --fixes")
+                    help="default: all_runs_luna_untuned/, or all_runs_luna_fix/<fixes joined by +>/ with --fixes")
     ap.add_argument("--dry-run", action="store_true")
     ap.add_argument("--parity-check", action="store_true")
     args = ap.parse_args()
@@ -1143,7 +1143,7 @@ def main():
     fixes = sorted(set(args.fixes))
     if args.out is None:
         args.out = (os.path.join(PROJECT_ROOT, "all_runs_luna_fix", "+".join(fixes)) if fixes
-                    else os.path.join(PROJECT_ROOT, "all_runs_luna"))
+                    else os.path.join(PROJECT_ROOT, "all_runs_luna_untuned"))
     luna_root, out_root = (os.path.join(LAUNCH_DIR, p) for p in (args.luna_root, args.out))
 
     log(f"running_experiments pid {os.getpid()} | device {get_best_device()}"

@@ -408,7 +408,7 @@ def mark(codes, field):
 
 SET_ROOT = "data/llm_calls_luna/handbook"
 HW_ROOT = "data/llm_calls_luna/hw"
-RUNS_ROOT = "all_runs_luna"
+RUNS_ROOT = "all_runs_luna_untuned"
 REPORT = "reports/handbook_fl.md"
 QT_FILES = {"T--": "T", "TD-": "TD"}
 PAIRS = {"-F-M-": "-F---", "HF-M-": "HF---"}          # QHB column -> its hw counterpart (FL, DOCFL)

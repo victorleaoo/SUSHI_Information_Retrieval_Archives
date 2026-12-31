@@ -4,8 +4,7 @@ utils_llm.py
 Reads the LLM prompts and the LLM outputs for the 🤖 LLM Experiments page.
 
 - Prompts are read from the code with `ast` (importing signatures.py would pull in dspy and load the folders
-  file): src/dspy_experiments/signatures.py, collection_context.py, generation/web_notes.py, and the GEPA
-  instructions in data/llm_calls_luna/programs/.
+  file): src/dspy_experiments/signatures.py, collection_context.py, generation/web_notes.py.
 - The text that reached the rankers is rebuilt with the runner's own builders (src/augmentation_text.py).
 """
 
@@ -33,7 +32,6 @@ SIGNATURES_PY = os.path.join(DSPY_DIR, "signatures.py")
 COLLECTION_CONTEXT_PY = os.path.join(DSPY_DIR, "collection_context.py")
 WEB_NOTES_PY = os.path.join(DSPY_DIR, "generation", "web_notes.py")
 LUNA_ROOT = os.path.join(PROJECT_ROOT, "data", "llm_calls_luna")
-PROGRAMS_DIR = os.path.join(LUNA_ROOT, "programs")
 FOLDERS_PATH = os.path.join(PROJECT_ROOT, "data", "folders_metadata", "FoldersV1.3.json")
 TOPICS_PATH = os.path.join(SRC_DIR, "data_creation", "topics_output.txt")
 
@@ -103,7 +101,7 @@ _WEB_COMPOSED = {
 }
 
 
-def load_signature(class_name: str, n_topics: Optional[int] = None) -> Dict:
+def load_signature(class_name: str) -> Dict:
     """{"instructions": str, "inputs": [(name, desc)], "outputs": [(name, desc)]} as the code builds it."""
     if class_name in _WEB_COMPOSED:
         base, extra = _WEB_COMPOSED[class_name]
@@ -112,11 +110,7 @@ def load_signature(class_name: str, n_topics: Optional[int] = None) -> Dict:
                "inputs": sig["inputs"] + [("web_notes", load_constant(SIGNATURES_PY, "_NOTES"))],
                "outputs": list(sig["outputs"])}
         return sig
-    sig = _raw_signature(class_name)
-    if class_name == "Doc2QueryFolder" and n_topics:
-        sig["outputs"] = [(n, f"exactly {n_topics} search topics, each a noun phrase of 3-10 words")
-                          if n == "search_topics" else (n, d) for n, d in sig["outputs"]]
-    return sig
+    return _raw_signature(class_name)
 
 
 def collection_context() -> str:
@@ -125,16 +119,6 @@ def collection_context() -> str:
 
 def web_prompt(name: str) -> str:
     return load_constant(WEB_NOTES_PY, name)
-
-
-def load_program_instruction(arm: str, split: str) -> str:
-    path = os.path.join(PROGRAMS_DIR, f"{arm}_{split}.txt")
-    with open(path, encoding="utf-8") as f:
-        return f.read().strip()
-
-
-PROGRAM_SIGNATURE = {"docs": "HypotheticalDocuments", "filing": "PredictFiling", "core_themes": "CoreThemes",
-                     "folder": "DescribeFolder"}
 
 
 # ──────────────────────────────────────────────────────────────────────────────
@@ -177,28 +161,6 @@ def handbook_entries() -> Dict:
         return {}
     with open(HANDBOOK_ENTRIES, encoding="utf-8") as f:
         return json.load(f)
-
-
-def _handbook_used(rec: Dict) -> bool:
-    """Mirror of handbook.used: whether a record's entry goes into PredictFilingHandbook's code_list."""
-    return bool(rec.get("entry")) and bool(rec.get("match")) and not rec.get("rejected") and \
-        (rec["match"] != "code" or bool(rec.get("approved")))
-
-
-@st.cache_data
-def handbook_code_list() -> List[str]:
-    """PredictFilingHandbook's code_list (query set QHB): 'CODE | MEANING [1965]: entry' (mirror of
-    handbook.code_list)."""
-    data = handbook_entries()
-    lines = []
-    for code, rec in sorted(data.get("codes", {}).items()):
-        lines.append(f"{code} | {rec['meaning']} [{rec['edition']}]: {rec['entry']}" if _handbook_used(rec)
-                     else f"{code} | {rec['meaning']}")
-    for cat, rec in sorted(data.get("categories", {}).items()):
-        if _handbook_used(rec):
-            lines.append(f"{cat} (category heading, file under its codes) | {rec['label']} [{rec['edition']}]: "
-                         f"{rec['entry']}")
-    return sorted(lines)
 
 
 @st.cache_data
@@ -271,63 +233,3 @@ def query_files(query_set: str, qt: str) -> Tuple[str, str]:
     handbook)."""
     return (f"{query_set}/query_expansion/1_doc_folder_hip/{qt}.json",
             f"{query_set}/query_expansion/2_core_themes_and_related_concepts/{qt}.json")
-
-
-def folds() -> Dict:
-    return load_luna_json("folds.json")
-
-
-def fold_of_topic(topic_id: str) -> Optional[str]:
-    """The fold program whose text a topic is searched with (folds.json splits.<A|B>.apply_to)."""
-    for split, d in folds().get("splits", {}).items():
-        if topic_id in d.get("apply_to", []):
-            return split
-    return None
-
-
-# ──────────────────────────────────────────────────────────────────────────────
-# Rerank
-# ──────────────────────────────────────────────────────────────────────────────
-def read_ranking_tsv(path: str, topic_id: str, depth: int = 20) -> List[Tuple[int, str, float]]:
-    """[(rank, folder id, score)] of one topic from a runs/Random<s>.tsv file (topic, folder, rank, score, run)."""
-    rows = []
-    if not os.path.isfile(path):
-        return rows
-    with open(path, encoding="utf-8") as f:
-        for line in f:
-            parts = line.rstrip("\n").split("\t")
-            if len(parts) >= 4 and parts[0] == topic_id:
-                rows.append((int(parts[2]), parts[1], float(parts[3])))
-    rows.sort()
-    return rows[:depth]
-
-
-def rerank_candidate_line(n: int, folder_id: str, docs: Optional[List[str]] = None, scope_words: int = 40,
-                          docs_per_candidate: int = 3) -> str:
-    """rerank.candidate(): '[n] LABEL | MEANING | SCOPE NOTE' (+ '| document: TITLE - SUMMARY' parts)."""
-    meta = load_folders_meta().get(folder_id, {})
-
-    def norm(v):
-        if v is None:
-            return None
-        t = str(v).strip()
-        return None if t == "" or t.lower() == "nan" else t
-
-    scope = norm(meta.get("raw_scope")) or norm(meta.get("scope_truncated"))
-    scope = " ".join((scope or "None").split()[:scope_words])
-    text = f"[{n}] {norm(meta.get('label')) or folder_id} | {norm(meta.get('label_parent_expanded')) or 'None'} | {scope}"
-    if docs is not None:
-        shown = docs[:docs_per_candidate]
-        text += "".join(f" | document: {d}" for d in shown) if shown else " | documents: none"
-    return text
-
-
-@st.cache_data(show_spinner="Reading the seed's sample…")
-def sampled_doc_ids(seed: int) -> List[str]:
-    """Doc ids of one seed's pinned uniform sample (common.uniform_ecf_path), in file order."""
-    path = os.path.join(PROJECT_ROOT, "ecf", "random_generated", f"ECF_UNIFORM_Random_Seed_{seed}.json")
-    if not os.path.isfile(path):
-        return []
-    with open(path, encoding="utf-8") as f:
-        ecf = json.load(f)
-    return [doc[-10:-4] for doc in ecf["ExperimentSets"][0]["TrainingDocuments"]]

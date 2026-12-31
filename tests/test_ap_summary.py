@@ -19,7 +19,7 @@ import umap_metric as um  # noqa: E402
 import utils_ap as ua  # noqa: E402
 import utils_stats as us  # noqa: E402
 
-RUNS = os.path.join(ROOT, "all_runs_luna")
+RUNS = os.path.join(ROOT, "all_runs_luna_untuned")
 PAPER = os.path.join(ROOT, "paper_analysis", "umap", "umap_per_topic.json.gz")
 SAMPLE_RUNS = [
     "U5.TD---.W.TOFS.s--2.fc",   # doc-side, per-seed rankings

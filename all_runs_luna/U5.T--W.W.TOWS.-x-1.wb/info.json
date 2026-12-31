@@ -1,0 +1,29 @@
+{
+  "name": "U5.T--W.W.TOWS.-x-1.wb",
+  "query_type": "T",
+  "query": "W",
+  "document_text": "W",
+  "folder_text": "w",
+  "ranker": "b",
+  "propagation": "-x-1",
+  "bm25f_w_c": {
+    "title": [
+      3.0,
+      0.5
+    ],
+    "ocr": [
+      0.5,
+      0.65
+    ],
+    "folderlabel": [
+      0.25,
+      1.5
+    ],
+    "summary": [
+      1.0,
+      1.5
+    ]
+  },
+  "final_weight": 0.8,
+  "colbert": "exact MaxSim, top 100"
+}

@@ -39,7 +39,7 @@ sys.path.insert(0, os.path.join(PROJECT_ROOT, "src"))
 from run_names import decode_llm, nine_part  # noqa: E402
 
 BACKUP_ROOT = os.path.join(LUNA_ROOT, "_pre_leak_fix")
-RUNS_ROOT = os.path.join(PROJECT_ROOT, "all_runs_luna")
+RUNS_ROOT = os.path.join(PROJECT_ROOT, "all_runs_luna_untuned")
 OLD_RUNS_ROOT = os.path.join(PROJECT_ROOT, "all_runs_luna_pre_leak_fix")
 AUDIT_PATH = os.path.join(PROJECT_ROOT, "reports", "leak_fix_audit.json")
 REPORT_PATH = os.path.join(PROJECT_ROOT, "reports", "leak_fix.md")

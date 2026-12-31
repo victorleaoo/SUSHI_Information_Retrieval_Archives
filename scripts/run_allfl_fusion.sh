@@ -7,7 +7,7 @@
 # Steps: 1 checks, 2 parity (existing runs recomputed on seed 42 must equal the saved ones), 3 the runs,
 # 4 completeness, 5 MAP@20 / MAP^u summaries. It stops at the first step that fails. Run it again to resume:
 # finished (run, seed) pairs are skipped, and the parity step is skipped once it has passed for the same code.
-# About 8 hours. Run nothing else on the GPU meanwhile. No LLM calls. It writes new folders in all_runs_luna/ and no existing run.
+# About 8 hours. Run nothing else on the GPU meanwhile. No LLM calls. It writes new folders in all_runs_luna_untuned/ and no existing run.
 set -uo pipefail
 cd "$(dirname "$0")/.." || exit 1
 

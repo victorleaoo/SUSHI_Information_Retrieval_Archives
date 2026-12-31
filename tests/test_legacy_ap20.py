@@ -15,7 +15,7 @@ sys.path.insert(0, os.path.join(ROOT, "web_app"))
 import legacy_ap20 as la  # noqa: E402
 import utils_ap as ua  # noqa: E402
 
-LUNA = os.path.join(ROOT, "all_runs_luna")
+LUNA = os.path.join(ROOT, "all_runs_luna_untuned")
 
 
 def _load(*parts):

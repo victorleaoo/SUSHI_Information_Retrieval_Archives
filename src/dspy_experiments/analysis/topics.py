@@ -28,8 +28,8 @@ from src.dspy_experiments.build_luna_tables import QT_TAGS, TOPIC_IDS
 from src.dspy_experiments.common import LUNA_ROOT, PROJECT_ROOT, evidence_path, load_folders, load_sample, load_topics
 from src.dspy_experiments.stats import EPS, topic_means
 
-MAIN = os.path.join(PROJECT_ROOT, "all_runs_luna")
-RR = os.path.join(PROJECT_ROOT, "all_runs_luna_rerank")
+MAIN = os.path.join(PROJECT_ROOT, "all_runs_luna_untuned")
+RR = os.path.join(PROJECT_ROOT, "runs_not_covered/all_runs_luna_rerank")
 OUT = os.path.join(PROJECT_ROOT, "reports", "analysis")
 QRELS = os.path.join(PROJECT_ROOT, "qrels", "formal-folder-qrel.txt")
 W, E, B = "W.TOFS.s---2.c", "-.----.-.e", "-.----.-.b"

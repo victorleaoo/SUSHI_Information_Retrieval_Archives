@@ -5,10 +5,10 @@ topics (per topic: mean over seeds), paired-bootstrap 95% CI, W/T/L, Wilcoxon, H
 (as the plan fixes it). Per comparison, a pooled test as a summary: per topic, the mean Δ over the comparison's
 cells, with its bootstrap CI, W/T/L and Wilcoxon, Holm over the comparisons of the family.
 
-Where each side runs: b and e from all_runs_luna (original retrieval). W from all_runs_luna too, except where W has
+Where each side runs: b and e from all_runs_luna_untuned (original retrieval). W from all_runs_luna_untuned too, except where W has
 FL-ev on either side (C4, C6): those cells use all_runs_luna_fix/order on both sides, the only W FL-ev rows there
-are (E2). C7 uses the reranked runs of all_runs_luna_rerank against their first stages; its third stage (rerank.py
-PLAN_STAGES 8) was run with the order fix, and is reranked into all_runs_luna_rerank/order/. C8 and C9 are elsewhere
+are (E2). C7 uses the reranked runs of runs_not_covered/all_runs_luna_rerank against their first stages; its third stage (rerank.py
+PLAN_STAGES 8) was run with the order fix, and is reranked into runs_not_covered/all_runs_luna_rerank/order/. C8 and C9 are elsewhere
 (E5; e1_e3.md).
 
 Writes reports/analysis/planned_comparisons.md.
@@ -27,7 +27,7 @@ from src.dspy_experiments.build_luna_tables import QT_TAGS, TOPIC_IDS
 from src.dspy_experiments.common import PROJECT_ROOT
 from src.dspy_experiments.stats import EPS, holm, topic_means
 
-RR = os.path.join(PROJECT_ROOT, "all_runs_luna_rerank")
+RR = os.path.join(PROJECT_ROOT, "runs_not_covered/all_runs_luna_rerank")
 OUT = os.path.join(PROJECT_ROOT, "reports", "analysis", "planned_comparisons.md")
 ORDER = fix_root("order")
 

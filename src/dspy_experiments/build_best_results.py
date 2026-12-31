@@ -45,7 +45,7 @@ from src.dspy_experiments.common import (CTX, LUNA_ROOT, PROJECT_ROOT, QUERY_TYP
                                          build_query_text, load_folders, load_json, load_topics)
 from src.dspy_experiments.stats import topic_means
 
-RUNS_DIR = os.path.join(PROJECT_ROOT, "all_runs_luna")
+RUNS_DIR = os.path.join(PROJECT_ROOT, "all_runs_luna_untuned")
 ORDER_DIR = os.path.join(PROJECT_ROOT, "all_runs_luna_fix", "order")
 OUT_DIR = os.path.join(PROJECT_ROOT, "reports", "best_results")
 
@@ -79,7 +79,7 @@ def setup_head(name):
 
 
 class Cells:
-    """nDCG@5 of a run, read from all_runs_luna/ or, for ORDER_ONLY, from the order fix's directory."""
+    """nDCG@5 of a run, read from all_runs_luna_untuned/ or, for ORDER_ONLY, from the order fix's directory."""
 
     def __init__(self):
         self.main, self.order = Runs(RUNS_DIR, METRIC), Runs(ORDER_DIR, METRIC)

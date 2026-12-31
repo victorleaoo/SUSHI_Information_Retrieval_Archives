@@ -74,3 +74,11 @@ paper_analysis/*
 # Runs left out (scripts/rename_runs_six.py, 2026-12-27): HyDE, handbook, two baselines, the ColBERT + embeddings
 # fusion (n1), and the c1 fusions, whose name would collide. Local only
 runs_not_covered/
+
+# The runs made before the weights were tuned for LLM text, with their former names; in git under the tag
+# `runs-before-tuning` (scripts/replace_with_tuned_runs.py, 2026-12-30). Local only
+all_runs_luna_untuned/
+
+# Intermediate files of the tuning; the chosen weights are committed
+data/tuning_gist/*
+!data/tuning_gist/weights.json

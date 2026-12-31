@@ -92,7 +92,8 @@ class BM25Model(RetrievalModel):
     """
     def __init__(self, 
                  searching_fields,
-                 tuned_weights=True):
+                 tuned_weights=True,
+                 field_weights=None):
         """
         Initializes the BM25/BM25F model configuration.
 
@@ -103,7 +104,11 @@ class BM25Model(RetrievalModel):
                 If False, uses default equal weights for all fields
                 (Unweighted BM25F = 'B' in run notation).
                 Only affects multi-field BM25F; single-field BM25 is unaffected.
+            field_weights (dict): Learned weights to use instead of
+                BM_25_FIELD_WEIGHTS, in the same format (tuned/plan.py: the
+                weights learned for folder text written by the LLM).
         """
+        self.field_weights = field_weights or BM_25_FIELD_WEIGHTS
         self.searching_fields = searching_fields
         self.tuned_weights = tuned_weights
         self.retriever = None
@@ -149,8 +154,8 @@ class BM25Model(RetrievalModel):
                     active_text_attrs.append(col_name)
                     if self.tuned_weights:
                         # Learned BM25F (L): use tuned weights
-                        controls[f'w.{idx}'] = BM_25_FIELD_WEIGHTS[field]['w']
-                        controls[f'c.{idx}'] = BM_25_FIELD_WEIGHTS[field]['c']
+                        controls[f'w.{idx}'] = self.field_weights[field]['w']
+                        controls[f'c.{idx}'] = self.field_weights[field]['c']
                     # else: Unweighted BM25F (B): PyTerrier defaults (w=1.0)
         else:
             # Simple BM25 on the specific field

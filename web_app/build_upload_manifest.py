@@ -1,15 +1,15 @@
 """
 build_upload_manifest.py
 ------------------------
-Lists exactly the files the web app needs, so a repository copy can run it without the 4 GB of luna runs and
+Lists exactly the files the web app needs, so a repository copy can run it without the 7.5 GB of LLM runs and
 2.4 GB of LLM calls. Writes, under upload_manifest/ (project root):
 
   manifest_git.txt      files to commit: per-run summary files, seed_ndcg5.json, seed_ap20.json, the LLM text the 🤖 LLM
-                        Experiments page reads (per-seed files for the core seeds only), rerank rankings for the
-                        core seeds, the metadata and code the app reads.
-  manifest_extra.txt    the per-seed files of the other seeds (FL-ev / own-only / web descriptions, rerank
-                        rankings and answers). Optional: pack them into one archive and host it outside GitHub;
-                        once extracted in the repo root, the page's seed pickers offer those seeds too.
+                        Experiments page reads (per-seed files for the core seeds only), the metadata and code the
+                        app reads.
+  manifest_extra.txt    the per-seed files of the other seeds (the folder descriptions that read documents). Optional: pack
+                        them into one archive and host it outside GitHub; once extracted in the repo root, the page's
+                        seed pickers offer those seeds too.
   manifest_untrack.txt  files that are tracked in git today but belong to the extra set (stale copies would be
                         offered by the seed pickers): remove them from the index, not from disk.
 
@@ -32,8 +32,7 @@ ROOT = ur.PROJECT_ROOT
 LUNA = os.path.relpath(ul.LUNA_ROOT, ROOT)          # data/llm_calls_luna
 
 # What the app reads in a run folder (utils_runs / utils_experiments_viz / run_picker / app_sushi).
-RUN_FILES = set(ur.VALID_METRIC_FILES) | {"info.json", "topics_relevant_count_stats.json", "rerank_summary.json",
-                                          ur.SEED_SUMMARY, ua.AP_SUMMARY}
+RUN_FILES = set(ur.VALID_METRIC_FILES) | {"info.json", "topics_relevant_count_stats.json", ur.SEED_SUMMARY, ua.AP_SUMMARY}
 
 CODE = [
     "web_app/app_sushi.py", "web_app/utils_experiments_viz.py", "web_app/utils_topics_viz.py",
@@ -50,7 +49,7 @@ CODE = [
 ]
 METADATA = [
     "data/folders_metadata/FoldersV1.3.json",
-    "data/folders_metadata/snc_handbook_entries.json",       # QHB's code_list (and the 378 meanings)
+    "data/folders_metadata/snc_handbook_entries.json",       # the 378 codes and their meanings
     "qrels/formal-folder-qrel.txt",
     "ecf/random_generated/ECF_ALL_TRAINING_SET.json",
 ]
@@ -67,58 +66,22 @@ def exists(p):
 def llm_files(core_seeds):
     """(core, extra) paths under data/llm_calls_luna that the LLM Experiments page reads."""
     core, extra = set(), set()
-    seeded = []                                       # templates with {seed}
     for s in reg.STRATEGIES:
         d = s.data
-        for k in ("path", "raw", "notes"):
-            if k in d:
-                core.add(d[k])
-        for k in ("template", "template_uneven"):
-            if k in d:
-                seeded.append(d[k])
-        core.update(d.get("templates", {}).values())
-        if "variant" in d:
-            core.add(f"{d['variant']}/folder_label_augmentation/2_folder_context/folders.json")
+        core.update(d[k] for k in ("path", "notes", "else") if k in d)
         if "set" in d:
-            for qt in ("T", "TD", "TDN"):
+            for qt in ("T", "TD"):
                 core.update(ul.query_files(d["set"], qt))
-        for _, items in s.prompt:
-            for _, spec in items:
-                if spec.startswith("program:"):
-                    core.add(f"programs/{spec.split(':', 1)[1]}.txt")
-    for qt in ("T", "TD", "TDN"):                     # the column strategies read the hw set
-        core.update(ul.query_files("hw", qt))
-    core.add("folds.json")
-    core.add("d2q/folder_label_augmentation/2_folder_context/folders.json")   # n_topics for Doc2Query
-    for tmpl in seeded:
-        for seed in ul.SEEDS:
-            (core if seed in core_seeds else extra).add(tmpl.format(seed=seed))
-    for run in sorted(n for n, i in ur.scan_runs().items() if i.slots.get("reranker")):
-        for seed in ul.SEEDS:
-            (core if seed in core_seeds else extra).add(f"rerank/{run}/Random{seed}.json")
-        core.add(f"rerank/{run}/AllFolderLabel.json")              # seed-independent runs (exists() filters)
+        if "template" in d:
+            for seed in ul.SEEDS:
+                (core if seed in core_seeds else extra).add(d["template"].format(seed=seed))
     to_paths = lambda xs: {os.path.join(LUNA, x) for x in xs if exists(os.path.join(LUNA, x))}
     return to_paths(core), to_paths(extra)
 
 
-def run_files(core_seeds):
-    core, extra = set(), set()
-    runs = ur.scan_runs()
-    for name, info in runs.items():
-        for f in os.listdir(info.path):
-            if f in RUN_FILES:
-                core.add(rel(os.path.join(info.path, f)))
-        if info.slots.get("reranker"):                # rerank example: both stages' per-seed top 20
-            first = ur.load_info_json(name).get("first_stage")
-            for path in (info.path, runs[first].path if first in runs else None):
-                if not path:
-                    continue
-                for tsv in glob.glob(os.path.join(path, "runs", "Random*.tsv")):
-                    seed = int(os.path.basename(tsv)[len("Random"):-len(".tsv")])
-                    (core if seed in core_seeds else extra).add(rel(tsv))
-                if os.path.isfile(os.path.join(path, "runs", "AllFolderLabel.tsv")):   # seed-independent: one file
-                    core.add(rel(os.path.join(path, "runs", "AllFolderLabel.tsv")))
-    return core, extra
+def run_files():
+    """The files of every run that the app reads."""
+    return {rel(os.path.join(i.path, f)) for i in ur.scan_runs().values() for f in os.listdir(i.path) if f in RUN_FILES}
 
 
 def size(paths):
@@ -133,7 +96,7 @@ def git_lines(*args):
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--core-seeds", nargs="+", type=int, default=[42],
-                    help="seeds whose per-seed LLM files and rerank rankings go into git (default: 42)")
+                    help="seeds whose per-seed LLM files go into git (default: 42)")
     ap.add_argument("--out", default=os.path.join(ROOT, "upload_manifest"))
     args = ap.parse_args()
     core_seeds = set(args.core_seeds)
@@ -143,19 +106,19 @@ def main():
     if missing_summaries:
         raise SystemExit(f"{len(missing_summaries)} runs have no {ur.SEED_SUMMARY}: run build_seed_summaries.py first")
     missing_ap = [n for n, i in ur.scan_runs().items()
-                  if ua.parse_name(n) and os.path.isdir(os.path.join(i.path, "runs"))
+                  if i.family == "luna"
                   and not os.path.isfile(os.path.join(i.path, ua.AP_SUMMARY))]
     if missing_ap:
         raise SystemExit(f"{len(missing_ap)} runs have no {ua.AP_SUMMARY}: run build_seed_summaries.py first")
 
     llm_core, llm_extra = llm_files(core_seeds)
-    run_core, run_extra = run_files(core_seeds)
+    run_core = run_files()
     code = {p for p in CODE + METADATA if exists(p)}
     code |= {rel(p) for s in core_seeds for p in
              glob.glob(os.path.join(ROOT, "ecf", "random_generated", f"ECF_UNIFORM_Random_Seed_{s}.json"))}
     extra_ecf = {rel(p) for p in glob.glob(os.path.join(ROOT, "ecf", "random_generated", "ECF_UNIFORM_Random_Seed_*.json"))} - code
     core = sorted(code | llm_core | run_core)
-    extra = sorted(llm_extra | run_extra | extra_ecf)
+    extra = sorted(llm_extra | extra_ecf)
 
     tracked = set(git_lines("ls-files"))
     untrack = sorted(p for p in extra if p in tracked)
@@ -169,10 +132,7 @@ def main():
 
     mb = lambda ps: f"{size(ps) / 1e6:,.0f} MB"
     print(f"manifest_git.txt     {len(core):>6} files  {mb(core)}")
-    print(f"   runs (summaries)  {len([p for p in run_core if not p.endswith('.tsv')]):>6} files  "
-          f"{mb([p for p in run_core if not p.endswith('.tsv')])}")
-    print(f"   rerank rankings   {len([p for p in run_core if p.endswith('.tsv')]):>6} files  "
-          f"{mb([p for p in run_core if p.endswith('.tsv')])}  (seeds {sorted(core_seeds)})")
+    print(f"   runs (summaries)  {len(run_core):>6} files  {mb(run_core)}")
     print(f"   LLM text          {len(llm_core):>6} files  {mb(llm_core)}")
     print(f"   code + metadata   {len(code):>6} files  {mb(code)}")
     print(f"   not yet tracked   {len([p for p in core if p not in tracked]):>6} files")

@@ -11,10 +11,9 @@ paper_analysis/umap_metric.py, so the viewer and the paper compute the same numb
          ranking; every other folder keeps its place (a seen non-relevant folder is a miss). Undefined (None)
          when the sample holds a document of every relevant folder of the topic.
 
-Which runs have AP^u: all of them, except the legacy A- runs (every document sampled: nothing is unseen). A
-sample-blind ALLFL run (--, g-, i-, p-, ...) has one ranking, scored against each seed's seen/unseen split. That is
-the paper's rule for -- and g- (umap_metric.py); the paper reports no MAP^u for the other sample-blind texts, and
-has_umap marks the runs whose retrieval or folder text depends on the sample.
+Which runs have AP^u: all of them, except the legacy A- runs (every document sampled: nothing is unseen). A folder
+label search with a sample-free text (f, g, w) has one ranking, scored against each seed's seen/unseen split. has_umap and
+parse_name are for the runs of all_runs_luna_untuned/ (paper_analysis/umap_metric.py), with their former names.
 
 The legacy runs (all_runs/) saved no rankings: src/legacy_ap20.py writes their seed_ap20.json.
 """
@@ -72,12 +71,19 @@ def has_umap(cfg: str, folder: str) -> bool:
 
 
 def parse_name(name: str):
-    """(sampling, query type, config, folder text, query text) of an LLM run, else None: the parts of its nine-segment key
-    (run_names.nine_part), whichever notation the name is in."""
+    """(sampling, query type, config, folder text, query text) of a run of all_runs_luna_untuned/, else None: the parts of
+    its nine-segment key (run_names.nine_part)."""
     p = (rn.nine_part(name) or "").split(".")
     if p[0] not in SAMPLE_FILE:
         return None
     return p[0], p[1], ".".join(p[2:6]), p[6], p[7]
+
+
+def sampling_of(name: str) -> Optional[str]:
+    """'U5' or 'K5': the sampling of an LLM run, with a current or a former name; None for any other run."""
+    current = rn.parse_run(name)
+    sampling = current["sample"] if current else (parse_name(name) or [None])[0]
+    return sampling if sampling in SAMPLE_FILE else None
 
 
 # ── inputs ───────────────────────────────────────────────────────────────────
@@ -128,7 +134,7 @@ class SeenCache(dict):
 
 
 def run_summary(path: str, name: str, rel: Dict[str, set], seen: SeenCache) -> Optional[Dict]:
-    """The seed_ap20.json content of one run, or None when the run has no saved rankings or is not a luna run.
+    """The seed_ap20.json content of one run, or None when the run has no saved rankings or is not an LLM run.
 
     {"metric": "ap@20, ap^u@20", "topics": ["T1", ..., "T45"], "has_uap": bool,
      "seeds": {"Random42": {"ap": [45 values], "uap": [45 values or null]}, ...}}
@@ -136,10 +142,9 @@ def run_summary(path: str, name: str, rel: Dict[str, set], seen: SeenCache) -> O
     A run with one ranking for every sample (runs/AllFolderLabel.tsv) has its AP once, under the seed key
     "AllFolderLabel" ({"ap": ...}), and its AP^u once per sample seed ({"uap": ...}), since the split depends on it.
     """
-    parsed = parse_name(name)
-    if parsed is None:
+    sampling = sampling_of(name)
+    if sampling is None:
         return None
-    sampling = parsed[0]
     seeds = run_seeds(path)
     single = os.path.join(path, "runs", f"{SINGLE}.tsv")
     if seeds:

@@ -184,7 +184,7 @@ def cell_tables(title, rows, a, b):
 
 def main():
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
-    ap.add_argument("--runs", default=os.path.join(PROJECT_ROOT, "all_runs_luna"))
+    ap.add_argument("--runs", default=os.path.join(PROJECT_ROOT, "all_runs_luna_untuned"))
     ap.add_argument("--metric", default="ndcg_cut_5")
     ap.add_argument("--min-gain", type=float, default=0.01,
                     help="smallest mean gain over the FLEV cells worth a 30-seed generation (default 0.01)")

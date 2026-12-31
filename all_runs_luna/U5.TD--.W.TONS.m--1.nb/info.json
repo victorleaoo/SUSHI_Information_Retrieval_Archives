@@ -1,0 +1,29 @@
+{
+  "name": "U5.TD--.W.TONS.m--1.nb",
+  "query_type": "TD",
+  "query": "-",
+  "document_text": "N",
+  "folder_text": "n",
+  "ranker": "b",
+  "propagation": "m--1",
+  "bm25f_w_c": {
+    "title": [
+      3.0,
+      0.5
+    ],
+    "ocr": [
+      0.5,
+      0.65
+    ],
+    "folderlabel": [
+      0.25,
+      1.5
+    ],
+    "summary": [
+      1.0,
+      1.5
+    ]
+  },
+  "final_weight": 0.8,
+  "colbert": "exact MaxSim, top 100"
+}

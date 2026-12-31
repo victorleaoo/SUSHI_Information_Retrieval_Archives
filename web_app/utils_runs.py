@@ -3,16 +3,13 @@ utils_runs.py
 -------------
 The single source of truth for "which runs exist".
 
-Runs live in three roots (nothing is moved or copied):
-  all_runs/              legacy runs (no LLM; six elements as in the EVIA paper, U5.TD-.W.TOFS.s--2.c)
-  all_runs_luna/         the DSPy / GPT-6-luna runs (the paper's six elements, U5.TD-GP.W.TOVS.s--2.vc)
-  all_runs_luna_rerank/  the listwise-reranked luna runs (first stage's name plus `.R`)
+Runs live in two roots (nothing is moved or copied):
+  all_runs/       baselines (no LLM; the names of the EVIA paper, U5.TD-.W.TOFS.s--2.c)
+  all_runs_luna/  the runs with GPT-6-luna text (Table tab:runkey of the paper, U5.TD-G.W.TONS.s--2.ne)
 
-src/run_names.py decodes a name into the slots the filters use: sample, topic fields (qf), retrieval config without the
-folder text (the runner's key, W.TOFS.s---2.c) and the LLM texts, as the descriptive codes the rest of the app uses: table (PLAIN, FLAUG, ...), column (BASE, DOC, ...), query_set (hw, QCV, ...), reranker (RRN).
+src/run_names.py decodes a name into the slots the filters use (parse_run_name).
 
-Only first-level directories that hold a metrics file are runs. `_tmp/`, `order/` (a fix run) and `runs/`
-are never entered.
+Only first-level directories that hold a metrics file are runs. `_tmp/` and `runs/` are never entered.
 """
 
 import glob
@@ -37,10 +34,8 @@ import utils_ap as ua  # noqa: E402
 ROOTS = {                                   # root key -> directory (relative to PROJECT_ROOT)
     "legacy": "all_runs",
     "luna": "all_runs_luna",
-    "luna_rerank": "all_runs_luna_rerank",
 }
-ROOT_FAMILY = {"legacy": "legacy", "luna": "luna", "luna_rerank": "luna"}
-SKIP_DIRS = {"_tmp", "order", "runs"}       # never descend into these
+SKIP_DIRS = {"_tmp", "runs"}                # never descend into these
 
 VALID_METRIC_FILES = (
     "topics_mean_margin.json",
@@ -56,8 +51,8 @@ TOPIC_KEYS = [f"T{i}" for i in range(1, 46)]
 SEED_INDEPENDENCE_RULE = (
     "Descriptive only, not part of the test: for each shared seed, the run's mean over the topics (MAP^u: the topics "
     "defined in that seed), and which run is higher. A seed-independent run (no per-seed files, or identical ones: "
-    "ALLFL with fixed folder text, OfficialECF) gives the same mean for every seed. The significance test itself "
-    "always pairs the topics."
+    "folder label search with a text that does not read documents, OfficialECF) gives the same mean for every seed. "
+    "The significance test itself always pairs the topics."
 )
 
 # metric key -> (run-level name, per-topic name)
@@ -68,10 +63,8 @@ METRICS = {"ndcg": ("nDCG@5", "nDCG@5"), "map": ("MAP@20", "AP@20"), "mapu": ("M
 class RunInfo:
     name: str                 # folder name, unique across roots
     path: str                 # absolute
-    family: str               # "legacy" | "luna" (rerank runs are "luna", with the reranker slot set)
-    root: str                 # "legacy" | "luna" | "luna_rerank"
+    family: str               # "legacy" | "luna", a key of ROOTS
     slots: Dict = field(hash=False, compare=False)
-    in_sample: bool           # FLOPTALL table or QALL query set
     seed_independent: bool    # see is_seed_independent
     n_seed_files: int         # number of per-seed results (count_seeds)
 
@@ -80,28 +73,18 @@ class RunInfo:
 # Name parser
 # ──────────────────────────────────────────────────────────────────────────────
 def parse_run_name(name: str) -> Dict[str, Optional[str]]:
-    """Slots of a run name, of the baselines or of an LLM run (see src/run_names.py)."""
-    key = rn.nine_part(name)
-    parts = (key or name).split(".")
-    slots = {
-        "sample": parts[0] if parts else None,
+    """Slots of a run name. LLM runs: sample, qf, query, docs, propagation, text, ranker (run_names.parse_run). Baselines:
+    sample, qf, config (elements 3-6) and protocol."""
+    slots = rn.parse_run(name)
+    if slots:
+        return slots
+    parts = name.split(".")
+    return {
+        "sample": parts[0],
         "qf": parts[1] if len(parts) > 1 else None,
         "config": ".".join(parts[2:6]) if len(parts) >= 6 else None,
-        "table": None,
-        "column": None,
-        "query_set": None,
-        "reranker": None,
-        "protocol": "30 seeds",
+        "protocol": parts[6] if len(parts) == 7 else "30 seeds",
     }
-    if key:
-        slots["table"], slots["column"], slots["query_set"], slots["reranker"] = rn.decode_llm(*parts[6:9])
-    elif len(parts) == 7:
-        slots["protocol"] = "OfficialECF" if parts[6] == "OfficialECF" else parts[6]
-    return slots
-
-
-def is_in_sample(slots: Dict) -> bool:
-    return slots.get("table") == "FLOPTALL" or slots.get("query_set") == "QALL"
 
 
 # ──────────────────────────────────────────────────────────────────────────────
@@ -252,19 +235,16 @@ def _scan_root(root_key: str) -> List[RunInfo]:
                 continue
             if not any(f in files for f in VALID_METRIC_FILES):
                 continue
+            if root_key == "luna" and rn.parse_run(entry.name) is None:
+                print(f"skipped {entry.path}: not a run name of run_names.parse_run")
+                continue
             n_seed = count_seeds(entry.path, files)
-            slots = parse_run_name(entry.name)
-            seed_indep = _seed_independent_fast(entry.path, n_seed)
-            if ROOT_FAMILY[root_key] == "luna" and seed_indep:
-                slots["protocol"] = "ALLFL"
             out.append(RunInfo(
                 name=entry.name,
                 path=entry.path,
-                family=ROOT_FAMILY[root_key],
-                root=root_key,
-                slots=slots,
-                in_sample=is_in_sample(slots),
-                seed_independent=seed_indep,
+                family=root_key,
+                slots=parse_run_name(entry.name),
+                seed_independent=_seed_independent_fast(entry.path, n_seed),
                 n_seed_files=n_seed,
             ))
     return out
@@ -272,7 +252,7 @@ def _scan_root(root_key: str) -> List[RunInfo]:
 
 @st.cache_data(show_spinner="Scanning runs…")
 def scan_runs() -> Dict[str, RunInfo]:
-    """{run name: RunInfo} over the three roots. Raises on a duplicate name (none are expected)."""
+    """{run name: RunInfo} over the two roots. Raises on a duplicate name (none are expected)."""
     runs: Dict[str, RunInfo] = {}
     for root_key in ROOTS:
         for info in _scan_root(root_key):
@@ -292,7 +272,7 @@ def run_info(name: str) -> Optional[RunInfo]:
 
 
 def load_info_json(name: str) -> Dict:
-    """The run's info.json (luna and rerank runs), or {}."""
+    """The run's info.json (LLM runs), or {}."""
     p = run_path(name)
     if not p:
         return {}
