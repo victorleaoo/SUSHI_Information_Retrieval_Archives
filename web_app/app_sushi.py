@@ -838,7 +838,9 @@ def _items_lookup():
 
 
 def _doc_text(doc_id):
-    """'title - summary', the text of a document as the LLM read it."""
+    """'title - summary', the text of a document as the LLM read it ('' without itemsV1.2.json)."""
+    if not _ITEMS_PATH_DA.exists():
+        return ""
     title, summary, _ = _items_lookup().get(doc_id, ("", "", ""))
     parts = [p.strip() for p in (title, summary) if isinstance(p, str) and p.strip() and p.strip().lower() != "nan"]
     return " - ".join(parts)
@@ -1002,6 +1004,8 @@ def _render_folder_example(strat, key):
                 with st.expander(f"Documents the LLM read ({len(docs)})", expanded=True):
                     for d in docs:
                         st.markdown(f"- `{d}` {_doc_text(d)}")
+                    if not _ITEMS_PATH_DA.exists():
+                        st.caption("The titles and summaries need `itemsV1.2.json` (see README.md).")
         elif entry and entry.get("own_only_source") == "FL-aug":
             st.markdown("**Documents:** none in this sample, so the folder keeps its gist label (`g`)")
         _folder_io(entry, fid)
@@ -2177,7 +2181,12 @@ def main():
         else:
             scroll_to_top()
 
-    if app_mode == "📦 Collection Viewer":
+    if app_mode in ("📦 Collection Viewer", "🧪 Training Set Viewer") and not _ITEMS_PATH_DA.exists():
+        st.title(app_mode)
+        st.info("This page needs the document metadata, which is too large for GitHub (207 MB). Download "
+                "[itemsV1.2.json](https://drive.google.com/file/d/1c_hpR_lgdGeskXaNQTdCS7nO9s1R2NOb/view?usp=share_link) "
+                "and place it in `data/items_metadata/`. All other pages work without it.")
+    elif app_mode == "📦 Collection Viewer":
         run_data_overview_ui()
     elif app_mode == "🔍 Task Viewer":
         run_topic_viewer_ui()
